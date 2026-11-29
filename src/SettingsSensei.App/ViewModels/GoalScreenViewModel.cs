@@ -3,7 +3,7 @@ using SettingsSensei.Core.Plan;
 
 namespace SettingsSensei.App.ViewModels;
 
-/// <summary>The "Pick a goal" screen: Frame rate, Middle or Quality, and an optional own target FPS.</summary>
+/// <summary>The "Pick a goal" screen: Frame rate, Middle or Quality (or the not recommended Meta and Highest quality), and an optional own target FPS.</summary>
 public sealed class GoalScreenViewModel : ObservableObject
 {
     private PlanInput? _base;
@@ -38,10 +38,19 @@ public sealed class GoalScreenViewModel : ObservableObject
     public bool IsFrameRate { get => Goal == Goal.FrameRate; set { if (value) Goal = Goal.FrameRate; } }
     public bool IsMiddle { get => Goal == Goal.Middle; set { if (value) Goal = Goal.Middle; } }
     public bool IsQuality { get => Goal == Goal.Quality; set { if (value) Goal = Goal.Quality; } }
+    public bool IsMeta { get => Goal == Goal.Meta; set { if (value) Goal = Goal.Meta; } }
+    public bool IsHighest { get => Goal == Goal.Highest; set { if (value) Goal = Goal.Highest; } }
+
+    /// <summary>Meta or Highest quality is selected: the screen shows Sensei's warning.</summary>
+    public bool IsFixedGoal => PlanEngine.IsFixed(Goal);
+    public string? FixedWarning => PlanEngine.FixedWarning(Goal);
 
     public string FrameRateTarget => TargetLine(Goal.FrameRate);
     public string MiddleTarget => TargetLine(Goal.Middle);
     public string QualityTarget => TargetLine(Goal.Quality);
+
+    public string MetaTarget => "No FPS target. Not recommended.";
+    public string HighestTarget => "No FPS target. Not recommended.";
 
     private string TargetLine(Goal goal) =>
         $"Target: {(_base is null ? PlanEngine.DefaultTarget(goal, 60) : PlanEngine.GoalTarget(_base, goal))} FPS" + (goal == SuggestedGoal ? "  ·  Sensei's pick" : "");
@@ -100,6 +109,10 @@ public sealed class GoalScreenViewModel : ObservableObject
         Raise(nameof(IsFrameRate));
         Raise(nameof(IsMiddle));
         Raise(nameof(IsQuality));
+        Raise(nameof(IsMeta));
+        Raise(nameof(IsHighest));
+        Raise(nameof(IsFixedGoal));
+        Raise(nameof(FixedWarning));
         Raise(nameof(FrameRateTarget));
         Raise(nameof(MiddleTarget));
         Raise(nameof(QualityTarget));
@@ -117,7 +130,11 @@ public sealed class GoalScreenViewModel : ObservableObject
         else
         {
             var plan = PlanEngine.Build(input);
-            EstimateText = plan.EstimatedFps is null
+            EstimateText = PlanEngine.IsFixed(input.Goal)
+                ? plan.EstimatedFps is null
+                    ? "No FPS target. Sensei does not know your graphics card, so he cannot estimate FPS."
+                    : $"No FPS target. Sensei's estimate: about {plan.EstimatedFps} FPS with these settings."
+                : plan.EstimatedFps is null
                 ? $"Target: {plan.TargetFps} FPS. Sensei does not know your graphics card, so he cannot estimate FPS."
                 : plan.HardwareLimited
                     ? $"Target: {plan.TargetFps} FPS. Sensei's estimate: your PC reaches about {plan.MaxReachableFps} FPS in this game."
@@ -127,10 +144,10 @@ public sealed class GoalScreenViewModel : ObservableObject
     }
 }
 
-/// <summary>One line of the game plan table, with the tick box for Apply.</summary>
+/// <summary>One line of the game plan table, with the select box for Apply.</summary>
 public sealed class PlanRowItem : ObservableObject
 {
-    private bool _isTicked;
+    private bool _isSelected;
 
     public PlanRowItem(PlanRow row) => Row = row;
 
@@ -153,7 +170,7 @@ public sealed class PlanRowItem : ObservableObject
     public string? FlagHelp => Flag switch
     {
         "META" => "META: a setting that good players use because it helps them see enemies or react faster, even when the picture looks a bit worse.",
-        "BIG FPS COST" => "BIG FPS COST: this costs a lot of FPS. Sensei suggests it only because your PC keeps the target with it. Tick it only if you want it.",
+        "BIG FPS COST" => "BIG FPS COST: this costs a lot of FPS. Sensei suggests it only because your PC keeps the target with it. Select it only if you want it.",
         "BIG LOOK COST" => "BIG LOOK COST: this makes the picture clearly worse. Sensei suggests it only to reach your FPS target.",
         null => null,
         var other => other,
@@ -162,15 +179,23 @@ public sealed class PlanRowItem : ObservableObject
     /// <summary>What the impact level means.</summary>
     public string ImpactHelp => $"Impact {ImpactText}: how much this change affects FPS or picture quality. Start with the Very high lines.";
 
-    /// <summary>Why a line has no tick box.</summary>
-    public string TickHelp => CanApply
-        ? "Tick to let Sensei change this setting when you click Apply."
-        : "Sensei cannot change this line. Change it in the game.";
+    /// <summary>Help on the select box, or on the "?" icon when Sensei cannot change the line.</summary>
+    public string SelectHelp => CanApply
+        ? "Select to let Sensei change this setting when you click Apply selected changes."
+        : AlreadySet
+            ? "This setting already has the suggested value. Nothing to change."
+            : Row.ApplyHelp ?? Row.CurrentHelp ?? "Sensei cannot change this line. Change it in the game menu.";
 
-    public bool IsTicked
+    /// <summary>Sensei could change the line, but it already has the suggested value (a check mark shows).</summary>
+    public bool AlreadySet => Row.AlreadySet;
+
+    /// <summary>Sensei cannot read or change this line: a "?" icon shows the reason.</summary>
+    public bool ShowWhy => !CanApply && !AlreadySet;
+
+    public bool IsSelected
     {
-        get => _isTicked;
-        set => Set(ref _isTicked, value && CanApply);
+        get => _isSelected;
+        set => Set(ref _isSelected, value && CanApply);
     }
 }
 
@@ -199,9 +224,9 @@ public sealed class PlanScreenViewModel : ObservableObject
     public string FileStatus { get => _fileStatus; private set => Set(ref _fileStatus, value); }
 
     public bool HasApplyLines => Items.Any(i => i.CanApply);
-    public int TickedCount => Items.Count(i => i.IsTicked);
-    public bool CanApplyTicked => TickedCount > 0;
-    public string ApplyText => TickedCount == 0 ? "Apply ticked changes" : $"Apply {TickedCount} change{(TickedCount == 1 ? "" : "s")}";
+    public int SelectedCount => Items.Count(i => i.IsSelected);
+    public bool CanApplySelected => SelectedCount > 0;
+    public string ApplyText => SelectedCount == 0 ? "Apply selected changes" : $"Apply {SelectedCount} change{(SelectedCount == 1 ? "" : "s")}";
 
     public bool CanRestore { get => _canRestore; set => Set(ref _canRestore, value); }
 
@@ -242,24 +267,24 @@ public sealed class PlanScreenViewModel : ObservableObject
         RaiseTicks();
     }
 
-    public void TickAll()
+    public void SelectAll()
     {
-        var all = Items.Where(i => i.CanApply).All(i => i.IsTicked);
-        foreach (var item in Items.Where(i => i.CanApply)) item.IsTicked = !all;
+        var all = Items.Where(i => i.CanApply).All(i => i.IsSelected);
+        foreach (var item in Items.Where(i => i.CanApply)) item.IsSelected = !all;
     }
 
-    public IReadOnlyList<PlanRow> TickedRows => Items.Where(i => i.IsTicked).Select(i => i.Row).ToList();
+    public IReadOnlyList<PlanRow> SelectedRows => Items.Where(i => i.IsSelected).Select(i => i.Row).ToList();
 
     private void OnItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(PlanRowItem.IsTicked)) RaiseTicks();
+        if (e.PropertyName == nameof(PlanRowItem.IsSelected)) RaiseTicks();
     }
 
     private void RaiseTicks()
     {
         Raise(nameof(HasApplyLines));
-        Raise(nameof(TickedCount));
-        Raise(nameof(CanApplyTicked));
+        Raise(nameof(SelectedCount));
+        Raise(nameof(CanApplySelected));
         Raise(nameof(ApplyText));
     }
 }

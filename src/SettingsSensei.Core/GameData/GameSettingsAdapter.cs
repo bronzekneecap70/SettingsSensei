@@ -53,6 +53,16 @@ public static class GameSettingsAdapter
                 ? kv
                 : null;
 
+            string? applyHelp = writes is not null
+                ? null
+                : data.NoChanges
+                    ? $"Sensei does not change {gameName}'s files. The notice above the table says why. Change it in the game menu."
+                    : fileValues is null
+                        ? notReadHelp
+                        : sd.ReadOnly
+                            ? "Sensei only reads this line. He is not sure which file value sets this option, so he does not write it. Change it in the game menu."
+                            : "Sensei has no file value for this option, so he cannot write it. Change it in the game menu.";
+
             var gain = sd.Gain ?? generic?.Gain ?? "—";
             if (sd.Gain is null && sd.Levels is not null && PlanEngine.RowWeights.TryGetValue(sd.Row, out var w))
             {
@@ -72,6 +82,7 @@ public static class GameSettingsAdapter
                 Note = sd.Notes is not null && sd.Notes.TryGetValue(goal, out var n) ? n : generic?.Note,
                 ApplyValues = writes,
                 CurrentHelp = currentHelp,
+                ApplyHelp = applyHelp,
             };
             if (index >= 0) rows[index] = row; else rows.Add(row);
         }
@@ -84,6 +95,7 @@ public static class GameSettingsAdapter
                     CurrentHelp = fileValues is null && data.Config is null
                         ? notReadHelp
                         : $"Sensei has no data for this line in {gameName} yet. Check it in the game menu.",
+                    ApplyHelp = $"Sensei has no data for this line in {gameName} yet, so he cannot change it. Change it in the game menu.",
                 };
         var sorted = rows.Select((r, i) => (r, i)).OrderByDescending(x => x.r.Impact).ThenBy(x => x.i).Select(x => x.r).ToList();
 
@@ -115,7 +127,7 @@ public static class GameSettingsAdapter
         else if (data.AllReadOnly)
             yield return $"Sensei read your settings file ({fileName}) to show \"Current\". It does not change this file.";
         else
-            yield return $"Sensei read your settings file ({fileName}). Tick a change and click Apply, or make it in the game yourself.";
+            yield return $"Sensei read your settings file ({fileName}). Select a change and click Apply, or make it in the game yourself.";
 
         if (data.Config?.Cloud is { } cloud)
             yield return $"{cloud} can put an older settings file back. If a change does not stay, change it in the game.";
@@ -154,11 +166,11 @@ public static class GameSettingsAdapter
             && double.TryParse(want, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var b)
             && Math.Abs(a - b) < 1e-6);
 
-    /// <summary>All file changes of the ticked rows, in one set.</summary>
-    public static IReadOnlyDictionary<string, string> Changes(IEnumerable<PlanRow> ticked)
+    /// <summary>All file changes of the selected rows, in one set.</summary>
+    public static IReadOnlyDictionary<string, string> Changes(IEnumerable<PlanRow> selected)
     {
         var all = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var row in ticked)
+        foreach (var row in selected)
             if (row.ApplyValues is { } values)
                 foreach (var (k, v) in values) all[k] = v;
         return all;

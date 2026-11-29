@@ -36,7 +36,7 @@ public static class WhatToExpect
         // Feel: input lag
         if (plan.FrameGeneration)
             lines.Add(new(Feel, "Frame generation makes motion look smoother, but the game reacts a little slower to your mouse. Turn it off if aiming feels heavy."));
-        else if (input.Goal == Goal.FrameRate)
+        else if (PlanEngine.IsFast(input.Goal))
             lines.Add(new(Feel, "Lowest input lag: frame generation and V-Sync stay off, and the latency mode is on. The game reacts faster to your mouse."));
         else if (Suggested("V-Sync") == "Off")
             lines.Add(new(Feel, "V-Sync stays off for lower input lag. If you see the picture tear, turn on G-SYNC or FreeSync on your monitor instead."));
@@ -56,7 +56,7 @@ public static class WhatToExpect
 
         var lows = new List<string>();
         if (IsLow("Shadows")) lows.Add("softer, simpler shadows");
-        if (IsLow("Volumetrics (fog, clouds)")) lows.Add(input.Goal == Goal.FrameRate ? "less fog, so players are easier to see" : "less fog and fewer light rays");
+        if (IsLow("Volumetrics (fog, clouds)")) lows.Add(PlanEngine.IsFast(input.Goal) ? "less fog, so players are easier to see" : "less fog and fewer light rays");
         if (IsLow("Effects and particles")) lows.Add("less smoke, sparks and explosion detail");
         if (IsLow("Foliage and grass")) lows.Add("less grass and fewer bushes");
         if (IsLow("Ambient occlusion")) lows.Add("fewer dark corners, so the picture looks a bit flatter");

@@ -30,7 +30,7 @@ It checks your hardware, reads the settings of the game you pick, and tells you 
 
 Your guide is **Master RAMen**, a pixel-art sensei who got into tech when RAM got so expensive that noodles were all he could afford. Expect wisdom like *"Wax on, V-Sync off."*
 
-> **Settings Sensei changes nothing unless you say so.** It reads and suggests. For supported games you can tick the changes you want and click **Apply**. Then Sensei checks that the game is closed, saves a backup of the game's settings file, and changes only the lines you ticked. **Restore backup** puts the old file back. Sensei never changes Windows, drivers, the BIOS or your monitor.
+> **Settings Sensei changes nothing unless you say so.** It reads and suggests. For supported games you can select the changes you want and click **Apply**. Then Sensei checks that the game is closed, saves a backup of the game's settings file, and changes only the lines you selected. **Restore backup** puts the old file back. Sensei never changes Windows, drivers, the BIOS or your monitor.
 
 ---
 
@@ -58,7 +58,7 @@ A clear table shows what to change, what you gain, and in what order:
 | Frame generation | Off | On | +60–80% FPS, slightly more lag | Very high | Upscaling on |
 
 - **Current** is what your game uses now. If Sensei cannot read the game's settings, you see *"Not read"*. Point at it to see why.
-- **Apply:** tick the lines you want and click **Apply**. Lines without a tick box are changed in the game yourself.
+- **Apply:** select the lines you want and click **Apply**. Lines without a select box are changed in the game yourself.
 - **Impact** goes from *Very high* to *Very low*, so you can start with the changes that matter most.
 - **Depends on** tells you which changes must come first or go together.
 
@@ -73,7 +73,7 @@ A clear table shows what to change, what you gain, and in what order:
 - **Frame rate goal:** lowest latency, no frame generation, and the "pro" settings that help you see enemies (for example, less grass and foliage).
 - **Quality goal:** the best picture at 120 FPS or more, or at your monitor's refresh rate if it is lower. Ray tracing and frame generation only when the game stays smooth.
 - **In-game settings only.** No Windows tweaks, no BIOS, no driver or monitor changes. Not even as suggestions. The one exception is the anti-cheat check below, and it only reports.
-- **You decide.** Sensei changes a game's settings file only after you tick lines and click **Apply**, only while the game is closed, and always with a backup first.
+- **You decide.** Sensei changes a game's settings file only after you select lines and click **Apply**, only while the game is closed, and always with a backup first.
 
 ---
 
@@ -121,7 +121,7 @@ Short version: **the sensei keeps no secrets, because it collects none.**
 | PCGamingWiki lookup | Only the game name. |
 | Suggest a game | Only what you type: the game name, launcher, where to buy it and your note, plus the program version. |
 | Suggest a feature | Only what you type: the name and description of your idea, plus the program version. |
-| Report a bug | Only what you type, the error code, and (if you tick the box) the program version and your part names. |
+| Report a bug | Only what you type, the error code, and (if you select the box) the program version and your part names. |
 
 The request relay does not store IP addresses or anything else about you.
 

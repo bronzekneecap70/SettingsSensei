@@ -75,6 +75,7 @@ public partial class MainWindow : Window
         GamePanel.DataContext = _games;
         GoalPanel.DataContext = _goal;
         PlanPanel.DataContext = _plan;
+        ApplyButton.DataContext = _plan;
         AntiCheatPanel.DataContext = _antiCheat;
         _goal.PropertyChanged += (_, _) => { if (_step == Step.Goal) RefreshFooter(); };
         _hardware.PropertyChanged += (_, _) => { RefreshFooter(); RefreshMonitorMap(); };
@@ -111,6 +112,7 @@ public partial class MainWindow : Window
         RescanButton.Visibility = Vis(step is Step.Hardware or Step.Game);
         RescanButton.Content = step == Step.Hardware ? "Scan again" : "Find games again";
         ContinueButton.Visibility = Vis(step != Step.Plan);
+        ApplyButton.Visibility = Vis(step == Step.Plan);
         ContinueButton.Content = step == Step.Goal ? "Show my plan  ›" : "Continue  ›";
 
         var stepBorders = new[] { Step1, Step2, Step3, Step4 };
@@ -132,7 +134,7 @@ public partial class MainWindow : Window
             Step.Goal => "Speed, balance or beauty? Sensei marked the path that fits this game. The choice is yours.",
             Step.Plan => _plan.Plan is { HardwareLimited: true }
                 ? "Your PC has limits, young one. Sensei made the best plan it can reach. Start at the top."
-                : "Here is your game plan. The biggest changes come first. Tick what you want: Sensei moves only when you say so.",
+                : "Here is your game plan. The biggest changes come first. Select what you want: Sensei moves only when you say so.",
             _ => HardwareLine(),
         });
         RefreshFooter();
@@ -157,6 +159,13 @@ public partial class MainWindow : Window
                 break;
 
             case Step.Goal when _goal.CurrentInput() is { } chosen:
+                // Meta and Highest quality: Sensei warns first.
+                if (PlanEngine.IsFixed(chosen.Goal) && !SenseiDialog.Show(this, "Sensei does not recommend this preset.",
+                        PlanEngine.FixedWarning(chosen.Goal) + "\n\nShow the plan anyway?", "Show the plan", "Pick another goal"))
+                {
+                    Say("A wise choice to think twice. Frame rate, Middle and Quality check your FPS for you.");
+                    break;
+                }
                 var input = PcgwFor(chosen.GameName) is { } wiki ? chosen with { Estimate = wiki.ToEstimate(chosen.Category) } : chosen;
                 var plan = PlanEngine.Build(input);
                 if (plan.HardwareLimited && plan.MaxReachableFps is { } reachable && reachable > 0)
@@ -243,7 +252,7 @@ public partial class MainWindow : Window
         else if (_configPath is null || _fileValues is null)
             status = $"Sensei did not find {FileNameOf(_gameData)}. Start the game once, close it, then open the plan again.";
         else
-            status = $"Settings file: {Path.GetFileName(_configPath)}. Tick the lines you want Sensei to change, then click Apply. Close the game first.";
+            status = $"Settings file: {Path.GetFileName(_configPath)}. Select the lines you want Sensei to change, then click Apply. Close the game first.";
 
         _plan.Show(name, shown, status);
         _plan.CanAskToRead = WaitingForReadPermission;
@@ -260,7 +269,7 @@ public partial class MainWindow : Window
                 .Select(p => Path.GetFileName(p.Replace('/', Path.DirectorySeparatorChar))))
             : "the settings file";
 
-    private void TickAll_Click(object sender, RoutedEventArgs e) => _plan.TickAll();
+    private void SelectAll_Click(object sender, RoutedEventArgs e) => _plan.SelectAll();
 
     /// <summary>Read-only games: Sensei reads the current values only after the user says yes.</summary>
     private void ReadSettings_Click(object sender, RoutedEventArgs e)
@@ -327,8 +336,8 @@ public partial class MainWindow : Window
 
     private void Apply_Click(object sender, RoutedEventArgs e)
     {
-        var ticked = _plan.TickedRows;
-        if (ticked.Count == 0 || _gameData?.Config is not { } config || _configPath is null) return;
+        var selected = _plan.SelectedRows;
+        if (selected.Count == 0 || _gameData?.Config is not { } config || _configPath is null) return;
         var game = _goal.GameName;
 
         if (GameConfigService.IsRunning(config))
@@ -338,21 +347,21 @@ public partial class MainWindow : Window
             return;
         }
 
-        var list = string.Join("\n", ticked.Select(r => $"• {r.Setting}: {r.Current} → {r.Suggested}"));
-        var ok = SenseiDialog.Show(this, $"Change {ticked.Count} setting{(ticked.Count == 1 ? "" : "s")} in {game}?",
+        var list = string.Join("\n", selected.Select(r => $"• {r.Setting}: {r.Current} → {r.Suggested}"));
+        var ok = SenseiDialog.Show(this, $"Change {selected.Count} setting{(selected.Count == 1 ? "" : "s")} in {game}?",
             $"Sensei will change only these lines in {Path.GetFileName(_configPath)}:\n\n{list}\n\n" +
             "Sensei saves a backup first. You can put it back with Restore backup.",
-            $"Apply {ticked.Count} change{(ticked.Count == 1 ? "" : "s")}", "Cancel");
+            $"Apply {selected.Count} change{(selected.Count == 1 ? "" : "s")}", "Cancel");
         if (!ok) return;
 
         try
         {
-            var backup = GameConfigService.Apply(_configPath, config, GameSettingsAdapter.Changes(ticked));
+            var backup = GameConfigService.Apply(_configPath, config, GameSettingsAdapter.Changes(selected));
             _fileValues = GameConfigService.Read(_configPath, config);
             ShowPlan();
-            Say($"Sensei made {ticked.Count} change{(ticked.Count == 1 ? "" : "s")}. A backup is saved. Start the game and feel the difference.");
+            Say($"Sensei made {selected.Count} change{(selected.Count == 1 ? "" : "s")}. A backup is saved. Start the game and feel the difference.");
             SenseiDialog.Show(this, "Changes applied.",
-                $"Sensei changed {ticked.Count} setting{(ticked.Count == 1 ? "" : "s")} in {game}:\n\n{list}\n\n" +
+                $"Sensei changed {selected.Count} setting{(selected.Count == 1 ? "" : "s")} in {game}:\n\n{list}\n\n" +
                 $"Backup saved: {Path.GetFileName(backup)}\nTo undo, click Restore backup." +
                 (config.Cloud is { } cloud ? $"\n\n{cloud} can put an older file back. If a change does not stay, change it in the game." : ""));
         }
@@ -429,7 +438,7 @@ public partial class MainWindow : Window
         }
         else if (_step == Step.Plan)
         {
-            StatusText.Text = "Sensei changes only the lines you tick and apply, and saves a backup first.";
+            StatusText.Text = "Sensei changes only the lines you select and apply, and saves a backup first.";
         }
         else
         {
@@ -601,7 +610,7 @@ public partial class MainWindow : Window
             panel.Visibility = Visibility.Collapsed;
         AntiCheatPanel.Visibility = Visibility.Visible;
         PathList.Opacity = 0.35;
-        BackButton.Visibility = RescanButton.Visibility = ContinueButton.Visibility = Visibility.Collapsed;
+        BackButton.Visibility = RescanButton.Visibility = ContinueButton.Visibility = ApplyButton.Visibility = Visibility.Collapsed;
         StatusText.Text = "Report only. Sensei reads your Windows settings and changes nothing.";
         if (!_antiCheat.HasScan) RunAntiCheatScan();
         Say(AntiCheatLine());
@@ -748,11 +757,15 @@ public partial class MainWindow : Window
     private void SuggestFeature_Click(object sender, RoutedEventArgs e) =>
         SuggestDialog.Show(this, SuggestDialog.Kind.Feature, AskRelay);
 
-    /// <summary>"Suggest a game" and "Suggest a feature" in the sidebar, above "Check for updates".</summary>
+    /// <summary>
+    /// The sidebar buttons: Report a bug, Suggest a game, Suggest a feature, Check for updates.
+    /// They fill the sidebar width and their text wraps, so no letter is cut off.
+    /// </summary>
     private void AddSuggestButtons()
     {
-        SuggestButton.ToolTip = "Ask the owner to add full support for the selected game. Sensei shows you the form first.";
         if (UpdateButton.Parent is not Panel sidebar) return;
+        StyleSidebarButton(BugButton, "\U0001F41B", "Report a bug");
+        StyleSidebarButton(UpdateButton, "\U0001F504", "Check for updates");
         var at = sidebar.Children.IndexOf(UpdateButton);
         sidebar.Children.Insert(at, SidebarButton("\U0001F4A1", "Suggest a feature", "Tell Sensei how he can get better", SuggestFeature_Click));
         sidebar.Children.Insert(at, SidebarButton("\U0001F3AE", "Suggest a game", "Tell Sensei which game he should learn next", SuggestAnyGame_Click));
@@ -760,20 +773,34 @@ public partial class MainWindow : Window
 
     private Button SidebarButton(string icon, string text, string tip, RoutedEventHandler click)
     {
-        var content = new StackPanel { Orientation = Orientation.Horizontal };
+        var button = new Button { Style = (Style)FindResource("GhostButton"), ToolTip = tip };
+        StyleSidebarButton(button, icon, text);
+        button.Click += click;
+        return button;
+    }
+
+    private static void StyleSidebarButton(Button button, string icon, string text)
+    {
+        var content = new Grid();
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         content.Children.Add(new TextBlock
         {
             Text = icon, FontFamily = new FontFamily("Segoe UI Emoji"),
             Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center,
         });
-        content.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
-        var button = new Button
+        var label = new TextBlock
         {
-            Style = (Style)FindResource("GhostButton"), HorizontalAlignment = HorizontalAlignment.Left,
-            Margin = new Thickness(0, 0, 0, 14), ToolTip = tip, Content = content,
+            Text = text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center,
+            Padding = new Thickness(0, 0, 3, 0), // room for the last letter of the brush font
         };
-        button.Click += click;
-        return button;
+        Grid.SetColumn(label, 1);
+        content.Children.Add(label);
+        button.Content = content;
+        button.HorizontalAlignment = HorizontalAlignment.Stretch;
+        button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        button.Padding = new Thickness(12, 7, 12, 7);
+        button.Margin = new Thickness(0, 0, 0, 10);
     }
 
     // ---------- Report a bug (every page) ----------
@@ -816,11 +843,6 @@ public partial class MainWindow : Window
     {
         if (e.PropertyName is nameof(GameScreenViewModel.Selected) or nameof(GameScreenViewModel.Summary))
             RefreshFooter();
-        if (e.PropertyName == nameof(GameScreenViewModel.Selected))
-        {
-            SuggestButton.Visibility = _games.Selected is { IsSupported: false } ? Visibility.Visible : Visibility.Collapsed;
-            SuggestButton.IsEnabled = true;
-        }
     }
 
     private void GameList_MouseDoubleClick(object sender, MouseButtonEventArgs e)

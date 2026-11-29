@@ -21,6 +21,8 @@
     <Deterministic>true</Deterministic>
     <PathMap>$(MSBuildProjectDirectory)=/src/app</PathMap>
     <DebugType>none</DebugType>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
 
     <!-- One portable .exe. -->

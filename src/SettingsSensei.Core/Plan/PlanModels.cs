@@ -4,7 +4,16 @@ using SettingsSensei.Core.Hardware;
 namespace SettingsSensei.Core.Plan;
 
 /// <summary>What the user wants from the game. The goal replaces the game's category rules.</summary>
-public enum Goal { FrameRate, Middle, Quality }
+public enum Goal
+{
+    FrameRate,
+    Middle,
+    Quality,
+    /// <summary>Pro "meta" settings only (visibility first), whatever the FPS. Not recommended.</summary>
+    Meta,
+    /// <summary>Every setting at its highest, whatever the FPS. Not recommended.</summary>
+    Highest,
+}
 
 /// <summary>How much a change affects FPS or picture quality.</summary>
 public enum Impact { VeryLow = 1, Low = 2, Medium = 3, High = 4, VeryHigh = 5 }
@@ -77,6 +86,12 @@ public sealed record PlanRow(string Setting, string Current, string Suggested, s
     /// Only filled for games with a known settings file.
     /// </summary>
     public IReadOnlyDictionary<string, string>? ApplyValues { get; init; }
+
+    /// <summary>Why Sensei cannot change this line (shown on the "?" icon), or null when he can.</summary>
+    public string? ApplyHelp { get; init; }
+
+    /// <summary>Sensei could write this line, but it already has the suggested value.</summary>
+    public bool AlreadySet => ApplyValues is { Count: > 0 } && Current == Suggested;
 
     /// <summary>Sensei can write this change (the file was found and the value differs).</summary>
     public bool CanApply => ApplyValues is { Count: > 0 } && Current != Suggested;

@@ -11,7 +11,7 @@ public partial class BugReportDialog : Window
 {
     private readonly Func<bool, BugReport.Input> _facts;
 
-    /// <param name="facts">Gives page, version and (when the box is ticked) hardware lines.</param>
+    /// <param name="facts">Gives page, version and (when the box is selected) hardware lines.</param>
     private BugReportDialog(Func<bool, BugReport.Input> facts)
     {
         InitializeComponent();

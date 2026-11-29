@@ -103,7 +103,7 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <!-- A disabled control shows no tooltip by default; the tick box must still explain why. -->
+            <!-- A disabled control shows no tooltip by default; the select box must still explain why. -->
             <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
         </Style>
         <Style x:Key="ThemedCheck" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"/>
@@ -156,7 +156,7 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">

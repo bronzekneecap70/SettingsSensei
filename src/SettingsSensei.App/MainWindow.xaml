@@ -116,7 +116,7 @@
                         </StackPanel>
                     </Button>
                     <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedBrush}"
-                               Text="Sensei only changes in-game settings that you tick and apply. He saves a backup first."/>
+                               Text="Sensei only changes in-game settings that you select and apply. He saves a backup first."/>
                     <TextBlock x:Name="VersionText" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0"/>
                 </StackPanel>
             </DockPanel>
@@ -244,9 +244,6 @@
                              Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Grid.Column="1" Text="{Binding Summary}" Foreground="{StaticResource MutedBrush}" FontSize="12"
                                VerticalAlignment="Center" Margin="16,0,0,0" TextWrapping="Wrap" MaxWidth="320"/>
-                    <Button x:Name="SuggestButton" Grid.Column="2" Style="{StaticResource GhostButton}" Content="Suggest this game"
-                            Margin="12,0,0,0" Visibility="Collapsed" Click="SuggestGame_Click"
-                            ToolTip="Ask the owner to add full support for the selected game. Only its name and launcher are sent."/>
                 </Grid>
                 <ListBox x:Name="GameList" Grid.Row="3" Background="Transparent" BorderThickness="0"
                          ItemsSource="{Binding Visible}" SelectedItem="{Binding Selected}"
@@ -318,6 +315,39 @@
                         </RadioButton>
                     </UniformGrid>
 
+                    <!-- Two presets that Sensei does not recommend: fixed settings, no FPS target -->
+                    <TextBlock Text="Other presets (not recommended)" FontSize="13" Foreground="{StaticResource MutedBrush}"
+                               Margin="2,18,0,8" TextWrapping="Wrap"/>
+                    <UniformGrid Columns="2" Margin="0,0,-12,0">
+                        <RadioButton Style="{StaticResource GoalCard}" GroupName="Goal" IsChecked="{Binding IsMeta}">
+                            <StackPanel>
+                                <TextBlock Text="&#x1F3AF;" FontFamily="Segoe UI Emoji" FontSize="18"/>
+                                <TextBlock Text="Meta" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,4"/>
+                                <TextBlock Text="Only the pro settings that help you see enemies, whatever your FPS."
+                                           FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding MetaTarget}" FontSize="12" Foreground="{StaticResource GoldBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource GoalCard}" GroupName="Goal" IsChecked="{Binding IsHighest}">
+                            <StackPanel>
+                                <TextBlock Text="&#x1F48E;" FontFamily="Segoe UI Emoji" FontSize="18"/>
+                                <TextBlock Text="Highest quality" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,4"/>
+                                <TextBlock Text="Every setting at its maximum, whatever your FPS."
+                                           FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding HighestTarget}" FontSize="12" Foreground="{StaticResource GoldBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </UniformGrid>
+
+                    <!-- Sensei's warning when Meta or Highest quality is selected -->
+                    <Border Visibility="{Binding IsFixedGoal, Converter={StaticResource BoolToVis}}"
+                            Background="{StaticResource GoldTagBrush}" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1"
+                            CornerRadius="8" Padding="14,10" Margin="0,12,0,0">
+                        <TextBlock FontSize="13" Foreground="{StaticResource GoldBrush}" TextWrapping="Wrap">
+                            <Run Text="&#x26A0;" FontFamily="Segoe UI Emoji"/><Run Text="  "/><Run Text="{Binding FixedWarning, Mode=OneWay}"/>
+                        </TextBlock>
+                    </Border>
+
                     <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,12" Margin="0,16,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
@@ -386,7 +416,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- Apply bar: Sensei changes only the ticked lines, after a confirmation, with a backup -->
+                    <!-- Plan bar. Apply selected changes is in the footer, next to Back. Sensei changes only the selected lines, after a confirmation, with a backup -->
                     <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -404,10 +434,8 @@
                                         ToolTip="Sensei reads this game's settings to fill the Current column. He only reads."/>
                                 <Button Style="{StaticResource GhostButton}" Content="Restore backup" Margin="8,2,0,2"
                                         Click="Restore_Click" IsEnabled="{Binding CanRestore}"/>
-                                <Button Style="{StaticResource GhostButton}" Content="Tick all" Margin="8,2,0,2"
-                                        Click="TickAll_Click" IsEnabled="{Binding HasApplyLines}"/>
-                                <Button Style="{StaticResource PrimaryButton}" Content="{Binding ApplyText}" Margin="8,2,0,2"
-                                        Click="Apply_Click" IsEnabled="{Binding CanApplyTicked}"/>
+                                <Button Style="{StaticResource GhostButton}" Content="Select all" Margin="8,2,0,2"
+                                        Click="SelectAll_Click" IsEnabled="{Binding HasApplyLines}"/>
                             </WrapPanel>
                         </Grid>
                     </Border>
@@ -446,9 +474,21 @@
                                             <ColumnDefinition Width="0.7*"/>
                                             <ColumnDefinition Width="0.8*"/>
                                         </Grid.ColumnDefinitions>
-                                        <CheckBox x:Name="Tick" Grid.Column="0" VerticalAlignment="Top" Margin="0,2,0,0" Cursor="Hand"
-                                                  IsChecked="{Binding IsTicked}" IsEnabled="{Binding CanApply}"
-                                                  ToolTip="{Binding TickHelp}"/>
+                                        <CheckBox x:Name="SelectBox" Grid.Column="0" VerticalAlignment="Top" Margin="0,2,0,0" Cursor="Hand"
+                                                  IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanApply}"
+                                                  ToolTip="{Binding SelectHelp}"/>
+                                        <!-- "?" when Sensei cannot read or change the line: hover for the reason -->
+                                        <Border x:Name="WhyIcon" Grid.Column="0" Width="20" Height="20" CornerRadius="10" VerticalAlignment="Top"
+                                                HorizontalAlignment="Left" Margin="0,1,0,0" Background="{StaticResource InputBrush}"
+                                                BorderBrush="{StaticResource GoldBrush}" BorderThickness="1" Cursor="Help"
+                                                ToolTip="{Binding SelectHelp}" ToolTipService.InitialShowDelay="150" Visibility="Collapsed">
+                                            <TextBlock Text="?" FontSize="12" FontWeight="Bold" Foreground="{StaticResource GoldBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                                        </Border>
+                                        <!-- Check mark when the line already has the suggested value -->
+                                        <TextBlock x:Name="DoneIcon" Grid.Column="0" Text="&#x2714;" FontFamily="Segoe UI Symbol" FontSize="14"
+                                                   Foreground="{StaticResource GreenBrush}" VerticalAlignment="Top" Margin="2,1,0,0" Cursor="Help"
+                                                   ToolTip="{Binding SelectHelp}" Visibility="Collapsed"/>
                                         <StackPanel Grid.Column="1" Margin="0,0,8,0">
                                             <TextBlock Text="{Binding Setting}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                             <Border x:Name="FlagTag" CornerRadius="8" Padding="7,1" Margin="0,4,0,0" HorizontalAlignment="Left"
@@ -490,7 +530,13 @@
                                         <Setter TargetName="CurrentText" Property="TextDecorations" Value="{x:Null}"/>
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding CanApply}" Value="False">
-                                        <Setter TargetName="Tick" Property="Visibility" Value="Hidden"/>
+                                        <Setter TargetName="SelectBox" Property="Visibility" Value="Hidden"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ShowWhy}" Value="True">
+                                        <Setter TargetName="WhyIcon" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding AlreadySet}" Value="True">
+                                        <Setter TargetName="DoneIcon" Property="Visibility" Value="Visible"/>
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.VeryHigh}">
                                         <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource RedTagBrush}"/>
@@ -640,6 +686,10 @@
                                Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <Button x:Name="BackButton" Style="{StaticResource GhostButton}" Content="‹  Back" Click="Back_Click" Margin="0,0,10,0" Visibility="Collapsed"/>
+                        <!-- Plan step: Apply selected changes, to the right of Back (data context: the plan) -->
+                        <Button x:Name="ApplyButton" Style="{StaticResource PrimaryButton}" Content="{Binding ApplyText}" Click="Apply_Click"
+                                IsEnabled="{Binding CanApplySelected}" Visibility="Collapsed"
+                                ToolTip="Sensei changes only the selected lines, after you confirm. He saves a backup first."/>
                         <Button x:Name="RescanButton" Style="{StaticResource GhostButton}" Content="Scan again" Click="Rescan_Click" Margin="0,0,10,0"/>
                         <Button x:Name="ContinueButton" Style="{StaticResource PrimaryButton}" Content="Continue  ›" Click="Continue_Click"/>
                     </StackPanel>

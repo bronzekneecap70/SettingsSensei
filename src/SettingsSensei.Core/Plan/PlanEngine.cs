@@ -25,11 +25,27 @@ public static class PlanEngine
         var quality = Math.Min(120, hz);
         return goal switch
         {
-            Goal.FrameRate => hz,
-            Goal.Quality => quality,
+            Goal.FrameRate or Goal.Meta => hz,
+            Goal.Quality or Goal.Highest => quality,
             _ => Math.Min(hz, Math.Max(quality, (int)(Math.Round(hz * 0.66 / 10.0) * 10))),
         };
     }
+
+    /// <summary>Meta and Highest quality use fixed settings and no FPS target. Sensei does not recommend them.</summary>
+    public static bool IsFixed(Goal goal) => goal is Goal.Meta or Goal.Highest;
+
+    /// <summary>Goals that use the pro "fast" rules (no frame generation, less clutter).</summary>
+    public static bool IsFast(Goal goal) => goal is Goal.FrameRate or Goal.Meta;
+
+    /// <summary>The warning for Meta and Highest quality, or null for the 3 normal goals.</summary>
+    public static string? FixedWarning(Goal goal) => goal switch
+    {
+        Goal.Meta => "Meta uses only the pro settings, whatever your FPS. Sensei does not recommend it: " +
+                     "the picture can look flat and your FPS is not checked. Use Frame rate, Middle or Quality instead.",
+        Goal.Highest => "Highest quality turns every setting to its maximum, whatever your FPS. Sensei does not recommend it: " +
+                        "the game can stutter or run under 60 FPS. Use Frame rate, Middle or Quality instead.",
+        _ => null,
+    };
 
     /// <summary>The goal that fits the game's category, used to preselect a goal.</summary>
     public static Goal SuggestedGoal(GameCategory? category) => category switch
@@ -75,7 +91,17 @@ public static class PlanEngine
         int? estimate = null, max = null;
         var limited = false;
 
-        if (input.Gpu is null)
+        if (IsFixed(input.Goal))
+        {
+            chosen = FixedCombo(input);
+            if (input.Gpu is not null)
+            {
+                estimate = Fps(input, chosen);
+                max = estimate;
+            }
+            notes.Insert(0, FixedWarning(input.Goal)!);
+        }
+        else if (input.Gpu is null)
         {
             chosen = new Combo(Level.Medium, input.Estimate is { Upscaling: false } ? Upscale.Native : Upscale.Quality, false, false);
             notes.Add("Sensei does not know your graphics card, so he shows no FPS numbers. Start with these settings and adjust.");
@@ -105,7 +131,11 @@ public static class PlanEngine
             MaxReachableFps = max,
             HardwareLimited = limited,
             Rows = Rows(input, chosen, target)
-                .Select(r => r with { CurrentHelp = $"Sensei has no settings data for {input.GameName} yet. Check this value in the game menu." })
+                .Select(r => r with
+                {
+                    CurrentHelp = $"Sensei has no settings data for {input.GameName} yet. Check this value in the game menu.",
+                    ApplyHelp = $"Sensei has no settings data for {input.GameName} yet, so he cannot change it. Change it in the game menu.",
+                })
                 .ToList(),
             Notes = notes,
             Preset = chosen.Preset,
@@ -114,6 +144,12 @@ public static class PlanEngine
             FrameGeneration = chosen.FrameGeneration,
         };
     }
+
+    /// <summary>The fixed settings of Meta (all low, native, no extras) and Highest quality (all maximum).</summary>
+    private static Combo FixedCombo(PlanInput input) => input.Goal == Goal.Meta
+        ? new Combo(Level.Low, Upscale.Native, false, false)
+        : new Combo(Level.Ultra, Upscale.Native,
+            input.Gpu is { Integrated: false } && input.Estimate is not { RayTracing: false }, false);
 
     private static int Fps(PlanInput input, Combo c) =>
         FpsEstimator.Estimate(input, c.Preset, c.Upscale, c.RayTracing, c.FrameGeneration) ?? 0;
@@ -180,7 +216,8 @@ public static class PlanEngine
     private static IReadOnlyList<PlanRow> Rows(PlanInput input, Combo c, int target)
     {
         var goal = input.Goal;
-        var fast = goal == Goal.FrameRate;
+        var fast = IsFast(goal);
+        var qualityLike = goal is Goal.Quality or Goal.Highest;
         var up = UpscalerName(input.Gpu);
         var rows = new List<PlanRow>();
         const string check = NotRead;
@@ -234,11 +271,13 @@ public static class PlanEngine
         // Quality settings
         var p = c.Preset;
         rows.Add(LevelRow("Shadows", p, 10, 25, goal));
-        rows.Add(LevelRow("Textures", TextureLevel(input), 0, 3, goal) with
+        rows.Add(LevelRow("Textures", goal == Goal.Highest ? Level.Ultra : TextureLevel(input), 0, 3, goal) with
         {
             Gain = "Almost no FPS change while VRAM is enough",
             Impact = Impact.Low,
-            Note = input.VramGb > 0 ? $"Based on your {input.VramGb:0} GB of video memory." : null,
+            Note = goal == Goal.Highest
+                ? (TextureLevel(input) < Level.Ultra ? "Highest quality: more than your video memory may hold. Expect stutter." : null)
+                : input.VramGb > 0 ? $"Based on your {input.VramGb:0} GB of video memory." : null,
         });
         rows.Add(LevelRow("Ambient occlusion", p, 5, 12, goal));
         rows.Add(LevelRow("Reflections", p, 4, 12, goal));
@@ -261,7 +300,14 @@ public static class PlanEngine
             { Flag = "BIG FPS COST", Note = $"Your PC stays at about {target} FPS or more with it." });
         else
             rows.Add(new PlanRow("Ray tracing", check, "Off", "+25–45% FPS vs On", Impact.High, "—")
-            { Note = goal == Goal.Quality ? $"On would drop under {target} FPS." : null });
+            {
+                Note = goal switch
+                {
+                    Goal.Quality => $"On would drop under {target} FPS.",
+                    Goal.Highest => "Your graphics card or this game has no ray tracing.",
+                    _ => null,
+                },
+            });
 
         // Post-processing and HDR
         rows.Add(new PlanRow("Motion blur", check, "Off", "Clearer motion", Impact.VeryLow, "—") { Flag = fast ? "META" : null });
@@ -272,7 +318,7 @@ public static class PlanEngine
             ? new PlanRow("HDR (in game)", check, "Off", "Consistent colors", Impact.Low, "—")
             : new PlanRow("HDR (in game)", check, "On, if your monitor and the game support it", "Brighter highlights, richer color", Impact.Medium, "—")
             { Note = "Some games need Windows HDR on. Sensei does not change Windows." });
-        if (goal == Goal.Quality)
+        if (qualityLike)
             rows.Add(new PlanRow("Brightness and contrast", check, "Use the game's calibration screen", "Best visible picture", Impact.Low, "—"));
 
         // Biggest impact first; the order above stays for equal impact.
