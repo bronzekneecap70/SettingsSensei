@@ -1,0 +1,140 @@
+{
+  "id": "rainbow-six-siege",
+  "notReadReason": "Rainbow Six Siege keeps its settings file in a folder named with your Ubisoft account number. Sensei does not open account folders, so check this value in the game menu.",
+  "readOnlyReason": "Rainbow Six Siege is an online game with BattlEye anti-cheat, and its settings file is in your Ubisoft account folder. Sensei does not change it. Make this change in the game menu.",
+  "estimate": {
+    "baseFps": 260,
+    "ceiling": 500,
+    "upscaling": true,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. Siege X (DirectX 12) is light on the graphics card and is often limited by the CPU at high FPS."
+  },
+  "notes": [
+    "The settings are in Options > Graphics. Set Overall Quality to Custom first, then change each line.",
+    "Keep LOD quality and Shadow quality at the values Sensei shows. Far objects and operator shadows give you information, so most pro players keep them up.",
+    "If your FPS is still low, lower Render Scaling (for example to 75%) or use DLSS or FSR 2 before you lower other settings. FSR 1.0 makes the picture blurry."
+  ],
+  "drop": ["Frame generation", "Ray tracing", "HDR (in game)", "Motion blur", "Film grain, chromatic aberration", "Foliage and grass", "Volumetrics (fog, clouds)", "Upscaling", "Brightness and contrast"],
+  "settings": [
+    {
+      "row": "Display mode",
+      "label": "Display mode",
+      "options": {"Fullscreen": {}, "Borderless": {}, "Windowed": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Fullscreen", "Middle": "Fullscreen", "Quality": "Fullscreen"}
+    },
+    {
+      "row": "Latency mode",
+      "label": "NVIDIA Reflex Low Latency",
+      "vendor": "Nvidia",
+      "options": {"Off": {}, "On": {}, "On + Boost": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "On + Boost", "Middle": "On", "Quality": "On"}
+    },
+    {
+      "row": "V-Sync",
+      "label": "V-Sync",
+      "options": {"Off": {}, "On": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"}
+    },
+    {
+      "row": "Textures",
+      "label": "Texture quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "High"}
+    },
+    {
+      "row": "Texture filtering",
+      "label": "Texture filtering",
+      "options": {"Linear": {}, "Anisotropic 4X": {}, "Anisotropic 8X": {}, "Anisotropic 16X": {}},
+      "readOnly": true,
+      "levels": {"Low": "Anisotropic 4X", "Medium": "Anisotropic 8X", "High": "Anisotropic 16X", "Ultra": "Anisotropic 16X"},
+      "impact": "VeryLow",
+      "gain": "Almost no FPS cost"
+    },
+    {
+      "row": "View distance",
+      "label": "LOD quality",
+      "options": {"Medium": {}, "High": {}, "Ultra": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "High", "Middle": "High", "Quality": "Ultra"},
+      "impact": "Medium",
+      "gain": "Keep High: you see far objects and operators clearly"
+    },
+    {
+      "row": "Shading",
+      "label": "Shading quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Low", "High": "Medium", "Ultra": "High"},
+      "impact": "Medium",
+      "gain": "Low: +5–10% FPS"
+    },
+    {
+      "row": "Shadows",
+      "label": "Shadow quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Medium", "Middle": "Medium", "Quality": "High"},
+      "impact": "Medium",
+      "gain": "Keep Medium: Low can hide operator shadows"
+    },
+    {
+      "row": "Reflections",
+      "label": "Reflection quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Low", "High": "Medium", "Ultra": "High"},
+      "impact": "Medium",
+      "gain": "Low: +5–10% FPS"
+    },
+    {
+      "row": "Effects and particles",
+      "label": "VFX quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Low", "High": "Medium", "Ultra": "High"},
+      "impact": "Medium",
+      "gain": "Low: less smoke and spark clutter, a few % more FPS"
+    },
+    {
+      "row": "Ambient occlusion",
+      "label": "Ambient occlusion",
+      "options": {"Off": {}, "On (any type)": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "On (any type)"},
+      "impact": "High",
+      "gain": "Off: +10–15% FPS"
+    },
+    {
+      "row": "Lens flares",
+      "label": "Lens effects",
+      "options": {"Off": {}, "On": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "On"},
+      "impact": "Low",
+      "gain": "Off: less glare, a few % more FPS"
+    },
+    {
+      "row": "Depth of field",
+      "label": "Zoom-in depth of field",
+      "options": {"Off": {}, "On": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "On"},
+      "impact": "Low",
+      "gain": "Off: clear picture when you aim"
+    },
+    {
+      "row": "Anti-aliasing",
+      "label": "Anti-aliasing",
+      "options": {"Off": {}, "T-AA": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Off", "Middle": "T-AA", "Quality": "T-AA"},
+      "impact": "Low",
+      "gain": "Off: sharper picture and a few % more FPS"
+    }
+  ]
+}

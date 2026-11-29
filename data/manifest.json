@@ -1,8 +1,8 @@
 {
-  "version": 4,
+  "version": 5,
   "files": {
     "anticheat/requirements.json": "bcebaf9cd6f31d9837704bab85dc306188a185daf0b2655f4d0000ddefa57f1c",
-    "games/index.json": "018e103e7dfc01703a51f2d6393f615694d656e4c43e3b65d2f44ae261aafcd8",
+    "games/index.json": "3b14ff080d8ddf3c6fb2993e1eaf3d4ae1572f5f0df768b2f02d1d0843fd3bf7",
     "games/settings/arc-raiders.json": "f950939e86a77cba3070e0e7b04fc6661cb39aff65031bd1db367fede74d25f5",
     "games/settings/call-of-duty.json": "e4553e72de3e209ca1a95e594c4a37c79eb40b18bce875e05d166bf1fbfc1a80",
     "games/settings/cod-black-ops-6.json": "6cd4a882ec59ab8c3b643afe81e3bd071b8450a0374833aab2cb3c492ae8de55",
@@ -29,6 +29,7 @@
     "games/settings/morrowind.json": "c5574da9ec2106e7d8db6f11f8255e0f58ea7d2ab62819fc559a40e1d1f31fcf",
     "games/settings/oblivion-remastered.json": "055939f81f18838c0ee9f8abe01ec990cd62dbc3211c18f2fc5c00a236d17653",
     "games/settings/palworld.json": "77b723a25889f9d80d396d670f97fb906185fbe054cc15328dd5a5eff1cf0ba7",
+    "games/settings/rainbow-six-siege.json": "604eac4c1fd27579dea84ada315479813a4a7c63e9ccdc89450e69f385527891",
     "games/settings/roblox.json": "8a68dee58d62636ea4fcd525243471ac836310b298bcc8d51a0a2043ef28d501",
     "games/settings/rocket-league.json": "1a0974ef7ea1c039ca81527e8a31fe3d030e2553f5bef43d66d2cdcf273c5b64",
     "games/settings/skyrim-legendary.json": "f3e192a7d856f0c640fa6c79c57f37d5b1126efc496a07ca1831ccb2b91259a9",

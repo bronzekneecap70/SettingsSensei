@@ -95,7 +95,7 @@ Anti-cheat requirements change often. They are kept in the updatable data file, 
 
 ## 🎮 Supported games
 
-Sensei knows **39 games**, including Counter-Strike 2, every Call of Duty in the Call of Duty app (Modern Warfare 4, Black Ops 7, Black Ops 6, Warzone, Modern Warfare III and II), SMITE 2, Starfield, Fallout 76, Fortnite, Valorant, League of Legends, ARC Raiders, The Witcher 3, Skyrim, Minecraft, and Roblox.
+Sensei knows **40 games**, including Counter-Strike 2, Rainbow Six Siege X, every Call of Duty in the Call of Duty app (Modern Warfare 4, Black Ops 7, Black Ops 6, Warzone, Modern Warfare III and II), SMITE 2, Starfield, Fallout 76, Fortnite, Valorant, League of Legends, ARC Raiders, The Witcher 3, Skyrim, Minecraft, and Roblox.
 
 👉 See the full list in [`data/games`](data/games).
 

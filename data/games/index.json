@@ -9,6 +9,7 @@
   {"id": "wardogs", "name": "WARDOGS", "category": "competitive", "aliases": ["Wardogs"], "steamAppIds": ["1867240"]},
   {"id": "insurgency-sandstorm", "name": "Insurgency: Sandstorm", "category": "competitive", "aliases": ["Insurgency Sandstorm"], "steamAppIds": ["581320"]},
   {"id": "the-finals", "name": "THE FINALS", "category": "competitive", "aliases": ["The Finals"], "steamAppIds": ["2073850"]},
+  {"id": "rainbow-six-siege", "name": "Rainbow Six Siege X", "category": "competitive", "aliases": ["Rainbow Six Siege", "Tom Clancy's Rainbow Six Siege", "Tom Clancy's Rainbow Six Siege X", "R6 Siege", "R6", "Siege X"], "steamAppIds": ["359550"]},
   {"id": "roblox", "name": "Roblox", "category": "competitive", "aliases": ["Roblox Player"]},
   {"id": "deadzone-rogue", "name": "Deadzone: Rogue", "category": "story", "aliases": ["Deadzone Rogue"], "steamAppIds": ["3228590"]},
   {"id": "helldivers-2", "name": "HELLDIVERS 2", "category": "story", "aliases": ["Helldivers 2", "HELLDIVERS™ 2"], "steamAppIds": ["553850"]},
