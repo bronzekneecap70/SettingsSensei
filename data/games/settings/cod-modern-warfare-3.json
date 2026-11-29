@@ -14,16 +14,75 @@
     "processes": ["cod", "cod24", "cod25", "BlackOps6", "BlackOps7"]
   },
   "notes": [
-    "Modern Warfare III is in the Call of Duty app (Call of Duty HQ). Sensei reads only the texture resolution line for now; the other lines show Not read.",
+    "Modern Warfare III is in the Call of Duty app (Call of Duty HQ). Sensei reads its settings file after you click Read my settings. He never changes it.",
     "Use the game's own \"Recommended\" settings as the start, then follow the order of this plan."
   ],
   "drop": [],
   "settings": [
     {
+      "row": "Display mode",
+      "label": "Display mode",
+      "options": {"Fullscreen": {"DisplayMode": "Fullscreen"}, "Borderless window": {"DisplayMode": "Fullscreen borderless window"}, "Windowed": {"DisplayMode": "Windowed"}},
+      "goals": {"FrameRate": "Fullscreen", "Middle": "Fullscreen", "Quality": "Fullscreen"},
+      "readOnly": true
+    },
+    {
+      "row": "V-Sync",
+      "label": "V-Sync (gameplay)",
+      "options": {"Off": {"VSync": "disabled"}, "On": {"VSync": "100%"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"},
+      "readOnly": true
+    },
+    {
+      "row": "Latency mode",
+      "label": "NVIDIA Reflex Low Latency",
+      "vendor": "Nvidia",
+      "options": {"Disabled": {"NvidiaReflex": "Disabled"}, "Enabled": {"NvidiaReflex": "Enabled"}, "Enabled + Boost": {"NvidiaReflex": "Enabled + boost"}},
+      "goals": {"FrameRate": "Enabled + Boost", "Middle": "Enabled", "Quality": "Enabled"},
+      "readOnly": true
+    },
+    {
       "row": "Textures",
       "label": "Texture resolution",
       "options": {"High": {"TextureQuality": "0"}, "Normal": {"TextureQuality": "1"}, "Low": {"TextureQuality": "2"}, "Very low": {"TextureQuality": "3"}},
       "levels": {"Low": "Low", "Medium": "Normal", "High": "High", "Ultra": "High"},
+      "readOnly": true
+    },
+    {
+      "row": "Texture filtering",
+      "label": "Texture filter anisotropic",
+      "options": {"2x": {"TextureFilter": "TEXTURE_FILTER_ANISO2X"}, "4x": {"TextureFilter": "TEXTURE_FILTER_ANISO4X"}, "8x": {"TextureFilter": "TEXTURE_FILTER_ANISO8X"}, "16x": {"TextureFilter": "TEXTURE_FILTER_ANISO16X"}},
+      "levels": {"Low": "4x", "Medium": "8x", "High": "16x", "Ultra": "16x"},
+      "impact": "VeryLow",
+      "gain": "Sharper ground textures for 1–2% FPS",
+      "readOnly": true
+    },
+    {
+      "row": "Shadows",
+      "label": "Shadow quality",
+      "options": {"Very low": {"ShadowQuality": "Very_Low"}, "Low": {"ShadowQuality": "Low"}, "Normal": {"ShadowQuality": "Normal"}, "High": {"ShadowQuality": "High"}, "Very high": {"ShadowQuality": "Very_High"}},
+      "levels": {"Low": "Low", "Medium": "Normal", "High": "High", "Ultra": "Very high"},
+      "readOnly": true
+    },
+    {
+      "row": "Effects and particles",
+      "label": "Particle quality",
+      "options": {"Low": {"ParticleQuality": "low"}, "Normal": {"ParticleQuality": "normal"}, "High": {"ParticleQuality": "high"}},
+      "levels": {"Low": "Low", "Medium": "Normal", "High": "High", "Ultra": "High"},
+      "readOnly": true
+    },
+    {
+      "row": "Volumetrics (fog, clouds)",
+      "label": "Volumetric quality",
+      "options": {"Low": {"VolumetricQuality": "QUALITY_LOW"}, "Medium": {"VolumetricQuality": "QUALITY_MEDIUM"}, "High": {"VolumetricQuality": "QUALITY_HIGH"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "High"},
+      "readOnly": true
+    },
+    {
+      "row": "Depth of field",
+      "label": "Depth of field",
+      "options": {"Off": {"DepthOfField": "false"}, "On": {"DepthOfField": "true"}},
+      "goals": {"FrameRate": "Off", "Middle": "On", "Quality": "On"},
       "readOnly": true
     }
   ]

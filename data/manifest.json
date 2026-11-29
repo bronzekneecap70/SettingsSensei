@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "files": {
     "anticheat/requirements.json": "bcebaf9cd6f31d9837704bab85dc306188a185daf0b2655f4d0000ddefa57f1c",
     "games/index.json": "82e503f5c60e5f6adeae55c85ea74ade63def00a8db1417eef746c6cec4225e6",
@@ -7,8 +7,8 @@
     "games/settings/call-of-duty.json": "e4553e72de3e209ca1a95e594c4a37c79eb40b18bce875e05d166bf1fbfc1a80",
     "games/settings/cod-black-ops-6.json": "6cd4a882ec59ab8c3b643afe81e3bd071b8450a0374833aab2cb3c492ae8de55",
     "games/settings/cod-black-ops-7.json": "2fe64fd2ccceceaa83f0778f772d48a9499461a4b8f3e446dd01a8d212faa459",
-    "games/settings/cod-modern-warfare-2.json": "343315385fef94983ad92410756f4ccef77e0c06f79eb48b644707afa44e66cc",
-    "games/settings/cod-modern-warfare-3.json": "d2a27eb0dd6c0f78164d7a8d68d1235560dd4d7a5d98102c2824a1ce26aae1e4",
+    "games/settings/cod-modern-warfare-2.json": "1f9d8cbd420718cc14702d449cc30526edb3a4ab81957e115d6a12b130061adf",
+    "games/settings/cod-modern-warfare-3.json": "60f1e3f65db4c7dacc4bba139eb08e37587617a53c824079c1dd6ca54b5db839",
     "games/settings/cod-warzone.json": "a946e70cf15a1ceaf4682e3b2a7967e348b2d5720a49b5f15d5e67dac5087ce9",
     "games/settings/counter-strike-2.json": "bd1ddca88edc05c19a4c5bf0e723b4e533cbe0819a37bf1a1f034d216012b9b3",
     "games/settings/deadzone-rogue.json": "11f47b36136caef184bdf32f2cb2b3c1b1997b4a3fcd31cc64a0d97719a63502",
