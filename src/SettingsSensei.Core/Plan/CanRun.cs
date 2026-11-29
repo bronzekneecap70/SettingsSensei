@@ -5,15 +5,32 @@ namespace SettingsSensei.Core.Plan;
 
 public enum RunVerdict { RunsWell, Good, Playable, TooWeak, Unknown }
 
+/// <summary>Green: the target is reached. Yellow: 60 FPS or more, under the target. Red: under 60 FPS.</summary>
+public enum FpsColor { Green, Yellow, Red, Unknown }
+
 /// <summary>Sensei's estimate for one goal: the target and the FPS the PC can reach.</summary>
 public sealed record GoalCheck(Goal Goal, int TargetFps, int? EstimatedFps)
 {
+    public const int SmoothFps = 60;
+
     public bool Reached => EstimatedFps is { } fps && fps >= TargetFps * PlanEngine.ReachedShare;
+
+    public FpsColor Color => EstimatedFps is not { } fps ? FpsColor.Unknown
+        : Reached ? FpsColor.Green
+        : fps >= SmoothFps ? FpsColor.Yellow
+        : FpsColor.Red;
 }
 
 /// <summary>The answer of "Can I run it?". Always an estimate, never a promise.</summary>
 public sealed record CanRunResult(
-    string GameName, RunVerdict Verdict, string Headline, IReadOnlyList<GoalCheck> Goals, IReadOnlyList<string> Lines);
+    string GameName, RunVerdict Verdict, string Headline, IReadOnlyList<GoalCheck> Goals, IReadOnlyList<string> Lines)
+{
+    /// <summary>The user's own target, or null when each goal uses its own target.</summary>
+    public int? CustomTarget { get; init; }
+
+    /// <summary>Sensei's mood: the Middle goal decides (with the user's own target when one is typed).</summary>
+    public FpsColor Mood => Goals.FirstOrDefault(g => g.Goal == Goal.Middle)?.Color ?? FpsColor.Unknown;
+}
 
 /// <summary>Estimates how well this PC runs a game that may not be installed yet.</summary>
 public static class CanRun
@@ -24,12 +41,14 @@ public static class CanRun
     /// <param name="requirements">The game's minimum and recommended requirements (from PCGamingWiki), or null.</param>
     /// <param name="catalog">The graphics card list, to compare the required cards with the user's card.</param>
     /// <param name="ramGb">The PC's memory, or null when not known.</param>
-    public static CanRunResult Check(PlanInput input, SystemRequirements? requirements, GpuCatalog catalog, double? ramGb)
+    /// <param name="customTarget">The user's own target FPS for every goal, or null for each goal's own target.</param>
+    public static CanRunResult Check(PlanInput input, SystemRequirements? requirements, GpuCatalog catalog, double? ramGb,
+        int? customTarget = null)
     {
         var goals = new[] { Goal.FrameRate, Goal.Middle, Goal.Quality }
             .Select(g =>
             {
-                var plan = PlanEngine.Build(input with { Goal = g, CustomTargetFps = null });
+                var plan = PlanEngine.Build(input with { Goal = g, CustomTargetFps = customTarget });
                 return new GoalCheck(g, plan.TargetFps, plan.HardwareLimited ? plan.MaxReachableFps : plan.EstimatedFps);
             })
             .ToList();
@@ -77,7 +96,7 @@ public static class CanRun
         }
 
         lines.Add(NotAPromise);
-        return new CanRunResult(input.GameName, verdict, Headline(verdict, input.GameName), goals, lines);
+        return new CanRunResult(input.GameName, verdict, Headline(verdict, input.GameName), goals, lines) { CustomTarget = customTarget };
     }
 
     /// <summary>The slowest known card among the alternatives (they are usually of the same class), so the check is fair.</summary>

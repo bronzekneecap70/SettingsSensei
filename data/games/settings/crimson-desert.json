@@ -1,0 +1,235 @@
+{
+  "id": "crimson-desert",
+  "notReadReason": "Sensei does not know Crimson Desert's settings file yet, so he does not guess. Check this value in the game menu.",
+  "readOnlyReason": "Sensei does not know Crimson Desert's settings file yet, so he does not change it. Make the changes in the game menu.",
+  "estimate": {
+    "baseFps": 95,
+    "ceiling": 200,
+    "upscaling": true,
+    "rayTracing": true,
+    "frameGeneration": true,
+    "source": "Sensei's rough estimate. Crimson Desert (2026) scales well and uses about 6–7 GB of video memory."
+  },
+  "notes": [
+    "Lighting quality has the biggest FPS cost. Max costs about a third of your FPS compared with Cinematic.",
+    "Keep Raytracing On: Off does not give more FPS, and shadows get more noise. Ray Reconstruction (NVIDIA) or Ray Regeneration (AMD) costs a lot of FPS.",
+    "Use DLSS 4 or FSR 4 before you lower other settings. Set Blur intensity to 0."
+  ],
+  "drop": [
+    "HDR (in game)",
+    "Brightness and contrast",
+    "Film grain, chromatic aberration"
+  ],
+  "settings": [
+    {
+      "row": "Display mode",
+      "label": "Screen mode",
+      "options": {
+        "Fullscreen": {},
+        "Borderless": {},
+        "Windowed": {}
+      },
+      "readOnly": true,
+      "goals": {
+        "FrameRate": "Borderless",
+        "Middle": "Borderless",
+        "Quality": "Borderless"
+      }
+    },
+    {
+      "row": "V-Sync",
+      "label": "V-Sync",
+      "options": {
+        "Off": {},
+        "On": {}
+      },
+      "readOnly": true,
+      "goals": {
+        "FrameRate": "Off",
+        "Middle": "Off",
+        "Quality": "Off"
+      }
+    },
+    {
+      "row": "Shading",
+      "label": "Lighting quality",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {},
+        "Ultra": {},
+        "Cinematic": {},
+        "Max": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Medium",
+        "Medium": "High",
+        "High": "Ultra",
+        "Ultra": "Cinematic"
+      },
+      "impact": "VeryHigh",
+      "gain": "Ultra: about +10% FPS over Cinematic"
+    },
+    {
+      "row": "View distance",
+      "label": "Model quality",
+      "options": {
+        "Low": {},
+        "High": {},
+        "Ultra": {},
+        "Cinematic": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "High",
+        "High": "Ultra",
+        "Ultra": "Cinematic"
+      },
+      "impact": "Medium",
+      "gain": "Low: about +9% FPS"
+    },
+    {
+      "row": "Textures",
+      "label": "Texture quality",
+      "options": {
+        "Medium": {},
+        "High": {},
+        "Ultra": {},
+        "Cinematic": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Medium",
+        "Medium": "High",
+        "High": "Ultra",
+        "Ultra": "Cinematic"
+      },
+      "impact": "Low",
+      "gain": "Almost no FPS cost when video memory is enough"
+    },
+    {
+      "row": "Shadows",
+      "label": "Shadow quality",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {},
+        "Ultra": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Medium",
+        "Medium": "High",
+        "High": "Ultra",
+        "Ultra": "Ultra"
+      },
+      "impact": "Low",
+      "gain": "Under Medium, shadows can flicker"
+    },
+    {
+      "row": "Foliage and grass",
+      "label": "Foliage density",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {},
+        "Cinematic": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "Cinematic"
+      },
+      "impact": "Medium"
+    },
+    {
+      "row": "Volumetrics (fog, clouds)",
+      "label": "Volumetric fog quality",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {},
+        "Cinematic": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "High"
+      },
+      "impact": "Low",
+      "gain": "High: a few % more FPS than Cinematic"
+    },
+    {
+      "row": "Reflections",
+      "label": "Reflection quality",
+      "options": {
+        "High": {},
+        "Ultra": {},
+        "Cinematic": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "High",
+        "Medium": "High",
+        "High": "Ultra",
+        "Ultra": "Cinematic"
+      },
+      "impact": "Low"
+    },
+    {
+      "row": "Effects and particles",
+      "label": "Effect quality",
+      "options": {
+        "High": {},
+        "Cinematic": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "High",
+        "Medium": "High",
+        "High": "Cinematic",
+        "Ultra": "Cinematic"
+      },
+      "impact": "Low"
+    },
+    {
+      "row": "Post-processing",
+      "label": "Post-processing effect quality",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {},
+        "Cinematic": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "Cinematic"
+      },
+      "impact": "VeryLow"
+    },
+    {
+      "row": "Motion blur",
+      "label": "Blur intensity",
+      "options": {
+        "0": {},
+        "50": {},
+        "100": {}
+      },
+      "readOnly": true,
+      "goals": {
+        "FrameRate": "0",
+        "Middle": "0",
+        "Quality": "0"
+      }
+    }
+  ]
+}

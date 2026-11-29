@@ -7,11 +7,11 @@ namespace SettingsSensei.App.ViewModels;
 /// <summary>The "Your hardware" check screen.</summary>
 public sealed class HardwareScreenViewModel : ObservableObject
 {
-    private static readonly string[] VramOptions = { "2 GB", "4 GB", "6 GB", "8 GB", "10 GB", "11 GB", "12 GB", "16 GB", "20 GB", "24 GB", "32 GB" };
-    private static readonly string[] RamOptions = { "8 GB", "12 GB", "16 GB", "24 GB", "32 GB", "48 GB", "64 GB", "96 GB", "128 GB" };
-    private static readonly string[] CommonResolutions =
+    public static readonly string[] VramOptions = { "2 GB", "4 GB", "6 GB", "8 GB", "10 GB", "11 GB", "12 GB", "16 GB", "20 GB", "24 GB", "32 GB" };
+    public static readonly string[] RamOptions = { "8 GB", "12 GB", "16 GB", "24 GB", "32 GB", "48 GB", "64 GB", "96 GB", "128 GB" };
+    public static readonly string[] CommonResolutions =
         { "1920 x 1080", "2560 x 1080", "2560 x 1440", "3440 x 1440", "3840 x 1600", "3840 x 2160", "5120 x 1440" };
-    private static readonly string[] RefreshOptions =
+    public static readonly string[] RefreshOptions =
         { "60 Hz", "75 Hz", "100 Hz", "120 Hz", "144 Hz", "165 Hz", "170 Hz", "180 Hz", "200 Hz", "240 Hz", "280 Hz", "300 Hz", "360 Hz", "480 Hz", "500 Hz" };
 
     private readonly GpuCatalog _catalog;
@@ -174,7 +174,7 @@ public sealed class HardwareScreenViewModel : ObservableObject
             : $"Select a value for: {string.Join(", ", missing)}.";
     }
 
-    private static string GpuOption(GpuModel m)
+    public static string GpuOption(GpuModel m)
     {
         var vendor = m.Vendor switch { GpuVendor.Nvidia => "NVIDIA", GpuVendor.Amd => "AMD", GpuVendor.Intel => "Intel", _ => "" };
         return m.Integrated ? $"{vendor} {m.Name} (built into CPU)" : $"{vendor} {m.Name} ({m.VramGb:0} GB)";

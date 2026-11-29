@@ -13,7 +13,7 @@ public sealed class RelayException(string message, Exception? inner = null) : Ex
 
 /// <summary>
 /// Sensei's relay (a small Cloudflare Worker, see relay/). Sensei talks only to the relay, never to the
-/// owner's accounts. Every request starts with a click and a yes from the user.
+/// owner's accounts. Nothing goes out when Sensei is Offline (see Network).
 /// </summary>
 public static class Relay
 {
@@ -34,6 +34,7 @@ public static class Relay
 
     public static async Task<string> GetAsync(string path)
     {
+        if (Network.WhyOffline is { } why) throw new RelayException(why);
         try
         {
             using var response = await Http.GetAsync(BaseUrl.TrimEnd('/') + path);
@@ -48,6 +49,7 @@ public static class Relay
 
     public static async Task PostAsync(string path, object body)
     {
+        if (Network.WhyOffline is { } why) throw new RelayException(why);
         try
         {
             using var content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");

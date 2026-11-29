@@ -1,0 +1,313 @@
+{
+  "id": "cyberpunk-2077",
+  "notReadReason": "Cyberpunk 2077 keeps its settings in a JSON file that Sensei does not read yet. Check this value in the game menu.",
+  "readOnlyReason": "Sensei does not change Cyberpunk 2077's settings file yet. Make the changes in the game menu: Settings > Graphics.",
+  "estimate": {
+    "baseFps": 115,
+    "ceiling": 250,
+    "upscaling": true,
+    "rayTracing": true,
+    "frameGeneration": true,
+    "source": "Sensei's rough estimate from public benchmarks of Cyberpunk 2077 2.x at High, ray tracing off."
+  },
+  "notes": [
+    "Set Quick Preset to Custom first, then change each line.",
+    "Path tracing (Ray Tracing: Overdrive) is for the strongest graphics cards only. Use it with DLSS and frame generation.",
+    "Crowd density is in Settings > Gameplay. Low helps the CPU in busy streets."
+  ],
+  "drop": [
+    "HDR (in game)",
+    "Brightness and contrast"
+  ],
+  "settings": [
+    {
+      "row": "Display mode",
+      "label": "Window mode",
+      "options": {
+        "Fullscreen": {},
+        "Windowed Borderless": {},
+        "Windowed": {}
+      },
+      "readOnly": true,
+      "goals": {
+        "FrameRate": "Fullscreen",
+        "Middle": "Fullscreen",
+        "Quality": "Fullscreen"
+      }
+    },
+    {
+      "row": "V-Sync",
+      "label": "VSync",
+      "options": {
+        "Off": {},
+        "On": {}
+      },
+      "readOnly": true,
+      "goals": {
+        "FrameRate": "Off",
+        "Middle": "Off",
+        "Quality": "Off"
+      }
+    },
+    {
+      "row": "Textures",
+      "label": "Texture quality",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Medium",
+        "Medium": "High",
+        "High": "High",
+        "Ultra": "High"
+      },
+      "impact": "Low",
+      "gain": "Almost no FPS cost when the graphics card has 8 GB or more"
+    },
+    {
+      "row": "Texture filtering",
+      "label": "Anisotropy",
+      "options": {
+        "4": {},
+        "8": {},
+        "16": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "8",
+        "Medium": "16",
+        "High": "16",
+        "Ultra": "16"
+      },
+      "impact": "VeryLow",
+      "gain": "Almost no FPS cost"
+    },
+    {
+      "row": "Shadows",
+      "label": "Cascaded shadows resolution",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "High"
+      },
+      "impact": "Medium",
+      "gain": "Low: +5–8% FPS"
+    },
+    {
+      "row": "Shadows",
+      "label": "Local shadow quality",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "High"
+      },
+      "impact": "Low",
+      "gain": "Low: +2–4% FPS"
+    },
+    {
+      "row": "Reflections",
+      "label": "Screen space reflections quality",
+      "options": {
+        "Off": {},
+        "Low": {},
+        "Medium": {},
+        "High": {},
+        "Ultra": {},
+        "Psycho": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "Ultra"
+      },
+      "impact": "VeryHigh",
+      "gain": "Low: +15–25% FPS (Psycho costs a lot)"
+    },
+    {
+      "row": "Volumetrics (fog, clouds)",
+      "label": "Volumetric fog resolution",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {},
+        "Ultra": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "Ultra"
+      },
+      "impact": "High",
+      "gain": "Low: +5–10% FPS"
+    },
+    {
+      "row": "Volumetrics (fog, clouds)",
+      "label": "Volumetric cloud quality",
+      "options": {
+        "Off": {},
+        "Medium": {},
+        "High": {},
+        "Ultra": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Medium",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "Ultra"
+      },
+      "impact": "Medium",
+      "gain": "Medium: +3–6% FPS"
+    },
+    {
+      "row": "Ambient occlusion",
+      "label": "Ambient occlusion",
+      "options": {
+        "Off": {},
+        "Low": {},
+        "Medium": {},
+        "High": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "High"
+      },
+      "impact": "Medium",
+      "gain": "Low: +5% FPS"
+    },
+    {
+      "row": "Shading",
+      "label": "Subsurface scattering quality",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "High"
+      },
+      "impact": "Low"
+    },
+    {
+      "row": "View distance",
+      "label": "Level of detail (LOD)",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Medium",
+        "Medium": "High",
+        "High": "High",
+        "Ultra": "High"
+      },
+      "impact": "Medium"
+    },
+    {
+      "row": "Background characters",
+      "label": "Crowd density (Gameplay tab)",
+      "options": {
+        "Low": {},
+        "Medium": {},
+        "High": {}
+      },
+      "readOnly": true,
+      "levels": {
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Ultra": "High"
+      },
+      "impact": "Medium",
+      "gain": "Low: more FPS in busy streets (CPU)"
+    },
+    {
+      "row": "Motion blur",
+      "label": "Motion blur",
+      "options": {
+        "Off": {},
+        "Low": {},
+        "High": {}
+      },
+      "readOnly": true,
+      "goals": {
+        "FrameRate": "Off",
+        "Middle": "Off",
+        "Quality": "Low"
+      }
+    },
+    {
+      "row": "Depth of field",
+      "label": "Depth of field",
+      "options": {
+        "Off": {},
+        "On": {}
+      },
+      "readOnly": true,
+      "goals": {
+        "FrameRate": "Off",
+        "Middle": "On",
+        "Quality": "On"
+      }
+    },
+    {
+      "row": "Film grain, chromatic aberration",
+      "label": "Film grain and chromatic aberration",
+      "options": {
+        "Off": {},
+        "On": {}
+      },
+      "readOnly": true,
+      "goals": {
+        "FrameRate": "Off",
+        "Middle": "Off",
+        "Quality": "Off"
+      },
+      "gain": "Off: a clearer picture"
+    },
+    {
+      "row": "Lens flares",
+      "label": "Lens flare",
+      "options": {
+        "Off": {},
+        "On": {}
+      },
+      "readOnly": true,
+      "goals": {
+        "FrameRate": "Off",
+        "Middle": "On",
+        "Quality": "On"
+      }
+    }
+  ]
+}

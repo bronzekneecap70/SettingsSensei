@@ -16,6 +16,12 @@ public sealed record GameInfo
     public IReadOnlyList<string> SteamAppIds { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> EpicAppNames { get; init; } = Array.Empty<string>();
 
+    /// <summary>First release year on PC, for the auto-fill list.</summary>
+    public int? Year { get; init; }
+
+    /// <summary>The publisher, for the auto-fill list.</summary>
+    public string? Publisher { get; init; }
+
     /// <summary>
     /// Games inside this one (for example the titles inside the Call of Duty app). The game list shows each part
     /// as its own game, and not this entry.

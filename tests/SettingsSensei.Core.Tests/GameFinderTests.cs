@@ -14,10 +14,10 @@ public static class GameFinderTests
         return dir;
     }
 
-    public static void IndexHas41Games()
+    public static void IndexHas43Games()
     {
-        Assert.Equal(41, Index.Value.Games.Count, "game count");
-        Assert.Equal(41, Index.Value.Games.Select(g => g.Id).Distinct().Count(), "unique ids");
+        Assert.Equal(43, Index.Value.Games.Count, "game count");
+        Assert.Equal(43, Index.Value.Games.Select(g => g.Id).Distinct().Count(), "unique ids");
         foreach (var part in Index.Value.Games.SelectMany(g => g.Parts))
             Assert.True(Index.Value.Find(part) is { HasParts: false }, "part " + part + " is in the index");
     }

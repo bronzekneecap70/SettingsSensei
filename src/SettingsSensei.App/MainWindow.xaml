@@ -65,6 +65,28 @@
                     </Grid>
                     <TextBlock Text="The sensei suggests. You decide." FontSize="11" Foreground="{StaticResource BlueBrush}"
                                TextWrapping="Wrap" Margin="0,10,0,0"/>
+                    <!-- Network switch: green Online (default), pastel red Offline or No connection -->
+                    <Button x:Name="NetworkButton" Margin="0,12,0,0" HorizontalAlignment="Left" Cursor="Hand"
+                            Click="Network_Click" Focusable="True">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Pill" CornerRadius="12" Padding="12,4" BorderThickness="1"
+                                        Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="9" Height="9" Fill="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Pill" Property="Opacity" Value="0.85"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock x:Name="NetworkText" FontSize="12" Padding="0,0,2,0"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                    </Button>
                 </StackPanel>
 
                 <!-- Three tabs: they check three different things -->
@@ -584,50 +606,223 @@
             </ScrollViewer>
 
             <!-- ================= Can I run it? tab (estimate, not a promise) ================= -->
-            <ScrollViewer x:Name="CanRunPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-                <StackPanel>
-                    <TextBlock Text="Can I run it?" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding Intro}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+            <!-- ================= Can I run it? ================= -->
+            <Grid x:Name="CanRunPanel" Grid.Row="0" Grid.ColumnSpan="2" Margin="32,24,32,8" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-                    <Grid Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="CanRunSearch" Style="{StaticResource SearchBox}" Tag="Search Sensei's games, or type any game..."
-                                 Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
-                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="{Binding LookUpText}" Margin="12,0,0,0"
-                                MaxWidth="360" Click="CanRunLookUp_Click"
-                                Visibility="{Binding CanLookUp, Converter={StaticResource BoolToVis}}"
-                                ToolTip="Sensei asks the PCGamingWiki community wiki about this game. Only the game name is sent."/>
-                    </Grid>
+                <TextBlock Grid.Row="0" Text="Can I run it?" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="1" Text="{Binding Intro}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
-                    <ListBox Background="Transparent" BorderThickness="0" MaxHeight="240"
-                             ItemsSource="{Binding Visible}" SelectedItem="{Binding Selected}"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="CanRunGame_Changed">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Name}" FontSize="13" Margin="4,3" TextWrapping="Wrap"/>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                <!-- Sub-tabs: this PC, or another PC -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                    <RadioButton Style="{StaticResource TabButton}" GroupName="CanRunHardware" Margin="0,0,8,0" Padding="14,6"
+                                 IsChecked="{Binding UseThisPc}" ToolTip="Use the hardware from step 1 of Game plan (this PC).">
+                        <TextBlock Text="&#x1F5A5;  Detected hardware" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource TabButton}" GroupName="CanRunHardware" Padding="14,6"
+                                 IsChecked="{Binding UseOtherPc}" ToolTip="Check for a different PC: pick its parts. Saving is optional.">
+                        <TextBlock Text="&#x1F527;  Change detected hardware" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                    </RadioButton>
+                </StackPanel>
 
-                    <!-- The answer -->
+                <!-- Hardware: detected (summary) or changed (editor) -->
+                <StackPanel Grid.Row="3" Margin="0,0,0,12">
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,10"
+                            Visibility="{Binding UseThisPc, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding DetectedLines}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontSize="12" Foreground="{StaticResource BlueBrush}" Margin="0,2,22,2"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,12"
+                            Visibility="{Binding UseOtherPc, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Graphics card" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Processor" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="10,0,0,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Memory" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="10,0,0,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Resolution" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="10,0,0,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="4" Text="Refresh rate" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="10,0,0,4"/>
+                            <ComboBox Grid.Row="1" Grid.Column="0" IsEditable="True" IsTextSearchEnabled="True" ItemsSource="{Binding GpuOptions}"
+                                      Text="{Binding OtherGpu, UpdateSourceTrigger=LostFocus}"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1" Margin="10,0,0,0" IsEditable="True" IsTextSearchEnabled="True" ItemsSource="{Binding CpuOptions}"
+                                      Text="{Binding OtherCpu, UpdateSourceTrigger=LostFocus}"/>
+                            <ComboBox Grid.Row="1" Grid.Column="2" Margin="10,0,0,0" IsEditable="True" IsReadOnly="True" ItemsSource="{Binding RamOptions}"
+                                      Text="{Binding OtherRam}"/>
+                            <ComboBox Grid.Row="1" Grid.Column="3" Margin="10,0,0,0" IsEditable="True" IsReadOnly="True" ItemsSource="{Binding ResolutionOptions}"
+                                      Text="{Binding OtherResolution}"/>
+                            <ComboBox Grid.Row="1" Grid.Column="4" Margin="10,0,0,0" IsEditable="True" IsReadOnly="True" ItemsSource="{Binding RefreshOptions}"
+                                      Text="{Binding OtherRefresh}"/>
+
+                            <!-- Optional: name and save this PC (on this computer only) -->
+                            <Grid Grid.Row="2" Grid.ColumnSpan="5" Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="220"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="200"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Saved PCs" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <ComboBox Grid.Column="1" IsEditable="True" IsReadOnly="True" TextSearch.TextPath="Name" DisplayMemberPath="Name"
+                                          ItemsSource="{Binding Setups}" SelectedItem="{Binding SelectedSetup}" IsEnabled="{Binding HasSetups}"/>
+                                <TextBlock Grid.Column="2" Text="Name (optional)" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                                <TextBox Grid.Column="3" Style="{StaticResource SearchBox}" Tag="For example: Alex's PC" MaxLength="40"
+                                         Text="{Binding SetupName, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Button Grid.Column="4" Style="{StaticResource GhostButton}" Content="Save" Margin="8,0,0,0" Click="SaveSetup_Click"
+                                        ToolTip="Saves these parts on this computer only. You do not have to save."/>
+                                <Button Grid.Column="5" Style="{StaticResource GhostButton}" Content="Delete" Margin="8,0,0,0" Click="DeleteSetup_Click"
+                                        ToolTip="Deletes the selected saved PC."/>
+                                <TextBlock x:Name="SetupStatus" Grid.Column="6" FontSize="11" Foreground="{StaticResource BlueBrush}"
+                                           VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- One search box with auto-fill; own target; static PCGamingWiki button -->
+                <Grid Grid.Row="4" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBox x:Name="CanRunSearch" Grid.Column="0" Style="{StaticResource SearchBox}" Tag="Search for a game..."
+                             Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                             TextChanged="CanRunSearch_TextChanged" PreviewKeyDown="CanRunSearch_PreviewKeyDown"
+                             LostKeyboardFocus="CanRunSearch_LostFocus"/>
+                    <Popup x:Name="SuggestPopup" Grid.Column="0" PlacementTarget="{Binding ElementName=CanRunSearch}" Placement="Bottom"
+                           IsOpen="{Binding ShowSuggestions}" StaysOpen="True" AllowsTransparency="True"
+                           Width="{Binding ActualWidth, ElementName=CanRunSearch}">
+                        <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
+                                CornerRadius="6" Margin="0,4,0,0" Padding="4">
+                            <ListBox x:Name="SuggestList" ItemsSource="{Binding Suggestions}" Background="Transparent" BorderThickness="0"
+                                     MaxHeight="360" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     PreviewMouseLeftButtonUp="SuggestList_Click" KeyDown="SuggestList_KeyDown">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="6,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontSize="14" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <Border x:Name="Tag" Grid.Column="1" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                    Background="{StaticResource BlueTagBrush}">
+                                                <TextBlock x:Name="TagText" Text="PCGamingWiki" FontSize="10" Foreground="{StaticResource BlueBrush}"/>
+                                            </Border>
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding InSensei}" Value="True">
+                                                <Setter TargetName="Tag" Property="Background" Value="{StaticResource GreenTagBrush}"/>
+                                                <Setter TargetName="TagText" Property="Text" Value="Sensei's game"/>
+                                                <Setter TargetName="TagText" Property="Foreground" Value="{StaticResource GreenBrush}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </Popup>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0"
+                                ToolTip="Leave it empty to use the targets of Frame rate, Middle and Quality. Type a number to use your own target for every goal.">
+                        <TextBlock Text="Make your own target" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Style="{StaticResource SearchBox}" Width="72" MaxLength="4" HorizontalContentAlignment="Center"
+                                 Text="{Binding CustomTargetText, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="FPS" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Content="Look up on PCGamingWiki" Margin="16,0,0,0"
+                            Click="CanRunLookUp_Click" IsEnabled="{Binding CanLookUp}"
+                            ToolTip="For a game that is not in Sensei's list. Sensei sends only the game name to PCGamingWiki."/>
+
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding SearchHint}" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="2,6,0,0"/>
+                </Grid>
+
+                <!-- The answer. The bottom space is for Sensei. -->
+                <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto">
                     <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
-                            CornerRadius="8" Padding="18,14" Margin="0,14,0,0"
+                            CornerRadius="8" Padding="18,14" Margin="0,4,0,250" VerticalAlignment="Top"
                             Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <TextBlock FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap">
-                                <Run Text="{Binding Icon, Mode=OneWay}" FontFamily="Segoe UI Emoji"/><Run Text="  "/><Run Text="{Binding Headline, Mode=OneWay}"/>
-                            </TextBlock>
+                            <TextBlock Text="{Binding Headline}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
                             <TextBlock Text="{Binding Source}" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="0,4,0,10" TextWrapping="Wrap"/>
-                            <ItemsControl ItemsSource="{Binding GoalLines}" Margin="0,0,0,8">
+                            <ItemsControl ItemsSource="{Binding GoalRows}" Margin="0,0,0,6">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding}" FontSize="13" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" Margin="0,0,0,3"/>
+                                        <Border x:Name="Box" CornerRadius="8" Padding="12,8" Margin="0,0,10,0" BorderThickness="1"
+                                                Background="{StaticResource InputBrush}" BorderBrush="{StaticResource LineBrush}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                                                <TextBlock x:Name="Fps" Text="{Binding Fps}" FontSize="22" FontWeight="SemiBold"/>
+                                                <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}">
+                                                    <Run Text="Target "/><Run Text="{Binding Target, Mode=OneWay}"/>
+                                                </TextBlock>
+                                                <TextBlock x:Name="Meaning" Text="{Binding Meaning}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding ColorName}" Value="Green">
+                                                <Setter TargetName="Box" Property="Background" Value="{StaticResource GreenTagBrush}"/>
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource GreenBrush}"/>
+                                                <Setter TargetName="Fps" Property="Foreground" Value="{StaticResource GreenBrush}"/>
+                                                <Setter TargetName="Meaning" Property="Foreground" Value="{StaticResource GreenBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ColorName}" Value="Yellow">
+                                                <Setter TargetName="Box" Property="Background" Value="{StaticResource GoldTagBrush}"/>
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource GoldBrush}"/>
+                                                <Setter TargetName="Fps" Property="Foreground" Value="{StaticResource GoldBrush}"/>
+                                                <Setter TargetName="Meaning" Property="Foreground" Value="{StaticResource GoldBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ColorName}" Value="Red">
+                                                <Setter TargetName="Box" Property="Background" Value="{StaticResource RedTagBrush}"/>
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource RedBrush}"/>
+                                                <Setter TargetName="Fps" Property="Foreground" Value="{StaticResource RedBrush}"/>
+                                                <Setter TargetName="Meaning" Property="Foreground" Value="{StaticResource RedBrush}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <TextBlock Text="{Binding TargetNote}" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,8" TextWrapping="Wrap"/>
                             <ItemsControl ItemsSource="{Binding Lines}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -638,8 +833,12 @@
                             </ItemsControl>
                         </StackPanel>
                     </Border>
-                </StackPanel>
-            </ScrollViewer>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Master RAMen, chest up: he jumps here on the Can I run it? tab -->
+            <c:SenseiBust x:Name="Bust" Grid.Row="0" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                          Margin="0,0,0,0" Panel.ZIndex="5"/>
 
             <!-- ================= Anti-cheat tab (report only) ================= -->
             <ScrollViewer x:Name="AntiCheatPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">

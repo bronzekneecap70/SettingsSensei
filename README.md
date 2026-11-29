@@ -95,12 +95,12 @@ Anti-cheat requirements change often. They are kept in the updatable data file, 
 
 ## 🎮 Supported games
 
-Sensei knows **40 games**, including Counter-Strike 2, Rainbow Six Siege X, every Call of Duty in the Call of Duty app (Modern Warfare 4, Black Ops 7, Black Ops 6, Warzone, Modern Warfare III and II), SMITE 2, Starfield, Fallout 76, Fortnite, Valorant, League of Legends, ARC Raiders, The Witcher 3, Skyrim, Minecraft, and Roblox.
+Sensei knows **42 games**, including Counter-Strike 2, Rainbow Six Siege X, Cyberpunk 2077, Crimson Desert, every Call of Duty in the Call of Duty app (Modern Warfare 4, Black Ops 7, Black Ops 6, Warzone, Modern Warfare III and II), SMITE 2, Starfield, Fallout 76, Fortnite, Valorant, League of Legends, ARC Raiders, The Witcher 3, Skyrim, Minecraft, and Roblox.
 
 👉 See the full list in [`data/games`](data/games).
 
 **Your game is not on the list?**
-- With your OK, Settings Sensei can look up public info about the game on [PCGamingWiki](https://www.pcgamingwiki.com) and give general tips (marked *"General estimate"*).
+- When Sensei is Online, he can look up public info about the game on [PCGamingWiki](https://www.pcgamingwiki.com) and give general tips (marked *"General estimate"*).
 - Click **Suggest a game** in the sidebar. The most-requested games get added first.
 - Have an idea for Sensei? Click **Suggest a feature**.
 
@@ -113,12 +113,14 @@ Short version: **the sensei keeps no secrets, because it collects none.**
 - ❌ No account, no ads, no tracking.
 - ❌ It never sends your hardware info, your game list, your user name, or your PC name.
 - ❌ It never asks for admin rights unless you start the anti-cheat Deep check, and it never changes anything with them.
-- ✅ It goes online **only when you say yes**, and only for these:
+- ✅ **You control the network with one button.** The button at the top left shows **Online** (green) or **Offline** (pastel red). Sensei starts Offline the first time. Click the button to go Online, and he remembers your choice the next time you open him. When he is Offline, or when there is no internet connection, he makes no connections at all and uses only his own game data.
+- ✅ When Online, Sensei checks for a newer version once when he starts. He downloads nothing without your yes, and nothing is sent without your click on **Send**.
+- ✅ Online, Sensei connects only for these:
 
 | Feature | What is sent |
 |---|---|
 | Check for updates | Nothing. It asks Sensei's relay for the newest version number, game data and change log. With **Update now**, it downloads the new SettingsSensei.exe and checks it before use. |
-| PCGamingWiki lookup | Only the game name. |
+| PCGamingWiki lookup and auto-fill (Can I run it?) | Only the game name or the text you type. |
 | Suggest a game | Only what you type: the game name, launcher, where to buy it and your note, plus the program version. |
 | Suggest a feature | Only what you type: the name and description of your idea, plus the program version. |
 | Report a bug | Only what you type, the error code, and (if you select the box) the program version and your part names. |

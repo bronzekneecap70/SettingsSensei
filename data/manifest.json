@@ -1,8 +1,8 @@
 {
-  "version": 5,
+  "version": 6,
   "files": {
     "anticheat/requirements.json": "bcebaf9cd6f31d9837704bab85dc306188a185daf0b2655f4d0000ddefa57f1c",
-    "games/index.json": "3b14ff080d8ddf3c6fb2993e1eaf3d4ae1572f5f0df768b2f02d1d0843fd3bf7",
+    "games/index.json": "f46951daa14d9bc31f6633d0a65e8e3cb3426fabb61a2e86735405ef196cf073",
     "games/settings/arc-raiders.json": "f950939e86a77cba3070e0e7b04fc6661cb39aff65031bd1db367fede74d25f5",
     "games/settings/call-of-duty.json": "e4553e72de3e209ca1a95e594c4a37c79eb40b18bce875e05d166bf1fbfc1a80",
     "games/settings/cod-black-ops-6.json": "6cd4a882ec59ab8c3b643afe81e3bd071b8450a0374833aab2cb3c492ae8de55",
@@ -12,6 +12,8 @@
     "games/settings/cod-modern-warfare-4.json": "dc598cbb00ef784363503fab2cadd7b80c118e7822f96b7292113ac34e14502c",
     "games/settings/cod-warzone.json": "17c4ef7d070e6b09d178f9e60854f44ee1b13e22d2508cc4309471277814fe13",
     "games/settings/counter-strike-2.json": "bd1ddca88edc05c19a4c5bf0e723b4e533cbe0819a37bf1a1f034d216012b9b3",
+    "games/settings/crimson-desert.json": "7d3793a2da2cd83c5c507d1dd4642672611674f058443a5d19b6ec19459c71ea",
+    "games/settings/cyberpunk-2077.json": "da9127717ba1c3291f1e7b851d7f38d128a00df501a5fc207f4eaee298d02754",
     "games/settings/deadzone-rogue.json": "11f47b36136caef184bdf32f2cb2b3c1b1997b4a3fcd31cc64a0d97719a63502",
     "games/settings/fallout-3.json": "17caa5ebef528c1dcce4e2425106144fbd26aa387992abef4d05cad4389c7da5",
     "games/settings/fallout-4.json": "b47d03618e375bc7c473307dd275510e5999eac0c9485573a5af46c34f2c85de",

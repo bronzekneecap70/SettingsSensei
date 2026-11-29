@@ -99,7 +99,7 @@ public static class GameDataBatch4Tests
                                // 1.1.0
                                "smite", "starfield", "morrowind", "fallout-76", "skyrim-legendary",
                                "cod-modern-warfare-4", "cod-black-ops-7", "cod-black-ops-6", "cod-warzone", "cod-modern-warfare-3", "cod-modern-warfare-2",
-                               "rainbow-six-siege" };
+                               "rainbow-six-siege", "cyberpunk-2077", "crimson-desert" };
         foreach (var id in noChange)
         {
             var data = Load(id);

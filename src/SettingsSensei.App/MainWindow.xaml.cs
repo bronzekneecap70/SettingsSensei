@@ -57,8 +57,7 @@ public partial class MainWindow : Window
     private GamePlan? _basePlan;
     private PlanInput? _planInput;
 
-    // PCGamingWiki tips for games without Sensei data (part 5). Only after the user says yes.
-    private bool _pcgwAllowed;
+    // PCGamingWiki tips for games without Sensei data (part 5). Only when Sensei is Online.
     private readonly Dictionary<string, PcgwInfo?> _pcgw = new(StringComparer.OrdinalIgnoreCase);
 
     private PcgwInfo? PcgwFor(string game) => _gameData is null && _pcgw.TryGetValue(game, out var info) ? info : null;
@@ -91,9 +90,16 @@ public partial class MainWindow : Window
                            (AppData.CurrentManifest is { } data ? $"  ·  data {data.Version}" : "");
 
         AddSuggestButtons();
+        SetUpCanRun();
+        Network.Changed += RefreshNetworkButton;
+        RefreshNetworkButton();
         ShowStep(Step.Hardware);
         SourceInitialized += (_, _) => UseDarkTitleBar();
-        Loaded += async (_, _) => await ScanHardwareAsync();
+        Loaded += async (_, _) =>
+        {
+            await ScanHardwareAsync();
+            await QuietUpdateCheckAsync();
+        };
     }
 
     // ---------- Steps ----------
@@ -512,7 +518,11 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Master RAMen says a new phrase and then the line for this step (he always talks about himself as "Sensei").</summary>
-    private void Say(string line) => Sensei.Say($"“{_quotes.Next()}”\n\n{line}");
+    private void Say(string line)
+    {
+        if (_onCanRun && Bust.IsIn) Bust.Say(line, BustMood.Neutral);
+        else Sensei.Say($"“{_quotes.Next()}”\n\n{line}");
+    }
 
     private bool _hardwareScanned;
 
@@ -654,24 +664,31 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Asks once per session before Sensei sends a game name to PCGamingWiki.</summary>
-    private bool AskPcgw(string game)
-    {
-        if (_pcgwAllowed) return true;
-        if (!SenseiDialog.Show(this, "Ask PCGamingWiki?",
-                $"Sensei has no data for {game}. PCGamingWiki is a free community wiki about PC games.\n\n" +
-                $"Sensei sends only the name \"{game}\" to pcgamingwiki.com and reads the answer. " +
-                "Nothing about you or your PC is sent. Like every web page, the site sees your internet address. " +
-                "Sensei asks only once while he is open.",
-                "Ask PCGamingWiki", "Cancel"))
-            return false;
-        _pcgwAllowed = true;
-        return true;
-    }
+    /// <summary>PCGamingWiki needs Sensei to be Online. Only the game name is sent.</summary>
+    private bool AskPcgw(string game) => Network.Check(this, $"ask PCGamingWiki about {game}");
 
     // ---------- Can I run it? (estimate for any game, installed or not) ----------
 
-    private void ShowCanRun()
+    private readonly Random _random = new();
+    private Dictionary<string, GpuModel>? _gpuByOption;
+    private CancellationTokenSource? _suggestCancel;
+    private bool _suppressSuggest;
+    private Func<Task>? _lastCanRun;   // the last check, to run again when the target or the hardware changes
+
+    private void SetUpCanRun()
+    {
+        _gpuByOption = _catalog.Models
+            .GroupBy(HardwareScreenViewModel.GpuOption)
+            .ToDictionary(g => g.Key, g => g.First());
+        _canRun.GpuOptions = _gpuByOption.Keys.ToList();
+        _canRun.CpuOptions = AppData.LoadCpuNames();
+        _canRun.CustomTargetChanged += () => _ = RunAgainAsync();
+        _canRun.HardwareChanged += () => _ = RunAgainAsync();
+        Deactivated += (_, _) => _canRun.ShowSuggestions = false;
+        LocationChanged += (_, _) => _canRun.ShowSuggestions = false;
+    }
+
+    private async void ShowCanRun()
     {
         _onCanRun = true;
         _onAntiCheat = false;
@@ -680,59 +697,218 @@ public partial class MainWindow : Window
         CanRunPanel.Visibility = Visibility.Visible;
         PathList.Visibility = Visibility.Collapsed;
         BackButton.Visibility = RescanButton.Visibility = ContinueButton.Visibility = ApplyButton.Visibility = Visibility.Collapsed;
-        StatusText.Text = "An estimate from your hardware, not a promise. Sensei changes nothing here.";
-        Say("Before you spend your gold, ask Sensei. He tells you how the game will run on your PC.");
+        StatusText.Text = "An estimate, not a promise. Sensei changes nothing here.";
+        _canRun.DetectedLines = DetectedLines();
         CanRunSearch.Focus();
+
+        // The corner Sensei jumps away, and the big Sensei jumps to the middle.
+        if (!Bust.IsIn)
+        {
+            if (Sensei.IsVisible) await Sensei.HopAwayAsync();
+            if (!_onCanRun) return;
+            await Bust.EnterAsync();
+        }
+        if (!_onCanRun) return;
+        if (_canRun.Result is { } shown) Bust.Say(CanRunLines.Pick(shown, _random), SenseiBust.MoodOf(shown.Mood));
+        else Bust.Say(Pick(CanRunLines.Arrive), BustMood.Neutral);
     }
 
-    private double? RamGb => _hardware.Profile.RamGb.HasValue ? _hardware.Profile.RamGb.Value : null;
-
-    /// <summary>One of Sensei's games: the estimate uses Sensei's own game data. No internet.</summary>
-    private void CanRunGame_Changed(object sender, SelectionChangedEventArgs e)
+    /// <summary>The big Sensei jumps back, and the corner Sensei comes back.</summary>
+    private async Task LeaveCanRunAsync()
     {
-        if (_canRun.Selected is not { } game) return;
-        var data = GameConfigService.LoadData(game.Id);
-        var result = CanRun.Check(HardwareInput(game.Name, game.Category, data?.Estimate?.ToEstimate()), null, _catalog, RamGb);
-        _canRun.Show(result, data?.Estimate is not null
-            ? $"From Sensei's game data for {game.Name}."
-            : $"Sensei's general estimate for a {(game.Category == GameCategory.Competitive ? "competitive" : "story")} game.");
-        Say(result.Headline);
+        _canRun.ShowSuggestions = false;
+        if (!Bust.IsIn) return;
+        await Bust.LeaveAsync();
+        if (!_onCanRun) await Sensei.ComeBackAsync();
     }
 
-    /// <summary>Any other game: PCGamingWiki, after a yes. Only the game name is sent.</summary>
-    private async void CanRunLookUp_Click(object sender, RoutedEventArgs e)
+    private string Pick(string[] lines) => lines[_random.Next(lines.Length)];
+
+    private IReadOnlyList<string> DetectedLines()
     {
-        var name = _canRun.Search.Trim();
-        if (name.Length < 2 || !AskPcgw(name)) return;
-        _canRun.Busy = true;
+        var p = _hardware.Profile;
+        return new[]
+        {
+            $"Graphics card: {p.Gpu.Value ?? "not found"}",
+            $"Processor: {p.Cpu.Value ?? "not found"}",
+            $"Memory: {(p.RamGb.HasValue ? $"{p.RamGb.Value:0} GB" : "not found")}",
+            $"Monitor: {(p.MonitorResolution.HasValue ? p.MonitorResolution.Value.ToString() : "not found")}" +
+            (p.RefreshHz.HasValue ? $" at {p.RefreshHz.Value} Hz" : ""),
+        };
+    }
+
+    /// <summary>The plan input for the "Can I run it?" tab: this PC, or the PC on "Change detected hardware".</summary>
+    private (PlanInput Input, double? RamGb) CanRunInput(string gameName, GameCategory? category, GameEstimate? estimate)
+    {
+        if (!_canRun.UseOtherPc)
+            return (HardwareInput(gameName, category, estimate), _hardware.Profile.RamGb.HasValue ? _hardware.Profile.RamGb.Value : null);
+
+        var gpuText = _canRun.OtherGpu.Trim();
+        GpuModel? gpu = gpuText.Length == 0 ? null
+            : _gpuByOption is not null && _gpuByOption.TryGetValue(gpuText, out var exact) ? exact
+            : _catalog.Match(gpuText);
+        Resolution.TryParse(_canRun.OtherResolution, out var res);
+        var hz = int.TryParse(new string(_canRun.OtherRefresh.TakeWhile(char.IsDigit).ToArray()), out var h) ? h : 60;
+        double? ram = double.TryParse(new string(_canRun.OtherRam.TakeWhile(char.IsDigit).ToArray()), out var r) ? r : null;
+        var input = new PlanInput
+        {
+            Goal = Goal.Middle,
+            GameName = gameName,
+            Category = category,
+            Gpu = gpu,
+            VramGb = gpu?.VramGb ?? 0,
+            Native = res.Width > 0 ? res : new Resolution(1920, 1080),
+            RefreshHz = hz,
+            Estimate = estimate,
+        };
+        return (input, ram);
+    }
+
+    // Auto-fill: Sensei's games at once, then PCGamingWiki (only when Online), after a short pause in typing.
+    private async void CanRunSearch_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_suppressSuggest) return;
+        _suggestCancel?.Cancel();
+        var text = CanRunSearch.Text;
+        var local = _canRun.LocalMatches(text);
+        _canRun.SetSuggestions(local, Array.Empty<GameSuggestion>());
+        if (!Network.CanUse || text.Trim().Length < 2) return;
+
+        var cancel = _suggestCancel = new CancellationTokenSource();
         try
         {
-            var info = await PcgwService.LookUpAsync(name);
+            await Task.Delay(350, cancel.Token);
+            var wiki = await PcgwService.SuggestAsync(text, cancel.Token);
+            if (cancel.IsCancellationRequested || !CanRunSearch.IsKeyboardFocusWithin) return;
+            _canRun.SetSuggestions(local, wiki);
+        }
+        catch (Exception ex) when (ex is TaskCanceledException or OperationCanceledException
+                                       or System.Net.Http.HttpRequestException or System.Text.Json.JsonException) { }
+    }
+
+    private void CanRunSearch_LostFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (e.NewFocus is DependencyObject d && (SuggestList.IsAncestorOf(d) || d == SuggestList)) return;
+        _canRun.ShowSuggestions = false;
+    }
+
+    private async void CanRunSearch_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Down && _canRun.ShowSuggestions && _canRun.Suggestions.Count > 0)
+        {
+            SuggestList.SelectedIndex = 0;
+            (SuggestList.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem)?.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            _canRun.ShowSuggestions = false;
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            var text = CanRunSearch.Text.Trim();
+            if (_canRun.FindGame(text) is { } game) await PickAsync(new GameSuggestion(game.Name, game.Year, game.Publisher, game.Id));
+            else if (_canRun.Suggestions.FirstOrDefault() is { } first) await PickAsync(first);
+            else if (text.Length >= 2 && AskPcgw(text)) await RunWikiAsync(text);
+        }
+    }
+
+    private async void SuggestList_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject d && ItemsControl.ContainerFromElement(SuggestList, d) is ListBoxItem item
+            && item.DataContext is GameSuggestion pick)
+            await PickAsync(pick);
+    }
+
+    private async void SuggestList_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && SuggestList.SelectedItem is GameSuggestion pick) { e.Handled = true; await PickAsync(pick); }
+        else if (e.Key == Key.Escape) { _canRun.ShowSuggestions = false; CanRunSearch.Focus(); }
+    }
+
+    /// <summary>A pick from the list runs at once: Sensei's game offline, other games from PCGamingWiki.</summary>
+    private async Task PickAsync(GameSuggestion pick)
+    {
+        _canRun.ShowSuggestions = false;
+        _suppressSuggest = true;
+        _canRun.Search = pick.Name;
+        CanRunSearch.CaretIndex = CanRunSearch.Text.Length;
+        _suppressSuggest = false;
+        if (pick.SenseiId is { } id && _canRun.Game(id) is { } game) await RunSenseiAsync(game);
+        else if (AskPcgw(pick.Name)) await RunWikiAsync(pick.Name);
+    }
+
+    private void CanRunLookUp_Click(object sender, RoutedEventArgs e)
+    {
+        var name = _canRun.Search.Trim();
+        if (name.Length >= 2 && AskPcgw(name)) _ = RunWikiAsync(name);
+    }
+
+    private async Task RunAgainAsync()
+    {
+        if (_lastCanRun is { } run && _onCanRun) await run();
+    }
+
+    /// <summary>One of Sensei's games: the estimate uses Sensei's own game data. No internet.</summary>
+    private async Task RunSenseiAsync(GameInfo game)
+    {
+        _lastCanRun = () => RunSenseiAsync(game);
+        Bust.Say(Pick(CanRunLines.Thinking), BustMood.Thinking);
+        if (SystemParameters.ClientAreaAnimation) await Task.Delay(700);
+        var data = GameConfigService.LoadData(game.Id);
+        var (input, ram) = CanRunInput(game.Name, game.Category, data?.Estimate?.ToEstimate());
+        var result = CanRun.Check(input, null, _catalog, ram, _canRun.CustomTarget);
+        ShowCanRunResult(result, data?.Estimate is not null
+            ? $"From Sensei's game data for {game.Name}."
+            : $"Sensei's general estimate for a {(game.Category == GameCategory.Competitive ? "competitive" : "story")} game.");
+    }
+
+    /// <summary>Any other game: PCGamingWiki (Sensei is Online). Only the game name is sent.</summary>
+    private async Task RunWikiAsync(string name)
+    {
+        _canRun.Busy = true;
+        Bust.Say(Pick(CanRunLines.Thinking), BustMood.Thinking);
+        try
+        {
+            var info = _pcgw.TryGetValue(name, out var cached) && cached is not null ? cached : await PcgwService.LookUpAsync(name);
             if (info is null)
             {
-                SenseiDialog.Show(this, "No page on PCGamingWiki.",
-                    $"The wiki has no page for \"{name}\". Check the spelling, or try the game's full name.");
+                Bust.Say($"PCGamingWiki has no page for \"{name}\". Check the spelling, or try the full name.", BustMood.Neutral);
                 return;
             }
-            var result = CanRun.Check(HardwareInput(info.Title, null, info.ToEstimate(null)), info.Requirements, _catalog, RamGb);
-            _canRun.Selected = null;
-            _canRun.Show(result, info.Requirements is null
+            _pcgw[name] = info;
+            _lastCanRun = () => RunWikiAsync(name);
+            var (input, ram) = CanRunInput(info.Title, null, info.ToEstimate(null));
+            var result = CanRun.Check(input, info.Requirements, _catalog, ram, _canRun.CustomTarget);
+            ShowCanRunResult(result, info.Requirements is null
                 ? $"From PCGamingWiki ({info.Title}). The page has no system requirements, so Sensei uses his general estimate."
                 : $"From PCGamingWiki ({info.Title}): the game's minimum and recommended requirements, and Sensei's general estimate.");
-            Say(result.Headline);
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
-            SenseiDialog.Show(this, "Sensei could not reach PCGamingWiki.", "Check your internet connection and try again.");
+            Bust.Say("Sensei could not reach PCGamingWiki. " + (Network.WhyOffline ?? "Check your internet connection and try again."), BustMood.Neutral);
         }
         finally { _canRun.Busy = false; }
     }
+
+    private void ShowCanRunResult(CanRunResult result, string source)
+    {
+        _canRun.Show(result, source);
+        if (_onCanRun) Bust.Say(CanRunLines.Pick(result, _random), SenseiBust.MoodOf(result.Mood));
+    }
+
+    private void SaveSetup_Click(object sender, RoutedEventArgs e) => SetupStatus.Text = _canRun.SaveSetup();
+
+    private void DeleteSetup_Click(object sender, RoutedEventArgs e) => SetupStatus.Text = _canRun.DeleteSetup();
 
     // ---------- Tabs: Game plan, Can I run it? and Anti-cheat check ----------
 
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded && sender == PlanTab) return;
+        if (sender != CanRunTab) _ = LeaveCanRunAsync();
         if (sender == AntiCheatTab) ShowAntiCheat();
         else if (sender == CanRunTab) ShowCanRun();
         else if (_onAntiCheat || _onCanRun) ShowStep(_step);
@@ -813,9 +989,7 @@ public partial class MainWindow : Window
 
     // ---------- Relay: Check for updates and Suggest a game (part 6) ----------
 
-    private bool _relayAllowed;
-
-    /// <summary>Asks once per session before Sensei talks to his relay.</summary>
+    /// <summary>The relay needs Sensei to be Online.</summary>
     private bool AskRelay(string what) => AskRelay(this, what);
 
     private bool AskRelay(Window owner, string what)
@@ -826,15 +1000,7 @@ public partial class MainWindow : Window
                 "This needs Sensei's relay, and the relay is not set up in this build. Try again with a newer Sensei.");
             return false;
         }
-        if (_relayAllowed) return true;
-        if (!SenseiDialog.Show(owner, "Let Sensei go online?",
-                $"Sensei connects to his own relay to {what}.\n\n" +
-                "Sensei sends nothing about you or your PC. Like every web page, the relay sees your internet address, " +
-                "but it does not keep it. Sensei asks only once while he is open.",
-                "Go online", "Cancel"))
-            return false;
-        _relayAllowed = true;
-        return true;
+        return Network.Check(owner, what);
     }
 
     private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
@@ -875,6 +1041,54 @@ public partial class MainWindow : Window
             SenseiDialog.Show(this, "Sensei could not save the update.", ex.Message + "\n\nYour current data still works.");
         }
         finally { UpdateButton.IsEnabled = true; }
+    }
+
+    // ---------- Network switch (Online is the default) ----------
+
+    private void Network_Click(object sender, RoutedEventArgs e)
+    {
+        Network.SetEnabled(!Network.Enabled);
+        Say(Network.Enabled
+            ? (Network.Connected ? "Sensei is Online. He can ask PCGamingWiki and check for updates." : "Sensei wants to go online, but there is no connection. He uses his own scrolls for now.")
+            : "Sensei is Offline. He makes no connections and uses only his own game data.");
+        if (Network.CanUse) _ = QuietUpdateCheckAsync();
+    }
+
+    private void RefreshNetworkButton()
+    {
+        var (text, fg, bg, tip) = !Network.Enabled
+            ? ("Offline", "RedBrush", "RedTagBrush", "Sensei makes no connections. Click to let him go online.")
+            : !Network.Connected
+                ? ("No connection", "RedBrush", "RedTagBrush", "Windows has no internet connection. Sensei uses only his own game data. Click to set him Offline.")
+                : ("Online", "GreenBrush", "GreenTagBrush", "Sensei can use PCGamingWiki, check for updates and send reports. Click to set him Offline.");
+        NetworkText.Text = text;
+        NetworkButton.Foreground = (Brush)FindResource(fg);
+        NetworkButton.BorderBrush = (Brush)FindResource(fg);
+        NetworkButton.Background = (Brush)FindResource(bg);
+        NetworkButton.ToolTip = tip;
+        _canRun.Online = Network.CanUse;
+    }
+
+    private bool _quietCheckDone;
+
+    /// <summary>When Online, Sensei checks for a newer version once at start. He downloads nothing without a yes.</summary>
+    private async Task QuietUpdateCheckAsync()
+    {
+        if (_quietCheckDone || !Network.CanUse || !Relay.IsReady) return;
+        _quietCheckDone = true;
+        try
+        {
+            if (await ProgramUpdate.CheckAsync() is { } program && ProgramUpdate.IsNewer(program))
+            {
+                StyleSidebarButton(UpdateButton, "\u2B06", $"Update ready ({program.Version})");
+                Say($"A new Sensei is ready: version {program.Version}. Click Update ready when you want it. Sensei downloads nothing without your yes.");
+            }
+            else if (await DataUpdate.CheckAsync() is not null)
+            {
+                StyleSidebarButton(UpdateButton, "\u2B06", "New game data ready");
+            }
+        }
+        catch (Exception ex) when (ex is RelayException or UpdateException or IOException) { _quietCheckDone = false; }
     }
 
     // ---------- Suggest a game / Suggest a feature ----------

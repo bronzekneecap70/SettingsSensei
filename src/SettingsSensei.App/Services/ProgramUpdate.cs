@@ -85,6 +85,7 @@ public static class ProgramUpdate
 
     private static async Task DownloadAsync(string temp, ProgramRelease release, IProgress<double>? progress, CancellationToken cancel)
     {
+        if (Network.WhyOffline is { } why) throw new UpdateException(why);
         using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("SettingsSensei/" + AppInfo.Version);
         using var response = await http.GetAsync(Relay.BaseUrl.TrimEnd('/') + "/download", HttpCompletionOption.ResponseHeadersRead, cancel);
