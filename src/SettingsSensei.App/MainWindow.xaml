@@ -451,12 +451,12 @@
                             <ColumnDefinition Width="0.7*"/>
                             <ColumnDefinition Width="0.8*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="1" Text="Setting" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
-                        <TextBlock Grid.Column="2" Text="Current" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
-                        <TextBlock Grid.Column="3" Text="Suggested" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
-                        <TextBlock Grid.Column="4" Text="Expected gain" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
-                        <TextBlock Grid.Column="5" Text="Impact" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
-                        <TextBlock Grid.Column="6" Text="Depends on" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
+                        <TextBlock Grid.Column="1" Text="Setting" FontSize="11" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Grid.Column="2" Text="Current" FontSize="11" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Grid.Column="3" Text="Suggested" FontSize="11" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Grid.Column="4" Text="Expected gain" FontSize="11" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Grid.Column="5" Text="Impact" FontSize="11" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Grid.Column="6" Text="Depends on" FontSize="11" Foreground="{StaticResource TextBrush}"/>
                     </Grid>
 
                     <ItemsControl ItemsSource="{Binding Items}">
@@ -497,7 +497,7 @@
                                                 <TextBlock Text="{Binding Flag}" FontSize="10" Foreground="{StaticResource GoldBrush}"/>
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock x:Name="CurrentText" Grid.Column="2" Text="{Binding Current}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                        <TextBlock x:Name="CurrentText" Grid.Column="2" Text="{Binding Current}" FontSize="12" Foreground="{StaticResource PinkBrush}"
                                                    TextWrapping="Wrap" Margin="0,0,8,0" ToolTip="{Binding CurrentHelp}"
                                                    ToolTipService.InitialShowDelay="200" Cursor="Help" TextDecorations="Underline"/>
                                         <StackPanel Grid.Column="3" Margin="0,0,8,0">
