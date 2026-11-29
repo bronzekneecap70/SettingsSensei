@@ -14,10 +14,10 @@ public static class GameFinderTests
         return dir;
     }
 
-    public static void IndexHas39Games()
+    public static void IndexHas40Games()
     {
-        Assert.Equal(39, Index.Value.Games.Count, "game count");
-        Assert.Equal(39, Index.Value.Games.Select(g => g.Id).Distinct().Count(), "unique ids");
+        Assert.Equal(40, Index.Value.Games.Count, "game count");
+        Assert.Equal(40, Index.Value.Games.Select(g => g.Id).Distinct().Count(), "unique ids");
         foreach (var part in Index.Value.Games.SelectMany(g => g.Parts))
             Assert.True(Index.Value.Find(part) is { HasParts: false }, "part " + part + " is in the index");
     }
@@ -26,7 +26,7 @@ public static class GameFinderTests
     {
         var hq = new InstalledGame("Call of Duty", Launcher.Steam, @"C:\Steam\steamapps\common\Call of Duty HQ", "1938090");
         var games = GameFinder.Combine(Index.Value, new[] { hq });
-        Assert.Equal(5, games.Count, "five titles");
+        Assert.Equal(6, games.Count, "six titles");
         Assert.True(games.Any(g => g.DisplayName == "Call of Duty: Black Ops 7" && g.Known?.Id == "cod-black-ops-7"), "BO7");
         Assert.True(games.All(g => g.Launcher == Launcher.Steam && g.IsSupported), "same launcher, supported");
     }

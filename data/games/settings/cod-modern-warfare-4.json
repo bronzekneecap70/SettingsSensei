@@ -1,0 +1,110 @@
+{
+  "id": "cod-modern-warfare-4",
+  "allReadOnly": true,
+  "readOnlyReason": "Call of Duty has the Ricochet anti-cheat, and Activision does not say that changes to the settings files are safe. Sensei takes no risk with your account, so he only reads.",
+  "estimate": {
+    "baseFps": 150,
+    "ceiling": 280,
+    "source": "Sensei's rough estimate. Activision targets 90 FPS at the recommended specs. Modern Warfare 4 has many settings, and the FPS changes a lot from map to map."
+  },
+  "config": {
+    "format": "CodCst",
+    "location": "localappdata",
+    "path": "Activision/Call of Duty/players/s.1.0.cod26.txt",
+    "processes": ["cod", "cod26"]
+  },
+  "notes": [
+    "Modern Warfare 4 is in the Call of Duty app (Call of Duty HQ). Sensei reads its settings file after you click Read my settings. He never changes it.",
+    "Use the game's own \"Recommended\" settings as the start, then follow the order of this plan."
+  ],
+  "drop": [],
+  "settings": [
+    {
+      "row": "Display mode",
+      "label": "Display mode",
+      "options": {"Fullscreen": {"DisplayMode": "Fullscreen"}, "Borderless window": {"DisplayMode": "Fullscreen borderless window"}, "Windowed": {"DisplayMode": "Windowed"}},
+      "goals": {"FrameRate": "Fullscreen", "Middle": "Fullscreen", "Quality": "Fullscreen"},
+      "readOnly": true
+    },
+    {
+      "row": "V-Sync",
+      "label": "V-Sync (gameplay)",
+      "options": {"Off": {"VSync": "disabled"}, "On": {"VSync": "100%"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"},
+      "readOnly": true
+    },
+    {
+      "row": "Latency mode",
+      "label": "NVIDIA Reflex Low Latency",
+      "vendor": "Nvidia",
+      "options": {"Disabled": {"NvidiaReflex": "Disabled"}, "Enabled": {"NvidiaReflex": "Enabled"}, "Enabled + Boost": {"NvidiaReflex": "Enabled + boost"}},
+      "goals": {"FrameRate": "Enabled + Boost", "Middle": "Enabled", "Quality": "Enabled"},
+      "readOnly": true
+    },
+    {
+      "row": "Textures",
+      "label": "Texture resolution",
+      "options": {"High": {"TextureQuality": "0"}, "Normal": {"TextureQuality": "1"}, "Low": {"TextureQuality": "2"}, "Very low": {"TextureQuality": "3"}},
+      "levels": {"Low": "Low", "Medium": "Normal", "High": "High", "Ultra": "High"},
+      "readOnly": true
+    },
+    {
+      "row": "Texture filtering",
+      "label": "Texture filter anisotropic",
+      "options": {"2x": {"TextureFilter": "aniso 2x"}, "4x": {"TextureFilter": "aniso 4x"}, "8x": {"TextureFilter": "aniso 8x"}, "16x": {"TextureFilter": "aniso 16x"}},
+      "levels": {"Low": "4x", "Medium": "8x", "High": "16x", "Ultra": "16x"},
+      "impact": "VeryLow",
+      "gain": "Sharper ground textures for 1–2% FPS",
+      "readOnly": true
+    },
+    {
+      "row": "Shadows",
+      "label": "Shadow quality",
+      "options": {"Very low": {"ShadowQuality": "Very_Low"}, "Low": {"ShadowQuality": "Low"}, "Medium": {"ShadowQuality": "Medium"}, "High": {"ShadowQuality": "High"}, "Very high": {"ShadowQuality": "Very_High"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Very high"},
+      "readOnly": true
+    },
+    {
+      "row": "Effects and particles",
+      "label": "Particle quality",
+      "options": {"Very low": {"ParticleQuality": "very low"}, "Low": {"ParticleQuality": "low"}, "Medium": {"ParticleQuality": "medium"}, "High": {"ParticleQuality": "high"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "High"},
+      "readOnly": true
+    },
+    {
+      "row": "Volumetrics (fog, clouds)",
+      "label": "Volumetric quality",
+      "options": {"Low": {"VolumetricQuality": "QUALITY_LOW"}, "Medium": {"VolumetricQuality": "QUALITY_MEDIUM"}, "High": {"VolumetricQuality": "QUALITY_HIGH"}, "Very high": {"VolumetricQuality": "QUALITY_VERYHIGH"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Very high"},
+      "readOnly": true
+    },
+    {
+      "row": "Reflections",
+      "label": "Screen space reflections",
+      "options": {"Off": {"SSRQuality": "Off"}, "Low": {"SSRQuality": "Low"}, "Medium": {"SSRQuality": "Medium"}, "High": {"SSRQuality": "High"}},
+      "levels": {"Low": "Off", "Medium": "Low", "High": "Medium", "Ultra": "High"},
+      "readOnly": true
+    },
+    {
+      "row": "Motion blur",
+      "label": "World motion blur",
+      "options": {"Off": {"MotionBlur": "Off"}, "On": {"MotionBlur": "On"}, "Cinematic only": {"MotionBlur": "Cinematic Only"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"},
+      "readOnly": true
+    },
+    {
+      "row": "Depth of field",
+      "label": "Depth of field",
+      "options": {"Off": {"DofEnable": "Off"}, "On": {"DofEnable": "On"}},
+      "goals": {"FrameRate": "Off", "Middle": "On", "Quality": "On"},
+      "readOnly": true
+    },
+    {
+      "row": "HDR (in game)",
+      "label": "HDR",
+      "options": {"Off": {"HDR": "Off"}, "On": {"HDR": "On"}, "Automatic": {"HDR": "Automatic"}},
+      "goals": {"FrameRate": "Off", "Middle": "Automatic", "Quality": "Automatic"},
+      "readOnly": true
+    }
+  ]
+}

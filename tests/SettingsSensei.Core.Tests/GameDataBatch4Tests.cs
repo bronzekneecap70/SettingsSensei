@@ -98,7 +98,7 @@ public static class GameDataBatch4Tests
                                "honkai-star-rail", "zenless-zone-zero", "wardogs",
                                // 1.1.0
                                "smite", "starfield", "morrowind", "fallout-76", "skyrim-legendary",
-                               "cod-black-ops-7", "cod-black-ops-6", "cod-warzone", "cod-modern-warfare-3", "cod-modern-warfare-2" };
+                               "cod-modern-warfare-4", "cod-black-ops-7", "cod-black-ops-6", "cod-warzone", "cod-modern-warfare-3", "cod-modern-warfare-2" };
         foreach (var id in noChange)
         {
             var data = Load(id);

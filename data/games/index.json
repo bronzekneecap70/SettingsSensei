@@ -1,6 +1,6 @@
 [
   {"id": "counter-strike-2", "name": "Counter-Strike 2", "category": "competitive", "aliases": ["CS2", "Counter Strike 2"], "steamAppIds": ["730"]},
-  {"id": "call-of-duty", "name": "Call of Duty HQ", "category": "competitive", "aliases": ["Call of Duty", "Call of Duty®"], "steamAppIds": ["1938090"], "parts": ["cod-black-ops-7", "cod-black-ops-6", "cod-warzone", "cod-modern-warfare-3", "cod-modern-warfare-2"]},
+  {"id": "call-of-duty", "name": "Call of Duty HQ", "category": "competitive", "aliases": ["Call of Duty", "Call of Duty®"], "steamAppIds": ["1938090"], "parts": ["cod-modern-warfare-4", "cod-black-ops-7", "cod-black-ops-6", "cod-warzone", "cod-modern-warfare-3", "cod-modern-warfare-2"]},
   {"id": "fortnite", "name": "Fortnite", "category": "competitive", "epicAppNames": ["Fortnite"]},
   {"id": "valorant", "name": "VALORANT", "category": "competitive", "aliases": ["Valorant"]},
   {"id": "league-of-legends", "name": "League of Legends", "category": "competitive", "aliases": ["LoL"]},
@@ -25,6 +25,7 @@
   {"id": "genshin-impact", "name": "Genshin Impact", "category": "story"},
   {"id": "honkai-star-rail", "name": "Honkai: Star Rail", "category": "story", "aliases": ["Honkai Star Rail"]},
   {"id": "zenless-zone-zero", "name": "Zenless Zone Zero", "category": "story", "aliases": ["ZZZ"]},
+  {"id": "cod-modern-warfare-4", "name": "Call of Duty: Modern Warfare 4", "category": "competitive", "aliases": ["Modern Warfare 4", "MW4"]},
   {"id": "cod-black-ops-7", "name": "Call of Duty: Black Ops 7", "category": "competitive", "aliases": ["Black Ops 7", "BO7"]},
   {"id": "cod-black-ops-6", "name": "Call of Duty: Black Ops 6", "category": "competitive", "aliases": ["Black Ops 6", "BO6"]},
   {"id": "cod-warzone", "name": "Call of Duty: Warzone", "category": "competitive", "aliases": ["Warzone"]},
