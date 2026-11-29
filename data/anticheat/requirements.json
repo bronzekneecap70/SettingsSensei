@@ -1,0 +1,55 @@
+{
+  "checked": "2026-11-29",
+  "antiCheats": [
+    {
+      "id": "faceit",
+      "name": "FACEIT Anti-Cheat",
+      "games": "Counter-Strike 2 on FACEIT",
+      "helpUrl": "https://support.faceit.com/hc/en-us/articles/23117181142556",
+      "requirements": [
+        { "check": "Windows11", "group": "Required", "note": "Required since 14 October 2026." },
+        { "check": "Tpm20", "group": "Required", "note": "Required since 25 November 2025." },
+        { "check": "SecureBoot", "group": "Required", "note": "Required since 25 November 2025." }
+      ]
+    },
+    {
+      "id": "vanguard",
+      "name": "Riot Vanguard",
+      "games": "VALORANT, League of Legends",
+      "helpUrl": "https://support.riotgames.com/en-us/riot/performance/vanguard-security-requirements",
+      "requirements": [
+        { "check": "Tpm20", "group": "Required", "onlyOnWindows11": true, "note": "Required on Windows 11 (VAN 9001)." },
+        { "check": "SecureBoot", "group": "Required", "onlyOnWindows11": true, "note": "Required on Windows 11 (VAN 9003)." },
+        { "check": "WindowsBuild", "minBuild": 26200, "group": "Vanguard Pre-Check (optional on-demand mode)", "note": "Windows 11 version 25H2 or newer." },
+        { "check": "SecureBoot", "group": "Vanguard Pre-Check (optional on-demand mode)" },
+        { "check": "Tpm20", "group": "Vanguard Pre-Check (optional on-demand mode)" },
+        { "check": "Iommu", "group": "Vanguard Pre-Check (optional on-demand mode)" },
+        { "check": "Vbs", "group": "Vanguard Pre-Check (optional on-demand mode)" },
+        { "check": "Hvci", "group": "Vanguard Pre-Check (optional on-demand mode)" }
+      ],
+      "groupUrls": {
+        "Vanguard Pre-Check (optional on-demand mode)": "https://support.riotgames.com/en-us/riot/support-tools/vanguard-pre-check"
+      }
+    },
+    {
+      "id": "ricochet",
+      "name": "Call of Duty RICOCHET",
+      "games": "Call of Duty: Black Ops 7, Call of Duty: Warzone",
+      "helpUrl": "https://support.activision.com/tpm",
+      "requirements": [
+        { "check": "WindowsBuild", "minBuild": 19045, "group": "Required", "note": "Windows 10 version 22H2 or newer." },
+        { "check": "Tpm20", "group": "Required" },
+        { "check": "SecureBoot", "group": "Required" }
+      ]
+    },
+    {
+      "id": "javelin",
+      "name": "EA Javelin Anticheat",
+      "games": "Battlefield 6",
+      "helpUrl": "https://www.ea.com/games/battlefield/battlefield-6/news/secure-boot-information",
+      "requirements": [
+        { "check": "SecureBoot", "group": "Required" }
+      ]
+    }
+  ]
+}

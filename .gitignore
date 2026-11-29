@@ -1,0 +1,8 @@
+bin/
+obj/
+out/
+*.user
+.vs/
+assets/app.ico
+assets/icon_256.png
+assets/fonts/

@@ -1,0 +1,854 @@
+using System.ComponentModel;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using SettingsSensei.App.Games;
+using SettingsSensei.App.Hardware;
+using SettingsSensei.App.Services;
+using SettingsSensei.App.ViewModels;
+using SettingsSensei.Core;
+using SettingsSensei.Core.GameData;
+using SettingsSensei.Core.Games;
+using SettingsSensei.Core.Hardware;
+using SettingsSensei.Core.Plan;
+using SettingsSensei.Core.Support;
+using SettingsSensei.App.Controls;
+
+namespace SettingsSensei.App;
+
+public partial class MainWindow : Window
+{
+    private enum Step { Hardware = 1, Game = 2, Goal = 3, Plan = 4 }
+
+    private readonly HardwareInterpreter _interpreter;
+    private readonly HardwareScreenViewModel _hardware;
+    private readonly GameIndex _gameIndex;
+    private readonly GameScreenViewModel _games = new();
+    private readonly GoalScreenViewModel _goal = new();
+    private readonly PlanScreenViewModel _plan = new();
+    private readonly GpuCatalog _catalog;
+    private readonly SenseiQuotes _quotes = new();
+    private readonly AntiCheatViewModel _antiCheat = new(AppData.LoadAntiCheat());
+    private bool _onAntiCheat;
+    private bool _antiCheatBusy;
+
+    private Step _step = Step.Hardware;
+    private bool _gamesScanned;
+    private IReadOnlyList<MonitorInfo> _monitors = Array.Empty<MonitorInfo>();
+    private bool _identifying;
+
+    // The selected game's settings data and file (part 4). Null when the game has none yet.
+    private InstalledGame? _selectedGame;
+    private GameSettingsData? _gameData;
+    private string? _configPath;
+    private IReadOnlyDictionary<string, string>? _fileValues;
+
+    /// <summary>Games whose settings the user let Sensei read (this session only; read-only games).</summary>
+    private readonly HashSet<string> _readAllowed = new(StringComparer.OrdinalIgnoreCase);
+
+    private bool WaitingForReadPermission => _gameData is { NeedsReadPermission: true } d && !_readAllowed.Contains(d.Id);
+    private GamePlan? _basePlan;
+    private PlanInput? _planInput;
+
+    // PCGamingWiki tips for games without Sensei data (part 5). Only after the user says yes.
+    private bool _pcgwAllowed;
+    private readonly Dictionary<string, PcgwInfo?> _pcgw = new(StringComparer.OrdinalIgnoreCase);
+
+    private PcgwInfo? PcgwFor(string game) => _gameData is null && _pcgw.TryGetValue(game, out var info) ? info : null;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        var catalog = AppData.LoadGpuCatalog();
+        _catalog = catalog;
+        _interpreter = new HardwareInterpreter(catalog);
+        _hardware = new HardwareScreenViewModel(catalog, AppData.LoadCpuNames(), AppData.LoadOverrides(), AppData.SaveOverrides);
+        _gameIndex = AppData.LoadGameIndex();
+
+        RowList.ItemsSource = _hardware.Rows;
+        GamePanel.DataContext = _games;
+        GoalPanel.DataContext = _goal;
+        PlanPanel.DataContext = _plan;
+        AntiCheatPanel.DataContext = _antiCheat;
+        _goal.PropertyChanged += (_, _) => { if (_step == Step.Goal) RefreshFooter(); };
+        _hardware.PropertyChanged += (_, _) => { RefreshFooter(); RefreshMonitorMap(); };
+        _games.PropertyChanged += OnGamesChanged;
+        MonitorMap.UseRequested += m => _hardware.UseMonitor(m);
+        MonitorMap.IdentifyRequested += async m => await IdentifyAsync(m);
+
+        var version = Assembly.GetExecutingAssembly().GetName().Version;
+        VersionText.Text = (version is null ? "" : $"Version {version.Major}.{version.Minor}.{version.Build}") +
+                           (AppData.CurrentManifest is { } data ? $"  ·  data {data.Version}" : "");
+
+        AddSuggestButtons();
+        ShowStep(Step.Hardware);
+        SourceInitialized += (_, _) => UseDarkTitleBar();
+        Loaded += async (_, _) => await ScanHardwareAsync();
+    }
+
+    // ---------- Steps ----------
+
+    private static Visibility Vis(bool show) => show ? Visibility.Visible : Visibility.Collapsed;
+
+    private void ShowStep(Step step)
+    {
+        _step = step;
+        if (_onAntiCheat) { _onAntiCheat = false; PlanTab.IsChecked = true; }
+        AntiCheatPanel.Visibility = Visibility.Collapsed;
+        PathList.Opacity = 1;
+
+        HardwarePanel.Visibility = Vis(step == Step.Hardware);
+        GamePanel.Visibility = Vis(step == Step.Game);
+        GoalPanel.Visibility = Vis(step == Step.Goal);
+        PlanPanel.Visibility = Vis(step == Step.Plan);
+        BackButton.Visibility = Vis(step != Step.Hardware);
+        RescanButton.Visibility = Vis(step is Step.Hardware or Step.Game);
+        RescanButton.Content = step == Step.Hardware ? "Scan again" : "Find games again";
+        ContinueButton.Visibility = Vis(step != Step.Plan);
+        ContinueButton.Content = step == Step.Goal ? "Show my plan  ›" : "Continue  ›";
+
+        var stepBorders = new[] { Step1, Step2, Step3, Step4 };
+        var stepTexts = new[] { StepText1, StepText2, StepText3, StepText4 };
+        for (var i = 0; i < stepBorders.Length; i++)
+        {
+            var number = i + 1;
+            var active = number == (int)step;
+            var done = number < (int)step;
+            stepBorders[i].Background = active ? (Brush)FindResource("CardBrush") : Brushes.Transparent;
+            stepBorders[i].BorderThickness = new Thickness(active ? 3 : 0, 0, 0, 0);
+            stepBorders[i].Opacity = active || done ? 1 : 0.45;
+            stepTexts[i].Foreground = (Brush)FindResource(done ? "GreenBrush" : "TextBrush");
+        }
+
+        Say(step switch
+        {
+            Step.Game => "Now choose your battlefield. One game at a time, young one.",
+            Step.Goal => "Speed, balance or beauty? Sensei marked the path that fits this game. The choice is yours.",
+            Step.Plan => _plan.Plan is { HardwareLimited: true }
+                ? "Your PC has limits, young one. Sensei made the best plan it can reach. Start at the top."
+                : "Here is your game plan. The biggest changes come first. Tick what you want: Sensei moves only when you say so.",
+            _ => HardwareLine(),
+        });
+        RefreshFooter();
+    }
+
+    private async void Continue_Click(object sender, RoutedEventArgs e)
+    {
+        switch (_step)
+        {
+            case Step.Hardware:
+                ShowStep(Step.Game);
+                if (!_gamesScanned) await ScanGamesAsync();
+                GameSearch.Focus();
+                break;
+
+            case Step.Game when _games.Selected is { } game:
+                _selectedGame = game;
+                _gameData = game.Known is { } known ? GameConfigService.LoadData(known.Id) : null;
+                ReadGameFile();
+                _goal.Load(BasePlanInput(game));
+                ShowStep(Step.Goal);
+                break;
+
+            case Step.Goal when _goal.CurrentInput() is { } chosen:
+                var input = PcgwFor(chosen.GameName) is { } wiki ? chosen with { Estimate = wiki.ToEstimate(chosen.Category) } : chosen;
+                var plan = PlanEngine.Build(input);
+                if (plan.HardwareLimited && plan.MaxReachableFps is { } reachable && reachable > 0)
+                {
+                    // The hardware limits the goal: say so and offer the number it can reach.
+                    var lower = SenseiDialog.Show(this, "Sensei sees a limit.",
+                        $"Your hardware can reach about {reachable} FPS in {_goal.GameName} with Sensei's rules. " +
+                        $"Your target is {plan.TargetFps} FPS.\n\nLower the target to {reachable} FPS? " +
+                        "Then the plan gives you the best picture at that number.",
+                        $"Lower to {reachable} FPS", "Keep my target");
+                    if (lower)
+                    {
+                        _goal.SetCustomTarget(reachable);
+                        input = input with { CustomTargetFps = reachable };
+                        plan = PlanEngine.Build(input);
+                    }
+                }
+                _basePlan = plan;
+                _planInput = input;
+                ShowPlan();
+                ShowStep(Step.Plan);
+                break;
+        }
+    }
+
+    /// <summary>The plan input from the checked hardware and the selected game. The goal is set on the next screen.</summary>
+    private PlanInput BasePlanInput(InstalledGame game)
+    {
+        var p = _hardware.Profile;
+        return new PlanInput
+        {
+            Goal = Goal.Middle,
+            GameName = game.DisplayName,
+            Category = game.Known?.Category,
+            Gpu = p.Gpu.Value is { } gpu ? _catalog.Match(gpu, p.VramGb.HasValue ? p.VramGb.Value : null) : null,
+            VramGb = p.VramGb.HasValue ? p.VramGb.Value : 0,
+            Native = p.MonitorResolution.Value,
+            RefreshHz = p.RefreshHz.HasValue ? p.RefreshHz.Value : 60,
+            Estimate = _gameData?.Estimate?.ToEstimate(),
+        };
+    }
+
+    // ---------- Game settings file: read, Apply, Restore ----------
+
+    private void ReadGameFile()
+    {
+        _configPath = null;
+        _fileValues = null;
+        if (_gameData?.Config is not { } config) return;
+        if (WaitingForReadPermission) return;
+        try
+        {
+            _configPath = GameConfigService.FindFile(config, _selectedGame?.InstallPath);
+            if (_configPath is not null) _fileValues = GameConfigService.Read(_configPath, config);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _fileValues = null;
+        }
+    }
+
+    private void ShowPlan()
+    {
+        if (_basePlan is null) return;
+        var name = _goal.GameName;
+        var wiki = PcgwFor(name);
+        var shown = _gameData is null
+            ? wiki is null ? _basePlan : _basePlan with { Notes = wiki.Notes().Concat(_basePlan.Notes).ToList() }
+            : GameSettingsAdapter.Adapt(_basePlan, name, _gameData, _fileValues,
+                _configPath is null ? FileNameOf(_gameData) : GameConfigService.DisplayName(_configPath), _planInput?.Gpu?.Vendor,
+                WaitingForReadPermission);
+
+        string status;
+        if (_gameData is null)
+            status = wiki is not null
+                ? "Sensei has no settings data for this game. The plan uses the PCGamingWiki facts. Make the changes in the game yourself."
+                : "Sensei has no settings data for this game yet. Make the changes in the game yourself. PCGamingWiki tips can help.";
+        else if (_gameData.Config is null)
+            status = "Sensei does not change this game's settings (see the notice above). Make the changes in the game yourself.";
+        else if (WaitingForReadPermission)
+            status = "Sensei can read your current values to fill the Current column. He never changes this game's settings. Click Read my settings.";
+        else if (_gameData.NoChanges && _configPath is not null && _fileValues is not null)
+            status = $"Sensei read {GameConfigService.DisplayName(_configPath)} to show Current. He does not change this game's settings (see the notice above).";
+        else if (_configPath is null || _fileValues is null)
+            status = $"Sensei did not find {FileNameOf(_gameData)}. Start the game once, close it, then open the plan again.";
+        else
+            status = $"Settings file: {Path.GetFileName(_configPath)}. Tick the lines you want Sensei to change, then click Apply. Close the game first.";
+
+        _plan.Show(name, shown, status);
+        _plan.CanAskToRead = WaitingForReadPermission;
+        _plan.CanAskPcgw = _gameData is null && !_pcgw.ContainsKey(name);
+        _plan.Expectations = _planInput is null ? Array.Empty<ExpectLine>() : WhatToExpect.Build(_basePlan, _planInput, _gameData?.Drop);
+        _plan.CanRestore = _configPath is not null && GameConfigService.Backups(_configPath).Count > 0;
+    }
+
+    private static string FileNameOf(GameSettingsData data) =>
+        data.Config is { Location: "registry" } r
+            ? "the registry value " + r.RegistryValue + "…"
+        : data.Config is { } c
+            ? string.Join(" or ", c.Path.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(p => Path.GetFileName(p.Replace('/', Path.DirectorySeparatorChar))))
+            : "the settings file";
+
+    private void TickAll_Click(object sender, RoutedEventArgs e) => _plan.TickAll();
+
+    /// <summary>Read-only games: Sensei reads the current values only after the user says yes.</summary>
+    private void ReadSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (_gameData?.Config is not { } config) return;
+        var game = _goal.GameName;
+        var where = config.Location == "registry"
+            ? $"the Windows registry (HKEY_CURRENT_USER\\{config.Path.Replace('/', '\\')}, value {config.RegistryValue}…)"
+            : FileNameOf(_gameData);
+        if (!SenseiDialog.Show(this, $"Let Sensei read your {game} settings?",
+                $"Sensei reads {where} to fill the Current column.\n\n" +
+                "He only reads. He does not change the file, he does not send it anywhere, and he does not keep a copy. " +
+                "If the folder name has an account number, Sensei does not show or keep it.",
+                "Read my settings", "Cancel"))
+            return;
+        _readAllowed.Add(_gameData.Id);
+        ReadGameFile();
+        ShowPlan();
+    }
+
+    /// <summary>Games without Sensei data: ask PCGamingWiki, after a yes. Only the game name is sent.</summary>
+    private async void PcgwTips_Click(object sender, RoutedEventArgs e)
+    {
+        if (_planInput is null) return;
+        var game = _goal.GameName;
+        if (!_pcgwAllowed)
+        {
+            if (!SenseiDialog.Show(this, "Ask PCGamingWiki?",
+                    $"Sensei has no data for {game}. PCGamingWiki is a free community wiki about PC games.\n\n" +
+                    $"Sensei sends only the name \"{game}\" to pcgamingwiki.com and reads the answer. " +
+                    "Nothing about you or your PC is sent. Like every web page, the site sees your internet address. " +
+                    "Sensei asks only once while he is open.",
+                    "Ask PCGamingWiki", "Cancel"))
+                return;
+            _pcgwAllowed = true;
+        }
+
+        _plan.CanAskPcgw = false;
+        PcgwInfo? info;
+        try
+        {
+            info = await PcgwService.LookUpAsync(game);
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            _plan.CanAskPcgw = true;
+            SenseiDialog.Show(this, "Sensei could not reach PCGamingWiki.",
+                "Check your internet connection and try again. Your plan did not change.");
+            return;
+        }
+
+        _pcgw[game] = info;
+        if (info is null)
+        {
+            ShowPlan();
+            Say($"The wiki has no page for {game}, young one. The general plan is still a good start.");
+            return;
+        }
+        _planInput = _planInput with { Estimate = info.ToEstimate(_planInput.Category) };
+        _basePlan = PlanEngine.Build(_planInput);
+        ShowPlan();
+        Say($"Sensei read the scrolls of PCGamingWiki. The plan now uses what the wiki knows about {info.Title}.");
+    }
+
+    private void Apply_Click(object sender, RoutedEventArgs e)
+    {
+        var ticked = _plan.TickedRows;
+        if (ticked.Count == 0 || _gameData?.Config is not { } config || _configPath is null) return;
+        var game = _goal.GameName;
+
+        if (GameConfigService.IsRunning(config))
+        {
+            SenseiDialog.Show(this, $"Close {game} first.",
+                $"{game} is running. A running game can overwrite its settings file. Close it, then click Apply again.");
+            return;
+        }
+
+        var list = string.Join("\n", ticked.Select(r => $"• {r.Setting}: {r.Current} → {r.Suggested}"));
+        var ok = SenseiDialog.Show(this, $"Change {ticked.Count} setting{(ticked.Count == 1 ? "" : "s")} in {game}?",
+            $"Sensei will change only these lines in {Path.GetFileName(_configPath)}:\n\n{list}\n\n" +
+            "Sensei saves a backup first. You can put it back with Restore backup.",
+            $"Apply {ticked.Count} change{(ticked.Count == 1 ? "" : "s")}", "Cancel");
+        if (!ok) return;
+
+        try
+        {
+            var backup = GameConfigService.Apply(_configPath, config, GameSettingsAdapter.Changes(ticked));
+            _fileValues = GameConfigService.Read(_configPath, config);
+            ShowPlan();
+            Say($"Sensei made {ticked.Count} change{(ticked.Count == 1 ? "" : "s")}. A backup is saved. Start the game and feel the difference.");
+            SenseiDialog.Show(this, "Changes applied.",
+                $"Sensei changed {ticked.Count} setting{(ticked.Count == 1 ? "" : "s")} in {game}:\n\n{list}\n\n" +
+                $"Backup saved: {Path.GetFileName(backup)}\nTo undo, click Restore backup." +
+                (config.Cloud is { } cloud ? $"\n\n{cloud} can put an older file back. If a change does not stay, change it in the game." : ""));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SenseiDialog.Show(this, "Sensei could not change the file.",
+                $"{ex.Message}\n\nYour settings file was not changed.");
+        }
+    }
+
+    private void Restore_Click(object sender, RoutedEventArgs e)
+    {
+        if (_gameData?.Config is not { } config || _configPath is null) return;
+        var backup = GameConfigService.Backups(_configPath).FirstOrDefault();
+        if (backup is null) return;
+        var game = _goal.GameName;
+
+        if (GameConfigService.IsRunning(config))
+        {
+            SenseiDialog.Show(this, $"Close {game} first.", $"{game} is running. Close it, then click Restore backup again.");
+            return;
+        }
+        var when = File.GetLastWriteTime(backup);
+        if (!SenseiDialog.Show(this, "Put the backup back?",
+                $"Sensei puts back the settings file from {when:g}. The file as it is now is saved first.",
+                "Restore", "Cancel"))
+            return;
+
+        try
+        {
+            GameConfigService.Restore(_configPath, backup);
+            _fileValues = GameConfigService.Read(_configPath, config);
+            ShowPlan();
+            Say("The old settings are back, young one. Nothing is lost.");
+            SenseiDialog.Show(this, "Backup restored.",
+                $"Sensei put back the {game} settings file from {when:g}.\n\n" +
+                "The file as it was before the restore is also saved as a backup." +
+                (config.Cloud is { } cloud ? $"\n\n{cloud} can put a different file back. If a setting does not stay, change it in the game." : ""));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SenseiDialog.Show(this, "Sensei could not restore the file.", ex.Message);
+        }
+    }
+
+    private void Back_Click(object sender, RoutedEventArgs e)
+    {
+        switch (_step)
+        {
+            case Step.Game: ShowStep(Step.Hardware); break;
+            case Step.Goal: ShowStep(Step.Game); break;
+            case Step.Plan: ShowStep(Step.Goal); break;
+        }
+    }
+
+    private async void Rescan_Click(object sender, RoutedEventArgs e)
+    {
+        if (_step == Step.Hardware) await ScanHardwareAsync();
+        else await ScanGamesAsync();
+    }
+
+    private void RefreshFooter()
+    {
+        if (_onAntiCheat) return;
+        if (_step == Step.Hardware)
+        {
+            StatusText.Text = _hardware.StatusText;
+            ContinueButton.IsEnabled = _hardware.CanContinue;
+        }
+        else if (_step == Step.Goal)
+        {
+            StatusText.Text = "Pick a goal, then Sensei shows your plan.";
+            ContinueButton.IsEnabled = _goal.CanContinue;
+        }
+        else if (_step == Step.Plan)
+        {
+            StatusText.Text = "Sensei changes only the lines you tick and apply, and saves a backup first.";
+        }
+        else
+        {
+            StatusText.Text = _games.Selected is { } g
+                ? g.IsSupported
+                    ? $"{g.DisplayName}: full support."
+                    : $"{g.DisplayName}: not in the database yet. You will get general tips."
+                : "Select a game to continue.";
+            ContinueButton.IsEnabled = _games.CanContinue;
+        }
+    }
+
+    /// <summary>Master RAMen says a new phrase and then the line for this step (he always talks about himself as "Sensei").</summary>
+    private void Say(string line) => Sensei.Say($"“{_quotes.Next()}”\n\n{line}");
+
+    private bool _hardwareScanned;
+
+    private string HardwareLine() => !_hardwareScanned
+        ? "Show Sensei your hardware. A good student knows his tools."
+        : _hardware.Profile.IsComplete
+        ? "Sensei found everything. Check each line. A wrong part gives wrong advice."
+        : "Some parts hide from Sensei. Select them below, young one.";
+
+    /// <summary>On a narrow window Sensei steps out, so the content and buttons keep their space.</summary>
+    private void Main_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var room = e.NewSize.Width >= 900;
+        DojoColumn.Width = new GridLength(room ? 300 : 0);
+        Sensei.Visibility = room ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ---------- Scans ----------
+
+    private async Task ScanHardwareAsync()
+    {
+        ShowOverlay("Scanning your hardware...", "Sensei is reading the spec sheet. Nothing is changed.");
+        try
+        {
+            var (profile, monitors) = await Task.Run(() =>
+            {
+                var scan = WindowsHardwareScanner.Scan();
+                return (_interpreter.Interpret(scan), HardwareInterpreter.Monitors(scan.Monitors));
+            });
+            _hardware.LoadScan(profile, monitors);
+            _hardwareScanned = true;
+
+            _monitors = monitors;
+            RefreshMonitorMap();
+            MonitorPanel.Visibility = monitors.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+
+            if (_step == Step.Hardware)
+                Say(HardwareLine());
+        }
+        finally
+        {
+            HideOverlay();
+        }
+    }
+
+    private async Task ScanGamesAsync()
+    {
+        ShowOverlay("Looking for your games...", "Reading the launchers' game lists. Nothing is changed.");
+        try
+        {
+            var games = await Task.Run(() => WindowsGameScanner.Scan(_gameIndex));
+            _games.Load(games);
+            _gamesScanned = true;
+        }
+        finally
+        {
+            HideOverlay();
+        }
+    }
+
+    private void ShowOverlay(string title, string text)
+    {
+        OverlayTitle.Text = title;
+        OverlayText.Text = text;
+        ScanOverlay.Visibility = Visibility.Visible;
+        RescanButton.IsEnabled = false;
+        ContinueButton.IsEnabled = false;
+    }
+
+    private void HideOverlay()
+    {
+        ScanOverlay.Visibility = Visibility.Collapsed;
+        RescanButton.IsEnabled = true;
+        RefreshFooter();
+    }
+
+    // ---------- Step 1: hardware rows ----------
+
+    private static HardwareRowViewModel? RowOf(object sender) =>
+        (sender as FrameworkElement)?.DataContext as HardwareRowViewModel;
+
+    private void Change_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is not { } row) return;
+        foreach (var other in _hardware.Rows) other.IsEditing = false;
+        row.BeginEdit();
+    }
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is { } row) _hardware.TryApply(row);
+    }
+
+    private void Cancel_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is { } row) row.IsEditing = false;
+    }
+
+    private void Reset_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is { } row) _hardware.ResetToScan(row);
+    }
+
+    private void Editor_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (RowOf(sender) is not { } row) return;
+        if (e.Key == Key.Enter) { _hardware.TryApply(row); e.Handled = true; }
+        else if (e.Key == Key.Escape) { row.IsEditing = false; e.Handled = true; }
+    }
+
+    // ---------- Monitors: map and Identify ----------
+
+    /// <summary>The monitor whose resolution and refresh rate the profile uses now.</summary>
+    private MonitorInfo? MonitorInUse()
+    {
+        var p = _hardware.Profile;
+        return _monitors.FirstOrDefault(m => m.Native == p.MonitorResolution.Value && m.RefreshHz == p.RefreshHz.Value)
+               ?? _monitors.FirstOrDefault(m => m.Native == p.MonitorResolution.Value);
+    }
+
+    private void RefreshMonitorMap() => MonitorMap.Show(_monitors, MonitorInUse());
+
+    /// <summary>Sensei jumps out of his corner and hangs from the top-right corner of the chosen monitor.</summary>
+    private async Task IdentifyAsync(MonitorInfo monitor)
+    {
+        if (_identifying) return;
+        _identifying = true;
+        MonitorMap.IdentifyEnabled = false;
+        try
+        {
+            if (Sensei.IsVisible) await Sensei.HopAwayAsync();
+            await PeekWindow.PeekAsync(monitor);
+        }
+        finally
+        {
+            await Sensei.ComeBackAsync();
+            MonitorMap.IdentifyEnabled = true;
+            _identifying = false;
+        }
+    }
+
+    // ---------- Tabs: Game plan and Anti-cheat check ----------
+
+    private void Tab_Checked(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded && sender == PlanTab) return;
+        if (sender == AntiCheatTab) ShowAntiCheat();
+        else if (_onAntiCheat) ShowStep(_step);
+    }
+
+    private void ShowAntiCheat()
+    {
+        _onAntiCheat = true;
+        foreach (var panel in new FrameworkElement[] { HardwarePanel, GamePanel, GoalPanel, PlanPanel })
+            panel.Visibility = Visibility.Collapsed;
+        AntiCheatPanel.Visibility = Visibility.Visible;
+        PathList.Opacity = 0.35;
+        BackButton.Visibility = RescanButton.Visibility = ContinueButton.Visibility = Visibility.Collapsed;
+        StatusText.Text = "Report only. Sensei reads your Windows settings and changes nothing.";
+        if (!_antiCheat.HasScan) RunAntiCheatScan();
+        Say(AntiCheatLine());
+    }
+
+    private void RunAntiCheatScan()
+    {
+        _antiCheat.Show(WindowsSecurityScanner.Scan(), deep: false);
+        DeepButton.IsEnabled = true;
+    }
+
+    private string AntiCheatLine()
+    {
+        var fails = _antiCheat.Cards.Count(c => c.Icon == CheckLine.IconOf(SettingsSensei.Core.AntiCheat.CheckState.Fail));
+        return fails == 0
+            ? "Sensei looked at your armor. It is ready for these anti-cheats. Items with a magnifier need your own eyes."
+            : $"Sensei found {fails} anti-cheat{(fails == 1 ? "" : "s")} that will not let you in yet. Sensei only reports. The official pages show the way.";
+    }
+
+    private void AntiCheatRescan_Click(object sender, RoutedEventArgs e)
+    {
+        RunAntiCheatScan();
+        Say(AntiCheatLine());
+    }
+
+    private async void DeepCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (_antiCheatBusy) return;
+        // Sensei explains first, so the Windows admin prompt is not a surprise.
+        if (!SenseiDialog.Show(this, "Deep check: Windows asks for admin rights.",
+                "Windows lets only an admin read if the TPM is enabled and activated. " +
+                "For this one check, Sensei starts a second, hidden copy of himself with admin rights.\n\n" +
+                "• It only reads. It changes nothing in Windows, the BIOS or your drivers.\n" +
+                "• It closes as soon as it has the result.\n" +
+                "• You can say No in the Windows prompt. The normal check stays.",
+                "Continue", "Cancel"))
+            return;
+
+        _antiCheatBusy = true;
+        DeepButton.IsEnabled = false;
+        try
+        {
+            var deep = await WindowsSecurityScanner.RunDeepCheckAsync();
+            if (deep is null)
+            {
+                DeepButton.IsEnabled = true;
+                Say("No admin rights, no deep look. That is your choice, young one. The normal check is still good.");
+                return;
+            }
+            _antiCheat.AddDeep(deep);
+            Say(AntiCheatLine());
+            SenseiDialog.Show(this, "Deep check done.", "Sensei added the TPM state to the report. Nothing was changed.");
+        }
+        finally { _antiCheatBusy = false; }
+    }
+
+    private void Link_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        // Only the official https pages from the data file.
+        if (e.Uri.Scheme == Uri.UriSchemeHttps)
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        e.Handled = true;
+    }
+
+    // ---------- Relay: Check for updates and Suggest a game (part 6) ----------
+
+    private bool _relayAllowed;
+
+    /// <summary>Asks once per session before Sensei talks to his relay.</summary>
+    private bool AskRelay(string what) => AskRelay(this, what);
+
+    private bool AskRelay(Window owner, string what)
+    {
+        if (!Relay.IsReady)
+        {
+            SenseiDialog.Show(owner, "Sensei's relay is not open yet.",
+                "This needs Sensei's relay, and the relay is not set up in this build. Try again with a newer Sensei.");
+            return false;
+        }
+        if (_relayAllowed) return true;
+        if (!SenseiDialog.Show(owner, "Let Sensei go online?",
+                $"Sensei connects to his own relay to {what}.\n\n" +
+                "Sensei sends nothing about you or your PC. Like every web page, the relay sees your internet address, " +
+                "but it does not keep it. Sensei asks only once while he is open.",
+                "Go online", "Cancel"))
+            return false;
+        _relayAllowed = true;
+        return true;
+    }
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AskRelay("check for newer game data")) return;
+        UpdateButton.IsEnabled = false;
+        try
+        {
+            var remote = await DataUpdate.CheckAsync();
+            if (remote is null)
+            {
+                SenseiDialog.Show(this, "Sensei is up to date.",
+                    $"You have the newest game data (data {AppData.CurrentManifest?.Version ?? 0}).");
+                return;
+            }
+            var count = DataUpdate.FilesToDownload(remote).Count;
+            if (!SenseiDialog.Show(this, "Newer game data is ready.",
+                    $"Data {remote.Version} is ready. Sensei downloads {count} small file{(count == 1 ? "" : "s")} " +
+                    "and checks each one before he uses it. The data is used after Sensei starts again.",
+                    "Download", "Not now"))
+                return;
+            await DataUpdate.DownloadAsync(remote);
+            Say("New scrolls arrived, young one. Close Sensei and start him again to use them.");
+            SenseiDialog.Show(this, "Update downloaded.",
+                $"Sensei saved data {remote.Version}. Close Settings Sensei and start it again to use it.");
+        }
+        catch (RelayException ex)
+        {
+            SenseiDialog.Show(this, "No update this time.", ex.Message);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SenseiDialog.Show(this, "Sensei could not save the update.", ex.Message + "\n\nYour current data still works.");
+        }
+        finally { UpdateButton.IsEnabled = true; }
+    }
+
+    // ---------- Suggest a game / Suggest a feature ----------
+
+    /// <summary>"Suggest this game" next to the game list: the form starts with the selected game.</summary>
+    private void SuggestGame_Click(object sender, RoutedEventArgs e)
+    {
+        var game = _games.Selected is { IsSupported: false } selected ? selected : null;
+        OpenGameSuggestion(game?.DisplayName, game is null ? null : Suggestion.LauncherChoice(game.Launcher));
+    }
+
+    /// <summary>"Suggest a game" in the sidebar: an empty form (or the selected game, when Sensei does not know it yet).</summary>
+    private void SuggestAnyGame_Click(object sender, RoutedEventArgs e) => SuggestGame_Click(sender, e);
+
+    private void OpenGameSuggestion(string? name, string? launcher)
+    {
+        if (SuggestDialog.Show(this, SuggestDialog.Kind.Game, AskRelay, name, launcher) is { } sent)
+            Say($"Sensei wrote {sent} on his list. Thank you, young one.");
+    }
+
+    private void SuggestFeature_Click(object sender, RoutedEventArgs e) =>
+        SuggestDialog.Show(this, SuggestDialog.Kind.Feature, AskRelay);
+
+    /// <summary>"Suggest a game" and "Suggest a feature" in the sidebar, above "Check for updates".</summary>
+    private void AddSuggestButtons()
+    {
+        SuggestButton.ToolTip = "Ask the owner to add full support for the selected game. Sensei shows you the form first.";
+        if (UpdateButton.Parent is not Panel sidebar) return;
+        var at = sidebar.Children.IndexOf(UpdateButton);
+        sidebar.Children.Insert(at, SidebarButton("\U0001F4A1", "Suggest a feature", "Tell Sensei how he can get better", SuggestFeature_Click));
+        sidebar.Children.Insert(at, SidebarButton("\U0001F3AE", "Suggest a game", "Tell Sensei which game he should learn next", SuggestAnyGame_Click));
+    }
+
+    private Button SidebarButton(string icon, string text, string tip, RoutedEventHandler click)
+    {
+        var content = new StackPanel { Orientation = Orientation.Horizontal };
+        content.Children.Add(new TextBlock
+        {
+            Text = icon, FontFamily = new FontFamily("Segoe UI Emoji"),
+            Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center,
+        });
+        content.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
+        var button = new Button
+        {
+            Style = (Style)FindResource("GhostButton"), HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(0, 0, 0, 14), ToolTip = tip, Content = content,
+        };
+        button.Click += click;
+        return button;
+    }
+
+    // ---------- Report a bug (every page) ----------
+
+    private void ReportBug_Click(object sender, RoutedEventArgs e) => BugReportDialog.Show(this, ReportFacts);
+
+    private BugReport.Input ReportFacts(bool withHardware)
+    {
+        var page = _onAntiCheat ? "Anti-cheat check" : _step switch
+        {
+            Step.Game => "Pick a game",
+            Step.Goal => "Pick a goal",
+            Step.Plan => "Your game plan",
+            _ => "Your hardware",
+        };
+        var v = Assembly.GetExecutingAssembly().GetName().Version;
+        var version = v is null ? "unknown" : $"{v.Major}.{v.Minor}.{v.Build}";
+        var windows = $"Windows {Environment.OSVersion.Version}";
+        IReadOnlyList<string>? hardware = null;
+        if (withHardware)
+        {
+            var p = _hardware.Profile;
+            hardware = new[]
+            {
+                $"CPU: {p.Cpu.Value ?? "not found"}",
+                $"GPU: {p.Gpu.Value ?? "not found"}",
+                $"VRAM: {(p.VramGb.HasValue ? $"{p.VramGb.Value} GB" : "not found")}",
+                $"RAM: {(p.RamGb.HasValue ? $"{p.RamGb.Value} GB" : "not found")}",
+                $"Monitor: {(p.MonitorResolution.HasValue ? p.MonitorResolution.Value.ToString() : "not found")}, " +
+                $"{(p.RefreshHz.HasValue ? $"{p.RefreshHz.Value} Hz" : "refresh not found")}",
+                $"Monitors found: {_monitors.Count}",
+            };
+        }
+        return new BugReport.Input(page, version, windows, hardware);
+    }
+
+    // ---------- Step 2: games ----------
+
+    private void OnGamesChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(GameScreenViewModel.Selected) or nameof(GameScreenViewModel.Summary))
+            RefreshFooter();
+        if (e.PropertyName == nameof(GameScreenViewModel.Selected))
+        {
+            SuggestButton.Visibility = _games.Selected is { IsSupported: false } ? Visibility.Visible : Visibility.Collapsed;
+            SuggestButton.IsEnabled = true;
+        }
+    }
+
+    private void GameList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (_games.CanContinue) Continue_Click(sender, e);
+    }
+
+    // ---------- Dark title bar (Windows 10 2004+ and Windows 11) ----------
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    private void UseDarkTitleBar()
+    {
+        try
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            var on = 1;
+            // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE (19 on older Windows 10 builds).
+            if (DwmSetWindowAttribute(hwnd, 20, ref on, sizeof(int)) != 0)
+                DwmSetWindowAttribute(hwnd, 19, ref on, sizeof(int));
+            // Windows 11: title bar in the program's colors (COLORREF is 0x00BBGGRR). Ignored on Windows 10.
+            var caption = 0x001F1317; // #17131F
+            var text = 0x00F6E7ED;    // #EDE7F6
+            DwmSetWindowAttribute(hwnd, 35, ref caption, sizeof(int)); // DWMWA_CAPTION_COLOR
+            DwmSetWindowAttribute(hwnd, 36, ref text, sizeof(int));    // DWMWA_TEXT_COLOR
+        }
+        catch (DllNotFoundException) { }
+        catch (EntryPointNotFoundException) { }
+    }
+}

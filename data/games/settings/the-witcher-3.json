@@ -1,0 +1,86 @@
+{
+  "id": "the-witcher-3",
+  "estimate": {
+    "baseFps": 140,
+    "ceiling": 200,
+    "source": "Sensei's rough estimate from public benchmarks of the next-gen version (DX12, ray tracing off)."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "documents",
+    "path": "The Witcher 3/dx12user.settings|The Witcher 3/user.settings",
+    "processes": ["witcher3"]
+  },
+  "notes": [
+    "The DX11 and DX12 versions have their own settings file. Sensei uses the file of the version you played last.",
+    "Ray tracing, DLSS Frame Generation and most upscalers need the DX12 version.",
+    "Most graphics lines are presets that change many file values at once. Sensei only shows them: change them in the game."
+  ],
+  "drop": [],
+  "settings": [
+    {
+      "row": "Shadows",
+      "label": "Shadow quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}, "Ultra+": {}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra"},
+      "readOnly": true
+    },
+    {
+      "row": "Textures",
+      "label": "Texture quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}, "Ultra+": {}},
+      "levels": {"Low": "Medium", "Medium": "High", "High": "Ultra", "Ultra": "Ultra+"},
+      "readOnly": true
+    },
+    {
+      "row": "Foliage and grass",
+      "label": "Foliage visibility range and grass density",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}, "Ultra+": {}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra"},
+      "readOnly": true
+    },
+    {
+      "row": "View distance",
+      "label": "Detail level",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}, "Ultra+": {}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra+"},
+      "readOnly": true
+    },
+    {
+      "row": "Reflections",
+      "label": "Water quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}, "Ultra+": {}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra"},
+      "readOnly": true
+    },
+    {
+      "row": "Background characters",
+      "label": "Number of background characters",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}, "Ultra+": {}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra"},
+      "goals": {"FrameRate": "Medium"},
+      "readOnly": true,
+      "impact": "Medium",
+      "gain": "Lower: more FPS in cities (CPU load)",
+      "notes": {"FrameRate": "Novigrad and other cities load the CPU. Lower this if FPS drops there.", "Middle": "Novigrad and other cities load the CPU. Lower this if FPS drops there.", "Quality": "Novigrad and other cities load the CPU. Lower this if FPS drops there."}
+    },
+    {
+      "row": "Motion blur",
+      "label": "Motion blur",
+      "options": {"Off": {"AllowMotionBlur": "false"}, "On": {"AllowMotionBlur": "true"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"}
+    },
+    {
+      "row": "Depth of field",
+      "label": "Depth of field",
+      "options": {"Off": {"AllowDOF": "false"}, "On": {"AllowDOF": "true"}},
+      "goals": {"FrameRate": "Off", "Middle": "On", "Quality": "On"}
+    },
+    {
+      "row": "V-Sync",
+      "label": "VSync",
+      "options": {"Off": {"[Viewport]VSync": "false"}, "On": {"[Viewport]VSync": "true"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"}
+    }
+  ]
+}

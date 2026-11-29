@@ -1,0 +1,659 @@
+<Window x:Class="SettingsSensei.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:SettingsSensei.App.Controls"
+        xmlns:plan="clr-namespace:SettingsSensei.Core.Plan;assembly=SettingsSensei.Core"
+        Title="Settings Sensei"
+        Width="1400" Height="860" MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        FontFamily="{StaticResource UiFont}">
+
+    <Window.Resources>
+        <!-- Goal card: a radio button that looks like a card -->
+        <Style x:Key="GoalCard" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16,14">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource MutedBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource InputBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ================= Sidebar ================= -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="20,24,20,20" LastChildFill="False">
+                <!-- Logo: Master RAMen drawn from his own pixel sprite (crisp at a whole-number scale), name on two lines -->
+                <StackPanel DockPanel.Dock="Top">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <c:PixelSprite Scale="2" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" TextWrapping="NoWrap"/>
+                            <TextBlock Text="Sensei" FontSize="20" FontWeight="SemiBold" TextWrapping="NoWrap"
+                                       Foreground="{StaticResource PinkBrush}" Margin="0,-2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="The sensei suggests. You decide." FontSize="11" Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap" Margin="0,10,0,0"/>
+                </StackPanel>
+
+                <!-- Two tabs: they check two different things -->
+                <StackPanel DockPanel.Dock="Top" Margin="0,28,0,0">
+                    <RadioButton x:Name="PlanTab" Style="{StaticResource TabButton}" GroupName="Tabs" IsChecked="True"
+                                 Margin="0,0,0,6" Checked="Tab_Checked"
+                                 ToolTip="Sensei checks your hardware and makes a settings plan for one game.">
+                        <TextBlock Text="&#x1F3AE;  Game plan" TextWrapping="Wrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                    </RadioButton>
+                    <RadioButton x:Name="AntiCheatTab" Style="{StaticResource TabButton}" GroupName="Tabs"
+                                 Checked="Tab_Checked"
+                                 ToolTip="Sensei checks if Windows meets the security requirements of anti-cheats. Report only.">
+                        <TextBlock Text="&#x1F6E1;  Anti-cheat check" TextWrapping="Wrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                    </RadioButton>
+                </StackPanel>
+
+                <StackPanel x:Name="PathList" DockPanel.Dock="Top" Margin="0,28,0,0">
+                    <TextBlock Text="YOUR PATH" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"/>
+
+                    <Border x:Name="Step1" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{StaticResource AccentBrush}">
+                        <TextBlock x:Name="StepText1" FontSize="14" Text="1   Your hardware"/>
+                    </Border>
+                    <Border x:Name="Step2" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{StaticResource AccentBrush}">
+                        <TextBlock x:Name="StepText2" FontSize="14" Text="2   Pick a game"/>
+                    </Border>
+                    <Border x:Name="Step3" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{StaticResource AccentBrush}">
+                        <TextBlock x:Name="StepText3" FontSize="14" Text="3   Pick a goal"/>
+                    </Border>
+                    <Border x:Name="Step4" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{StaticResource AccentBrush}">
+                        <TextBlock x:Name="StepText4" FontSize="14" Text="4   Your game plan"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom">
+                    <!-- Report a bug: on every page -->
+                    <Button x:Name="BugButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,0,0,14"
+                            Click="ReportBug_Click" ToolTip="Tell us what went wrong">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#x1F41B;" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Report a bug" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <!-- Check for updates: newer game data through Sensei's relay, only after a yes -->
+                    <Button x:Name="UpdateButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,0,0,14"
+                            Click="CheckUpdates_Click" ToolTip="Ask Sensei's relay for newer game data. Sensei asks before he goes online.">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#x1F504;" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Check for updates" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                               Text="Sensei only changes in-game settings that you tick and apply. He saves a backup first."/>
+                    <TextBlock x:Name="VersionText" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ================= Main area ================= -->
+        <Grid Grid.Column="1" SizeChanged="Main_SizeChanged">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <!-- Sensei's dojo: his own column, so he and his bubble never cover a button -->
+                <ColumnDefinition x:Name="DojoColumn" Width="300"/>
+            </Grid.ColumnDefinitions>
+
+            <c:SenseiCorner x:Name="Sensei" Grid.Row="0" Grid.Column="1" Margin="0,16,16,8" ClipToBounds="True"/>
+
+            <ScrollViewer x:Name="HardwarePanel" Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="32,24,16,8">
+                <StackPanel>
+                    <TextBlock Text="Your hardware" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                    <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,16"
+                               Text="Check what the scan found. Is a line wrong or missing? Click Change and select the correct part."/>
+
+                    <!-- Other monitors -->
+                    <Border x:Name="MonitorPanel" Visibility="Collapsed" Background="{StaticResource CardBrush}" CornerRadius="8"
+                            Padding="16,12" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="More than one monitor found. Which one do you play on?" FontSize="13"/>
+                            <TextBlock Text="Arranged like Windows display settings. Not sure which is which? Click Identify."
+                                       FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <c:MonitorMap x:Name="MonitorMap" HorizontalAlignment="Left"/>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <ItemsControl x:Name="RowList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Card" Background="{StaticResource CardBrush}" CornerRadius="8" Padding="18,12" Margin="0,0,0,10"
+                                        BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="200"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="{StaticResource MutedBrush}"
+                                                       FontSize="13" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="15" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                            <Border Grid.Column="2" x:Name="Tag" CornerRadius="10" Padding="10,3" Margin="0,0,12,0"
+                                                    VerticalAlignment="Center" Background="{StaticResource GreenTagBrush}">
+                                                <TextBlock x:Name="TagText" Text="{Binding SourceText}" FontSize="11" Foreground="{StaticResource GreenBrush}"/>
+                                            </Border>
+                                            <Button Grid.Column="3" Style="{StaticResource GhostButton}" Content="Change" Click="Change_Click"/>
+                                        </Grid>
+
+                                        <!-- Editor -->
+                                        <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" Margin="0,12,0,0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox Grid.Column="0" IsEditable="True" IsTextSearchEnabled="True"
+                                                          ItemsSource="{Binding Options}"
+                                                          Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
+                                                          KeyDown="Editor_KeyDown"/>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
+                                                    <Button Style="{StaticResource PrimaryButton}" Content="Save" Click="Save_Click" Margin="0,0,8,0"/>
+                                                    <Button Style="{StaticResource GhostButton}" Content="Cancel" Click="Cancel_Click" Margin="0,0,8,0"/>
+                                                    <Button Style="{StaticResource GhostButton}" Content="Use scan result" Click="Reset_Click"
+                                                            Visibility="{Binding IsUserValue, Converter={StaticResource BoolToVis}}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Error}" Foreground="{StaticResource RedBrush}" FontSize="12" Margin="2,6,0,0"/>
+                                            <TextBlock Text="Select from the list or type your own value." Foreground="{StaticResource MutedBrush}"
+                                                       FontSize="11" Margin="2,2,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsUserValue}" Value="True">
+                                        <Setter TargetName="Tag" Property="Background" Value="{StaticResource GoldTagBrush}"/>
+                                        <Setter TargetName="TagText" Property="Foreground" Value="{StaticResource GoldBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsMissing}" Value="True">
+                                        <Setter TargetName="Tag" Property="Background" Value="{StaticResource RedTagBrush}"/>
+                                        <Setter TargetName="TagText" Property="Foreground" Value="{StaticResource RedBrush}"/>
+                                        <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource RedBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                        <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= Step 2: Pick a game ================= -->
+            <Grid x:Name="GamePanel" Grid.Row="0" Margin="32,24,16,8" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Pick a game" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                <TextBlock Grid.Row="1" Foreground="{StaticResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"
+                           Text="These are the games installed on this PC. Select the one you want to tune. Games with full support get exact advice."/>
+                <Grid Grid.Row="2" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="GameSearch" Style="{StaticResource SearchBox}" Tag="Search your games..."
+                             Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Summary}" Foreground="{StaticResource MutedBrush}" FontSize="12"
+                               VerticalAlignment="Center" Margin="16,0,0,0" TextWrapping="Wrap" MaxWidth="320"/>
+                    <Button x:Name="SuggestButton" Grid.Column="2" Style="{StaticResource GhostButton}" Content="Suggest this game"
+                            Margin="12,0,0,0" Visibility="Collapsed" Click="SuggestGame_Click"
+                            ToolTip="Ask the owner to add full support for the selected game. Only its name and launcher are sent."/>
+                </Grid>
+                <ListBox x:Name="GameList" Grid.Row="3" Background="Transparent" BorderThickness="0"
+                         ItemsSource="{Binding Visible}" SelectedItem="{Binding Selected}"
+                         ItemContainerStyle="{StaticResource CardListItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         MouseDoubleClick="GameList_MouseDoubleClick">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding LauncherName}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Border x:Name="Badge" Grid.Column="1" CornerRadius="10" Padding="10,3" VerticalAlignment="Center" Background="{StaticResource GoldTagBrush}">
+                                    <TextBlock x:Name="BadgeText" Text="General tips" FontSize="11" Foreground="{StaticResource GoldBrush}"/>
+                                </Border>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsSupported}" Value="True">
+                                    <Setter TargetName="Badge" Property="Background" Value="{StaticResource GreenTagBrush}"/>
+                                    <Setter TargetName="BadgeText" Property="Foreground" Value="{StaticResource GreenBrush}"/>
+                                    <Setter TargetName="BadgeText" Property="Text" Value="Full support"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <!-- ================= Step 3: Pick a goal ================= -->
+            <ScrollViewer x:Name="GoalPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="Pick a goal" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                    <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,16">
+                        <Run Text="What do you want from "/><Run Text="{Binding GameName, Mode=OneWay}"/><Run Text="? The goal decides every suggestion."/>
+                    </TextBlock>
+
+                    <UniformGrid Columns="3" Margin="0,0,-12,0">
+                        <RadioButton Style="{StaticResource GoalCard}" GroupName="Goal" IsChecked="{Binding IsFrameRate}">
+                            <StackPanel>
+                                <TextBlock Text="&#x26A1;" FontFamily="Segoe UI Emoji" FontSize="22"/>
+                                <TextBlock Text="Frame rate" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,4"/>
+                                <TextBlock Text="Highest FPS and lowest input lag. Pro settings that help you see enemies. No frame generation."
+                                           FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding FrameRateTarget}" FontSize="12" Foreground="{StaticResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource GoalCard}" GroupName="Goal" IsChecked="{Binding IsMiddle}">
+                            <StackPanel>
+                                <TextBlock Text="&#x2696;" FontFamily="Segoe UI Emoji" FontSize="22"/>
+                                <TextBlock Text="Middle" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,4"/>
+                                <TextBlock Text="A balance of smooth gameplay and a good-looking picture."
+                                           FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding MiddleTarget}" FontSize="12" Foreground="{StaticResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource GoalCard}" GroupName="Goal" IsChecked="{Binding IsQuality}">
+                            <StackPanel>
+                                <TextBlock Text="&#x1F3A8;" FontFamily="Segoe UI Emoji" FontSize="22"/>
+                                <TextBlock Text="Quality" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,4"/>
+                                <TextBlock Text="The best picture at 120 FPS or more (or your monitor's refresh rate if it is lower)."
+                                           FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding QualityTarget}" FontSize="12" Foreground="{StaticResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </UniformGrid>
+
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,12" Margin="0,16,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Style="{StaticResource ThemedCheck}" IsChecked="{Binding UseCustom}" Content="Use my own target FPS:"/>
+                                <TextBox Style="{StaticResource SearchBox}" Width="110" Margin="12,0,0,0" Tag="for example 90"
+                                         Text="{Binding CustomText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding UseCustom}"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding CustomError}" Foreground="{StaticResource RedBrush}" FontSize="12" Margin="0,6,0,0"/>
+                            <CheckBox Style="{StaticResource ThemedCheck}" IsChecked="{Binding AllowBalanced}" Margin="0,4,0,0"
+                                      Content="Allow upscaling Balanced (more FPS, softer picture)"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{Binding EstimateText}" FontSize="14" Margin="2,16,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="FPS numbers are a general estimate until Sensei has test data for this game."
+                               FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="2,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= Step 4: Your game plan ================= -->
+            <ScrollViewer x:Name="PlanPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="Your game plan" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource AccentBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                    <!-- Notice for games whose files Sensei will not change, with the reason -->
+                    <Border Visibility="{Binding HasDisclaimer, Converter={StaticResource BoolToVis}}"
+                            Background="{StaticResource GoldTagBrush}" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1"
+                            CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource GoldBrush}" TextWrapping="Wrap" Margin="0,0,0,4">
+                                <Run Text="&#x26A0;" FontFamily="Segoe UI Emoji"/><Run Text="  "/><Run Text="{Binding DisclaimerTitle, Mode=OneWay}"/>
+                            </TextBlock>
+                            <TextBlock Text="{Binding Disclaimer}" FontSize="12" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- What to expect: FPS, input lag and the picture, in plain words -->
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,12" Margin="0,0,0,10"
+                            BorderBrush="{StaticResource PurpleBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="What to expect" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ItemsControl ItemsSource="{Binding Expectations}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="28"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Icon}" FontFamily="Segoe UI Emoji" FontSize="14"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="13" TextWrapping="Wrap"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Notes}" Margin="0,0,0,10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding StringFormat='• {0}'}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                           TextWrapping="Wrap" Margin="0,0,0,2"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Apply bar: Sensei changes only the ticked lines, after a confirmation, with a backup -->
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding FileStatus}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                       TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <WrapPanel Grid.Column="1" HorizontalAlignment="Right" MaxWidth="560">
+                                <Button Style="{StaticResource PrimaryButton}" Content="Get PCGamingWiki tips" Margin="8,2,0,2"
+                                        Click="PcgwTips_Click" Visibility="{Binding CanAskPcgw, Converter={StaticResource BoolToVis}}"
+                                        ToolTip="Sensei asks the PCGamingWiki community wiki about this game. Only the game name is sent."/>
+                                <Button Style="{StaticResource PrimaryButton}" Content="Read my settings" Margin="8,2,0,2"
+                                        Click="ReadSettings_Click" Visibility="{Binding CanAskToRead, Converter={StaticResource BoolToVis}}"
+                                        ToolTip="Sensei reads this game's settings to fill the Current column. He only reads."/>
+                                <Button Style="{StaticResource GhostButton}" Content="Restore backup" Margin="8,2,0,2"
+                                        Click="Restore_Click" IsEnabled="{Binding CanRestore}"/>
+                                <Button Style="{StaticResource GhostButton}" Content="Tick all" Margin="8,2,0,2"
+                                        Click="TickAll_Click" IsEnabled="{Binding HasApplyLines}"/>
+                                <Button Style="{StaticResource PrimaryButton}" Content="{Binding ApplyText}" Margin="8,2,0,2"
+                                        Click="Apply_Click" IsEnabled="{Binding CanApplyTicked}"/>
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Table header -->
+                    <Grid Margin="14,0,14,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="30"/>
+                            <ColumnDefinition Width="1.3*"/>
+                            <ColumnDefinition Width="0.8*"/>
+                            <ColumnDefinition Width="1.4*"/>
+                            <ColumnDefinition Width="1.4*"/>
+                            <ColumnDefinition Width="0.7*"/>
+                            <ColumnDefinition Width="0.8*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="1" Text="Setting" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Grid.Column="2" Text="Current" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Grid.Column="3" Text="Suggested" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Grid.Column="4" Text="Expected gain" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Grid.Column="5" Text="Impact" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Grid.Column="6" Text="Depends on" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource CardBrush}" CornerRadius="6" Padding="14,9" Margin="0,0,0,5"
+                                        BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="1.3*"/>
+                                            <ColumnDefinition Width="0.8*"/>
+                                            <ColumnDefinition Width="1.4*"/>
+                                            <ColumnDefinition Width="1.4*"/>
+                                            <ColumnDefinition Width="0.7*"/>
+                                            <ColumnDefinition Width="0.8*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="Tick" Grid.Column="0" VerticalAlignment="Top" Margin="0,2,0,0" Cursor="Hand"
+                                                  IsChecked="{Binding IsTicked}" IsEnabled="{Binding CanApply}"
+                                                  ToolTip="{Binding TickHelp}"/>
+                                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding Setting}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <Border x:Name="FlagTag" CornerRadius="8" Padding="7,1" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                                    Background="{StaticResource GoldTagBrush}" Cursor="Help" ToolTip="{Binding FlagHelp}"
+                                                    ToolTipService.InitialShowDelay="200">
+                                                <TextBlock Text="{Binding Flag}" FontSize="10" Foreground="{StaticResource GoldBrush}"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock x:Name="CurrentText" Grid.Column="2" Text="{Binding Current}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                                   TextWrapping="Wrap" Margin="0,0,8,0" ToolTip="{Binding CurrentHelp}"
+                                                   ToolTipService.InitialShowDelay="200" Cursor="Help" TextDecorations="Underline"/>
+                                        <StackPanel Grid.Column="3" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding Suggested}" FontSize="13" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="NoteText" Text="{Binding Note}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                                       TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="4" Text="{Binding Gain}" FontSize="12" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                                        <Border Grid.Column="5" x:Name="ImpactTag" CornerRadius="8" Padding="7,2" HorizontalAlignment="Left"
+                                                VerticalAlignment="Top" Background="{StaticResource InputBrush}" Cursor="Help"
+                                                ToolTip="{Binding ImpactHelp}" ToolTipService.InitialShowDelay="200">
+                                            <TextBlock x:Name="ImpactText" Text="{Binding ImpactText}" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="6" Text="{Binding DependsOn}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Flag}" Value="{x:Null}">
+                                        <Setter TargetName="FlagTag" Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Flag}" Value="META">
+                                        <Setter TargetName="FlagTag" Property="Background" Value="{StaticResource GreenTagBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Note}" Value="{x:Null}">
+                                        <Setter TargetName="NoteText" Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentHelp}" Value="{x:Null}">
+                                        <Setter TargetName="CurrentText" Property="Cursor" Value="Arrow"/>
+                                        <Setter TargetName="CurrentText" Property="TextDecorations" Value="{x:Null}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CanApply}" Value="False">
+                                        <Setter TargetName="Tick" Property="Visibility" Value="Hidden"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.VeryHigh}">
+                                        <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource RedTagBrush}"/>
+                                        <Setter TargetName="ImpactText" Property="Foreground" Value="{StaticResource PinkBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.High}">
+                                        <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource GoldTagBrush}"/>
+                                        <Setter TargetName="ImpactText" Property="Foreground" Value="{StaticResource GoldBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.Medium}">
+                                        <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource GreenTagBrush}"/>
+                                        <Setter TargetName="ImpactText" Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= Anti-cheat tab (report only) ================= -->
+            <ScrollViewer x:Name="AntiCheatPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="Anti-cheat check" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Intro}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                    <!-- What Sensei read on this PC -->
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="18,14" Margin="0,0,0,14">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Your PC" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
+                                    <Button Style="{StaticResource GhostButton}" Content="Check again" Margin="8,0,0,4" Click="AntiCheatRescan_Click"/>
+                                    <Button x:Name="DeepButton" Style="{StaticResource PrimaryButton}" Content="Deep check (admin)" Margin="8,0,0,4"
+                                            Click="DeepCheck_Click"
+                                            ToolTip="Reads one more value (TPM enabled and activated). Windows asks for admin rights. Sensei only reads."/>
+                                </WrapPanel>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding PcLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30"/>
+                                                <ColumnDefinition Width="260"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Icon}" FontFamily="Segoe UI Emoji" FontSize="14"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="13" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Detail}" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- One card for each anti-cheat -->
+                    <ItemsControl ItemsSource="{Binding Cards}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="18,14" Margin="0,0,0,12"
+                                        BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="34"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Icon}" FontFamily="Segoe UI Emoji" FontSize="20" VerticalAlignment="Top"/>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Games}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Verdict}" FontSize="13" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding Groups}" Margin="34,8,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Margin="0,4,0,4">
+                                                        <WrapPanel>
+                                                            <TextBlock Text="{Binding Icon}" FontFamily="Segoe UI Emoji" FontSize="12" Margin="0,0,6,0"/>
+                                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PurpleBrush}" TextWrapping="Wrap"/>
+                                                            <TextBlock Margin="10,0,0,0" FontSize="12" Visibility="{Binding HasUrl, Converter={StaticResource BoolToVis}}">
+                                                                <Hyperlink NavigateUri="{Binding Url}" RequestNavigate="Link_RequestNavigate" Foreground="{StaticResource AccentBrush}">
+                                                                    <Run Text="Official page"/>
+                                                                </Hyperlink>
+                                                            </TextBlock>
+                                                        </WrapPanel>
+                                                        <ItemsControl ItemsSource="{Binding Lines}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Grid Margin="0,3,0,0">
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="26"/>
+                                                                            <ColumnDefinition Width="260"/>
+                                                                            <ColumnDefinition Width="*"/>
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <TextBlock Text="{Binding Icon}" FontFamily="Segoe UI Emoji" FontSize="12"/>
+                                                                        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="12" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                                                                        <StackPanel Grid.Column="2">
+                                                                            <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                                                            <TextBlock x:Name="NoteLine" Text="{Binding Note}" FontSize="11" Foreground="{StaticResource GoldBrush}" TextWrapping="Wrap"/>
+                                                                        </StackPanel>
+                                                                    </Grid>
+                                                                    <DataTemplate.Triggers>
+                                                                        <DataTrigger Binding="{Binding Note}" Value="{x:Null}">
+                                                                            <Setter TargetName="NoteLine" Property="Visibility" Value="Collapsed"/>
+                                                                        </DataTrigger>
+                                                                    </DataTemplate.Triggers>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Margin="34,8,0,0" FontSize="12">
+                                            <Hyperlink NavigateUri="{Binding HelpUrl}" RequestNavigate="Link_RequestNavigate" Foreground="{StaticResource AccentBrush}">
+                                                <Run Text="Official help page"/>
+                                            </Hyperlink>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="2,0,0,8"
+                               Text="&#x2705; meets the requirement   &#x274C; does not meet it   &#x1F50D; check manually. To change a setting, follow the official help page. Sensei does not change Windows or BIOS settings."/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Footer -->
+            <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+                    Padding="32,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="StatusText" Grid.Column="0" VerticalAlignment="Center" FontSize="13"
+                               Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button x:Name="BackButton" Style="{StaticResource GhostButton}" Content="‹  Back" Click="Back_Click" Margin="0,0,10,0" Visibility="Collapsed"/>
+                        <Button x:Name="RescanButton" Style="{StaticResource GhostButton}" Content="Scan again" Click="Rescan_Click" Margin="0,0,10,0"/>
+                        <Button x:Name="ContinueButton" Style="{StaticResource PrimaryButton}" Content="Continue  ›" Click="Continue_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Scanning overlay -->
+            <Border x:Name="ScanOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#E617131F" Visibility="Collapsed">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock x:Name="OverlayTitle" Text="Scanning your hardware..." FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="OverlayText" Text="Sensei is reading the spec sheet. Nothing is changed." FontSize="13"
+                               Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

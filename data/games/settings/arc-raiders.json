@@ -1,0 +1,18 @@
+{
+  "id": "arc-raiders",
+  "template": "unreal",
+  "estimate": {
+    "baseFps": 160,
+    "ceiling": 260,
+    "source": "Sensei's rough estimate for a modern Unreal Engine game. No public benchmark at Sensei's reference settings was found."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "localappdata",
+    "path": "PioneerGame/Saved/Config/WindowsClient/GameUserSettings.ini",
+    "processes": ["PioneerGame", "PioneerGame-Win64-Shipping"]
+  },
+  "notes": [
+    "ARC Raiders limits the frame rate to 60 FPS by default. Check the frame rate limit in the game."
+  ]
+}

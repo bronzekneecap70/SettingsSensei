@@ -1,0 +1,18 @@
+{
+  "id": "zenless-zone-zero",
+  "readOnlyReason": "This game keeps its settings in the Windows registry, not in a file. Sensei never changes the Windows registry. HoYoverse's rules also forbid outside tools that change the game.",
+  "notReadReason": "Sensei does not know how Zenless Zone Zero keeps its settings yet.",
+  "estimate": {
+    "baseFps": 180,
+    "ceiling": 300,
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found."
+  },
+  "notes": [
+    "Zenless Zone Zero has no DLSS. Use the game's own rendering scale only if FPS is too low."
+  ],
+  "drop": ["Frame generation", "Ray tracing", "Upscaling"],
+  "settings": []
+}

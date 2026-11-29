@@ -1,0 +1,18 @@
+{
+  "id": "wardogs",
+  "readOnlyReason": "Team17 support says that changed game files, settings files included, can count as a rules violation in WARDOGS. Sensei only reads the file to show your current values, and never changes it.",
+  "template": "unreal",
+  "allReadOnly": true,
+  "estimate": {
+    "baseFps": 150,
+    "ceiling": 240,
+    "source": "Sensei's rough estimate for a modern Unreal Engine game. No public benchmark at Sensei's reference settings was found."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "localappdata",
+    "path": "Wardogs/Saved/Config/WindowsClient/GameUserSettings.ini|Wardogs/Saved/Config/Windows/GameUserSettings.ini",
+    "processes": ["Wardogs", "Wardogs-Win64-Shipping"]
+  },
+  "notes": []
+}

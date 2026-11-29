@@ -1,0 +1,88 @@
+{
+  "id": "unreal",
+  "notes": [
+    "The quality lines are the Unreal Engine quality levels (Low, Medium, High, Epic). Sensei never changes the resolution or the resolution scale."
+  ],
+  "drop": [],
+  "settings": [
+    {
+      "row": "Display mode",
+      "label": "Window mode",
+      "options": {"Fullscreen": {"FullscreenMode": "0", "LastConfirmedFullscreenMode": "0", "PreferredFullscreenMode": "0"}, "Windowed fullscreen": {"FullscreenMode": "1", "LastConfirmedFullscreenMode": "1", "PreferredFullscreenMode": "1"}, "Windowed": {"FullscreenMode": "2", "LastConfirmedFullscreenMode": "2", "PreferredFullscreenMode": "2"}},
+      "goals": {"FrameRate": "Fullscreen", "Middle": "Fullscreen", "Quality": "Fullscreen"}
+    },
+    {
+      "row": "Anti-aliasing",
+      "label": "Anti-aliasing quality",
+      "options": {"Low": {"[ScalabilityGroups]sg.AntiAliasingQuality": "0"}, "Medium": {"[ScalabilityGroups]sg.AntiAliasingQuality": "1"}, "High": {"[ScalabilityGroups]sg.AntiAliasingQuality": "2"}, "Epic": {"[ScalabilityGroups]sg.AntiAliasingQuality": "3"}, "Cinematic": {"[ScalabilityGroups]sg.AntiAliasingQuality": "4"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Epic"}
+    },
+    {
+      "row": "Shadows",
+      "label": "Shadows",
+      "options": {"Low": {"[ScalabilityGroups]sg.ShadowQuality": "0"}, "Medium": {"[ScalabilityGroups]sg.ShadowQuality": "1"}, "High": {"[ScalabilityGroups]sg.ShadowQuality": "2"}, "Epic": {"[ScalabilityGroups]sg.ShadowQuality": "3"}, "Cinematic": {"[ScalabilityGroups]sg.ShadowQuality": "4"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Epic"}
+    },
+    {
+      "row": "Global illumination",
+      "label": "Global illumination",
+      "options": {"Low": {"[ScalabilityGroups]sg.GlobalIlluminationQuality": "0"}, "Medium": {"[ScalabilityGroups]sg.GlobalIlluminationQuality": "1"}, "High": {"[ScalabilityGroups]sg.GlobalIlluminationQuality": "2"}, "Epic": {"[ScalabilityGroups]sg.GlobalIlluminationQuality": "3"}, "Cinematic": {"[ScalabilityGroups]sg.GlobalIlluminationQuality": "4"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Epic"},
+      "impact": "VeryHigh",
+      "gain": "Lower: +15–35% FPS in Unreal Engine 5 games (Lumen)",
+      "notes": {"Quality": "The lighting that makes Unreal Engine 5 games look real. It costs a lot of FPS."}
+    },
+    {
+      "row": "Reflections",
+      "label": "Reflections",
+      "options": {"Low": {"[ScalabilityGroups]sg.ReflectionQuality": "0"}, "Medium": {"[ScalabilityGroups]sg.ReflectionQuality": "1"}, "High": {"[ScalabilityGroups]sg.ReflectionQuality": "2"}, "Epic": {"[ScalabilityGroups]sg.ReflectionQuality": "3"}, "Cinematic": {"[ScalabilityGroups]sg.ReflectionQuality": "4"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Epic"}
+    },
+    {
+      "row": "Textures",
+      "label": "Textures",
+      "options": {"Low": {"[ScalabilityGroups]sg.TextureQuality": "0"}, "Medium": {"[ScalabilityGroups]sg.TextureQuality": "1"}, "High": {"[ScalabilityGroups]sg.TextureQuality": "2"}, "Epic": {"[ScalabilityGroups]sg.TextureQuality": "3"}, "Cinematic": {"[ScalabilityGroups]sg.TextureQuality": "4"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Epic"}
+    },
+    {
+      "row": "Effects and particles",
+      "label": "Effects",
+      "options": {"Low": {"[ScalabilityGroups]sg.EffectsQuality": "0"}, "Medium": {"[ScalabilityGroups]sg.EffectsQuality": "1"}, "High": {"[ScalabilityGroups]sg.EffectsQuality": "2"}, "Epic": {"[ScalabilityGroups]sg.EffectsQuality": "3"}, "Cinematic": {"[ScalabilityGroups]sg.EffectsQuality": "4"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Epic"}
+    },
+    {
+      "row": "Foliage and grass",
+      "label": "Foliage",
+      "options": {"Low": {"[ScalabilityGroups]sg.FoliageQuality": "0"}, "Medium": {"[ScalabilityGroups]sg.FoliageQuality": "1"}, "High": {"[ScalabilityGroups]sg.FoliageQuality": "2"}, "Epic": {"[ScalabilityGroups]sg.FoliageQuality": "3"}, "Cinematic": {"[ScalabilityGroups]sg.FoliageQuality": "4"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Epic"}
+    },
+    {
+      "row": "View distance",
+      "label": "View distance",
+      "options": {"Low": {"[ScalabilityGroups]sg.ViewDistanceQuality": "0"}, "Medium": {"[ScalabilityGroups]sg.ViewDistanceQuality": "1"}, "High": {"[ScalabilityGroups]sg.ViewDistanceQuality": "2"}, "Epic": {"[ScalabilityGroups]sg.ViewDistanceQuality": "3"}, "Cinematic": {"[ScalabilityGroups]sg.ViewDistanceQuality": "4"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Epic"}
+    },
+    {
+      "row": "Post-processing",
+      "label": "Post-processing",
+      "options": {"Low": {"[ScalabilityGroups]sg.PostProcessQuality": "0"}, "Medium": {"[ScalabilityGroups]sg.PostProcessQuality": "1"}, "High": {"[ScalabilityGroups]sg.PostProcessQuality": "2"}, "Epic": {"[ScalabilityGroups]sg.PostProcessQuality": "3"}, "Cinematic": {"[ScalabilityGroups]sg.PostProcessQuality": "4"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Epic"},
+      "impact": "Medium",
+      "gain": "Lower: +5–10% FPS, less bloom and blur"
+    },
+    {
+      "row": "Shading",
+      "label": "Shading",
+      "options": {"Low": {"[ScalabilityGroups]sg.ShadingQuality": "0"}, "Medium": {"[ScalabilityGroups]sg.ShadingQuality": "1"}, "High": {"[ScalabilityGroups]sg.ShadingQuality": "2"}, "Epic": {"[ScalabilityGroups]sg.ShadingQuality": "3"}, "Cinematic": {"[ScalabilityGroups]sg.ShadingQuality": "4"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Epic"},
+      "impact": "Low",
+      "gain": "Lower: +3–6% FPS"
+    },
+    {
+      "row": "V-Sync",
+      "label": "VSync",
+      "options": {"Off": {"bUseVSync": "False"}, "On": {"bUseVSync": "True"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"}
+    }
+  ]
+}

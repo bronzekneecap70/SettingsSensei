@@ -1,0 +1,9 @@
+# Settings Sensei relay. Deploy steps: relay/README.md.
+# No account number and no secrets here: the secrets are set in the Cloudflare dashboard.
+name = "sensei-relay"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[observability]
+enabled = false

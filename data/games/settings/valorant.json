@@ -1,0 +1,79 @@
+{
+  "id": "valorant",
+  "readOnlyReason": "Riot keeps some of your settings in your Riot account and puts them back when you sign in, so a file change can be lost. Riot does not say that changes to its settings files are safe, and Sensei takes no risk with your account.",
+  "notReadReason": "Sensei does not know which value in VALORANT's settings file matches each menu setting, so he does not guess.",
+  "estimate": {
+    "baseFps": 450,
+    "ceiling": 700,
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found. VALORANT is light and often limited by the CPU."
+  },
+  "notes": [],
+  "drop": ["Upscaling", "Frame generation", "Ray tracing", "HDR (in game)", "Motion blur", "Depth of field", "Volumetrics (fog, clouds)", "Foliage and grass", "Reflections", "Ambient occlusion", "View distance", "Brightness and contrast"],
+  "settings": [
+    {
+      "row": "Shading",
+      "label": "Material quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "High"},
+      "impact": "Medium",
+      "gain": "Low: +5–15% FPS"
+    },
+    {
+      "row": "Textures",
+      "label": "Texture quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "High"}
+    },
+    {
+      "row": "Effects and particles",
+      "label": "Detail quality",
+      "options": {"Low": {}, "Medium": {}, "High": {}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "High"}
+    },
+    {
+      "row": "Shadows",
+      "label": "Shadows",
+      "options": {"Off": {}, "On": {}},
+      "readOnly": true,
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On"}
+    },
+    {
+      "row": "Anti-aliasing",
+      "label": "Anti-aliasing",
+      "options": {"None": {}, "FXAA": {}, "MSAA 2x": {}, "MSAA 4x": {}},
+      "readOnly": true,
+      "levels": {"Low": "MSAA 2x", "Medium": "MSAA 2x", "High": "MSAA 4x", "Ultra": "MSAA 4x"}
+    },
+    {
+      "row": "Texture filtering",
+      "label": "Anisotropic filtering",
+      "options": {"1x": {}, "2x": {}, "4x": {}, "8x": {}, "16x": {}},
+      "readOnly": true,
+      "levels": {"Low": "4x", "Medium": "8x", "High": "16x", "Ultra": "16x"},
+      "impact": "VeryLow",
+      "gain": "Almost no FPS cost"
+    },
+    {
+      "row": "Post-processing",
+      "label": "Bloom",
+      "options": {"Off": {}, "On": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "On"},
+      "impact": "Low",
+      "gain": "Off: a few % more FPS"
+    },
+    {
+      "row": "Film grain, chromatic aberration",
+      "label": "Vignette and distortion",
+      "options": {"Off": {}, "On": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"}
+    }
+  ]
+}

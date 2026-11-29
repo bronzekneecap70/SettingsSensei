@@ -1,0 +1,167 @@
+{
+  "id": "counter-strike-2",
+  "estimate": {
+    "baseFps": 330,
+    "ceiling": 600,
+    "source": "Sensei's rough estimate. CS2 is a light game and is often limited by the CPU."
+  },
+  "config": {
+    "format": "KeyValues",
+    "location": "steam-userdata",
+    "path": "730/local/cfg/cs2_video.txt",
+    "processes": ["cs2"]
+  },
+  "drop": [
+    "Reflections", "Volumetrics (fog, clouds)", "Foliage and grass", "View distance", "Ray tracing",
+    "Motion blur", "Depth of field", "Film grain, chromatic aberration", "Frame generation", "Brightness and contrast"
+  ],
+  "notes": [
+    "Many CS2 players use a 4:3 stretched resolution (for example 1920 x 1440). Sensei never changes your resolution."
+  ],
+  "settings": [
+    {
+      "row": "Display mode", "label": "Display mode",
+      "options": {
+        "Fullscreen": { "setting.fullscreen": "1" },
+        "Fullscreen windowed": { "setting.fullscreen": "0", "setting.nowindowborder": "1" },
+        "Windowed": { "setting.fullscreen": "0", "setting.nowindowborder": "0" }
+      },
+      "goals": { "FrameRate": "Fullscreen", "Middle": "Fullscreen", "Quality": "Fullscreen" }
+    },
+    {
+      "row": "Upscaling", "label": "FidelityFX Super Resolution",
+      "options": {
+        "Disabled (highest quality)": { "setting.videocfg_fsr_detail": "0" },
+        "FSR Quality": {},
+        "FSR Balanced": {}
+      },
+      "upscale": { "Native": "Disabled (highest quality)", "Quality": "FSR Quality", "Balanced": "FSR Balanced" }
+    },
+    {
+      "row": "Anti-aliasing", "label": "Multisampling anti-aliasing mode",
+      "options": {
+        "CMAA2": { "setting.msaa_samples": "0", "setting.r_csgo_cmaa_enable": "1" },
+        "None": { "setting.msaa_samples": "0", "setting.r_csgo_cmaa_enable": "0" },
+        "2x MSAA": { "setting.msaa_samples": "2", "setting.r_csgo_cmaa_enable": "0" },
+        "4x MSAA": { "setting.msaa_samples": "4", "setting.r_csgo_cmaa_enable": "0" },
+        "8x MSAA": { "setting.msaa_samples": "8", "setting.r_csgo_cmaa_enable": "0" }
+      },
+      "levels": { "Low": "CMAA2", "Medium": "2x MSAA", "High": "4x MSAA", "Ultra": "8x MSAA" },
+      "goals": { "FrameRate": "CMAA2" },
+      "impact": "Medium",
+      "gain": "MSAA costs 5–20% FPS. CMAA2 is almost free.",
+      "notes": { "FrameRate": "Smooth edges with almost no FPS cost." }
+    },
+    {
+      "row": "Shadows", "label": "Global shadow quality",
+      "options": {
+        "Low": { "setting.videocfg_shadow_quality": "0" },
+        "Medium": { "setting.videocfg_shadow_quality": "1" },
+        "High": { "setting.videocfg_shadow_quality": "2" },
+        "Very High": { "setting.videocfg_shadow_quality": "3" }
+      },
+      "levels": { "Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Very High" },
+      "goals": { "FrameRate": "High" },
+      "flags": { "FrameRate": "META" },
+      "notes": { "FrameRate": "Shadows show players around corners. Keep them on High." }
+    },
+    {
+      "row": "Dynamic shadows", "label": "Dynamic shadows",
+      "options": { "All": {}, "Sun only": {} },
+      "goals": { "FrameRate": "All", "Middle": "All", "Quality": "All" },
+      "readOnly": true,
+      "impact": "Low",
+      "gain": "Player shadows from every light",
+      "flags": { "FrameRate": "META" }
+    },
+    {
+      "row": "Textures", "label": "Model / texture detail",
+      "options": {
+        "Low": { "setting.videocfg_texture_detail": "0" },
+        "Medium": { "setting.videocfg_texture_detail": "1" },
+        "High": { "setting.videocfg_texture_detail": "2" }
+      },
+      "levels": { "Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "High" }
+    },
+    {
+      "row": "Texture filtering", "label": "Texture filtering mode",
+      "options": {
+        "Bilinear": { "setting.r_texturefilteringquality": "0" },
+        "Trilinear": { "setting.r_texturefilteringquality": "1" },
+        "Anisotropic 2x": { "setting.r_texturefilteringquality": "2" },
+        "Anisotropic 4x": { "setting.r_texturefilteringquality": "3" },
+        "Anisotropic 8x": { "setting.r_texturefilteringquality": "4" },
+        "Anisotropic 16x": { "setting.r_texturefilteringquality": "5" }
+      },
+      "levels": { "Low": "Anisotropic 4x", "Medium": "Anisotropic 8x", "High": "Anisotropic 16x", "Ultra": "Anisotropic 16x" },
+      "impact": "VeryLow",
+      "gain": "Sharper ground textures for 1–2% FPS"
+    },
+    {
+      "row": "Shader detail", "label": "Shader detail",
+      "options": {
+        "Low": { "setting.shaderquality": "0" },
+        "High": { "setting.shaderquality": "1" }
+      },
+      "levels": { "Low": "Low", "Medium": "Low", "High": "High", "Ultra": "High" },
+      "goals": { "FrameRate": "Low" },
+      "impact": "Medium",
+      "gain": "Low: +5–10% FPS"
+    },
+    {
+      "row": "Effects and particles", "label": "Particle detail",
+      "options": {
+        "Low": { "setting.videocfg_particle_detail": "0" },
+        "Medium": { "setting.videocfg_particle_detail": "1" },
+        "High": { "setting.videocfg_particle_detail": "2" },
+        "Very High": { "setting.videocfg_particle_detail": "3" }
+      },
+      "levels": { "Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Very High" }
+    },
+    {
+      "row": "Ambient occlusion", "label": "Ambient occlusion",
+      "options": {
+        "Disabled": { "setting.videocfg_ao_detail": "0" },
+        "Medium": { "setting.videocfg_ao_detail": "2" },
+        "High": { "setting.videocfg_ao_detail": "3" }
+      },
+      "levels": { "Off": "Disabled", "Low": "Disabled", "Medium": "Medium", "High": "High", "Ultra": "High" },
+      "goals": { "FrameRate": "Medium" }
+    },
+    {
+      "row": "HDR (in game)", "label": "High dynamic range",
+      "options": { "Performance": {}, "Quality": {} },
+      "goals": { "FrameRate": "Performance", "Middle": "Quality", "Quality": "Quality" },
+      "readOnly": true,
+      "impact": "Low",
+      "gain": "Performance: a few % more FPS",
+      "notes": { "FrameRate": "CS2's own lighting setting, not Windows HDR.", "Middle": "CS2's own lighting setting, not Windows HDR.", "Quality": "CS2's own lighting setting, not Windows HDR." }
+    },
+    {
+      "row": "Latency mode", "label": "NVIDIA Reflex Low Latency", "vendor": "Nvidia",
+      "options": {
+        "Disabled": { "setting.r_low_latency": "0" },
+        "Enabled": { "setting.r_low_latency": "1" },
+        "Enabled + Boost": { "setting.r_low_latency": "2" }
+      },
+      "goals": { "FrameRate": "Enabled + Boost", "Middle": "Enabled", "Quality": "Enabled" }
+    },
+    {
+      "row": "V-Sync", "label": "Wait for vertical sync",
+      "options": {
+        "Disabled": { "setting.mat_vsync": "0" },
+        "Enabled": { "setting.mat_vsync": "1" }
+      },
+      "goals": { "FrameRate": "Disabled", "Middle": "Disabled", "Quality": "Disabled" }
+    },
+    {
+      "row": "Boost player contrast", "label": "Boost player contrast",
+      "options": { "Enabled": {}, "Disabled": {} },
+      "goals": { "FrameRate": "Enabled", "Middle": "Enabled", "Quality": "Enabled" },
+      "readOnly": true,
+      "impact": "Low",
+      "gain": "Players stand out from the map",
+      "flags": { "FrameRate": "META" }
+    }
+  ]
+}

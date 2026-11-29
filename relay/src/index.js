@@ -1,0 +1,173 @@
+// Settings Sensei relay (Cloudflare Worker).
+//
+// The program talks only to this relay, never to the owner's accounts directly.
+//   GET  /data/manifest.json, /data/<path>.json  -> game data files (read from the private repo, cached)
+//   POST /report                                  -> a bug report becomes a private GitHub issue
+//   POST /suggest                                 -> a game suggestion becomes a private GitHub issue
+//   POST /idea                                    -> a feature idea becomes a private GitHub issue
+//
+// Secrets (set in the Cloudflare dashboard, never in this file):
+//   GITHUB_TOKEN  fine-grained token: Contents read on the code repository, Issues read/write on the inbox
+//   GITHUB_REPO   "owner/name" of the code repository (game data is read from its data/ folder)
+//   ISSUE_REPO    "owner/name" of a PRIVATE inbox repository for reports, suggestions and ideas
+//
+// Reports go only to a repository that GitHub says is private. If the inbox is not private (or not set and
+// the code repository is public), the relay refuses the message, so friends' reports never become public.
+//
+// Privacy: the relay does not store or forward the sender's internet address, and it does not log requests.
+
+const MAX_REPORT = 6000;      // characters
+const MAX_NAME = 120;
+const MAX_STORE = 200;
+const MAX_NOTE = 1000;
+const MAX_IDEA = 2000;
+const DATA_CACHE_SECONDS = 600;
+const PER_MINUTE = 5;         // posts per address per minute (per relay instance; a soft limit)
+
+const recent = new Map();     // address -> [times]; memory only, never stored
+const INBOX_CHECK_MS = 10 * 60_000;
+let inboxCheck = { repo: "", ok: false, at: 0 };  // memory only
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    try {
+      if (request.method === "GET" && url.pathname.startsWith("/data/")) return await data(url, env, ctx);
+      if (request.method === "POST" && url.pathname === "/report") return await post(request, env, "report");
+      if (request.method === "POST" && url.pathname === "/suggest") return await post(request, env, "suggest");
+      if (request.method === "POST" && url.pathname === "/idea") return await post(request, env, "idea");
+      if (request.method === "GET" && url.pathname === "/") return text("Settings Sensei relay. Nothing to see here.", 200);
+      return text("Not found.", 404);
+    } catch {
+      return text("The relay had a problem. Try again later.", 502);
+    }
+  },
+};
+
+// ---------- Game data ----------
+
+const DATA_PATH = /^(manifest|games\/index|games\/settings\/[a-z0-9-]+|games\/templates\/[a-z0-9-]+|hardware\/[a-z0-9-]+|anticheat\/[a-z0-9-]+)\.json$/;
+
+async function data(url, env, ctx) {
+  const path = url.pathname.slice("/data/".length);
+  if (!DATA_PATH.test(path)) return text("Not found.", 404);
+
+  const cache = caches.default;
+  const key = new Request(`https://relay.cache/data/${path}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  const upstream = await fetch(`https://api.github.com/repos/${env.DATA_REPO || env.GITHUB_REPO}/contents/data/${path}?ref=main`, {
+    headers: github(env, "application/vnd.github.raw+json"),
+  });
+  if (upstream.status === 404) return text("Not found.", 404);
+  if (!upstream.ok) return text("The data store did not answer. Try again later.", 502);
+
+  const response = new Response(await upstream.arrayBuffer(), {
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": `public, max-age=${DATA_CACHE_SECONDS}`,
+    },
+  });
+  ctx.waitUntil(cache.put(key, response.clone()));
+  return response;
+}
+
+// ---------- Reports and suggestions ----------
+
+async function post(request, env, kind) {
+  if (request.headers.get("X-Settings-Sensei") !== "1") return text("Not found.", 404);
+  if (tooMany(request.headers.get("CF-Connecting-IP") || "")) return text("Too many messages. Wait a minute.", 429);
+
+  const length = Number(request.headers.get("Content-Length") || "0");
+  if (length > MAX_REPORT * 4) return text("Too long.", 413);
+
+  let body;
+  try { body = await request.json(); } catch { return text("Bad request.", 400); }
+
+  let title, content;
+  if (kind === "report") {
+    const report = clean(body.report, MAX_REPORT);
+    if (report.length < 10) return text("Bad request.", 400);
+    const code = clean(body.code, 16).replace(/[^A-Z0-9-]/gi, "");
+    title = `Bug report${code ? ` ${code}` : ""}`;
+    content = "```text\n" + report.replace(/```/g, "'''") + "\n```";
+  } else if (kind === "suggest") {
+    const game = oneLine(clean(body.game, MAX_NAME));
+    if (game.length < 2) return text("Bad request.", 400);
+    const launcher = oneLine(clean(body.launcher, 40));
+    const store = oneLine(clean(body.store, MAX_STORE));
+    const note = clean(body.note, MAX_NOTE);
+    const version = oneLine(clean(body.version, 20));
+    title = `Game suggestion: ${game}`;
+    content = `Game: ${game}\nLauncher: ${launcher || "unknown"}\nWhere to buy: ${store || "not given"}\n` +
+      `Sensei version: ${version || "unknown"}` +
+      (note ? "\n\nNote:\n```text\n" + note.replace(/```/g, "'''") + "\n```" : "");
+  } else {
+    const name = oneLine(clean(body.title, MAX_NAME));
+    const idea = clean(body.idea, MAX_IDEA);
+    if (name.length < 3 || idea.length < 10) return text("Bad request.", 400);
+    const version = oneLine(clean(body.version, 20));
+    title = `Feature idea: ${name}`;
+    content = "```text\n" + idea.replace(/```/g, "'''") + "\n```\nSensei version: " + (version || "unknown");
+  }
+
+  const repo = await privateInbox(env);
+  if (!repo) return text("Sensei's mailbox is closed. Try again later.", 503);
+
+  const created = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+    method: "POST",
+    headers: { ...github(env, "application/vnd.github+json"), "Content-Type": "application/json" },
+    body: JSON.stringify({ title: noMentions(title), body: noMentions(content) }),
+  });
+  if (!created.ok) return text("The mailbox did not answer. Try again later.", 502);
+  return text("Thank you. Sensei received it.", 201);
+}
+
+function github(env, accept) {
+  return { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: accept, "User-Agent": "settings-sensei-relay" };
+}
+
+// The inbox repository, but only when GitHub says it is private. Checked again every 10 minutes.
+async function privateInbox(env) {
+  const repo = env.ISSUE_REPO || env.GITHUB_REPO;
+  if (!repo) return null;
+  const now = Date.now();
+  if (inboxCheck.repo === repo && now - inboxCheck.at < INBOX_CHECK_MS) return inboxCheck.ok ? repo : null;
+  let ok = false;
+  const answer = await fetch(`https://api.github.com/repos/${repo}`, { headers: github(env, "application/vnd.github+json") });
+  if (answer.ok) {
+    const info = await answer.json();
+    ok = info.private === true;
+  }
+  inboxCheck = { repo, ok, at: now };
+  return ok ? repo : null;
+}
+
+function tooMany(address) {
+  const now = Date.now();
+  const times = (recent.get(address) || []).filter(t => now - t < 60_000);
+  times.push(now);
+  recent.set(address, times);
+  if (recent.size > 5000) recent.clear();
+  return times.length > PER_MINUTE;
+}
+
+// Plain text only: no control characters, limited length.
+function clean(value, max) {
+  return String(value ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max);
+}
+
+// Titles and short fields must stay on one line.
+function oneLine(s) {
+  return s.replace(/\s+/g, " ").trim();
+}
+
+// "@name" in an issue would notify that GitHub user. A zero-width space stops it.
+function noMentions(s) {
+  return s.replace(/@/g, "@​");
+}
+
+function text(message, status) {
+  return new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}

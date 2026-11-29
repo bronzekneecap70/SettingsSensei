@@ -1,0 +1,17 @@
+{
+  "id": "thehunter-call-of-the-wild",
+  "readOnlyReason": "theHunter keeps its settings in a coded file. A wrong change can reset your settings or stop the game from starting.",
+  "notReadReason": "theHunter keeps its settings in a coded file. Sensei cannot read it.",
+  "estimate": {
+    "baseFps": 120,
+    "ceiling": 200,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found."
+  },
+  "notes": [
+    "Grass and foliage cost the most FPS in theHunter. They also hide animals: on Low you see further."
+  ],
+  "drop": [],
+  "settings": []
+}

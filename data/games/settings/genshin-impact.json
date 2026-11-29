@@ -1,0 +1,30 @@
+{
+  "id": "genshin-impact",
+  "readOnlyReason": "This game keeps its settings in the Windows registry, not in a file. Sensei never changes the Windows registry. HoYoverse's rules also forbid outside tools that change the game.",
+  "notReadReason": "Genshin Impact keeps its settings in a coded registry value. Sensei cannot read it correctly yet.",
+  "estimate": {
+    "baseFps": 200,
+    "ceiling": 200,
+    "fpsCap": 60,
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "capReason": "Genshin Impact's PC menu goes up to 60 FPS.",
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found."
+  },
+  "notes": [
+    "Sensei does not suggest outside FPS unlock tools. Use only the game's own menu."
+  ],
+  "drop": ["Frame generation", "Ray tracing", "Upscaling", "Latency mode"],
+  "settings": [
+    {
+      "row": "Frame rate limit",
+      "label": "FPS",
+      "options": {"30": {}, "45": {}, "60": {}},
+      "readOnly": true,
+      "goals": {"FrameRate": "60", "Middle": "60", "Quality": "60"},
+      "impact": "Medium",
+      "gain": "The highest FPS the menu offers"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "helldivers-2",
+  "readOnlyReason": "Sensei is not sure of the format of this game's settings file. A wrong value can reset your settings or stop the game from starting.",
+  "notReadReason": "Sensei does not know the names of the HELLDIVERS 2 settings in its file yet.",
+  "estimate": {
+    "baseFps": 110,
+    "ceiling": 180,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found. HELLDIVERS 2 is often limited by the CPU in big fights."
+  },
+  "notes": [
+    "In big fights the CPU limits the FPS. Lower settings help less there than in quiet moments."
+  ],
+  "drop": [],
+  "settings": []
+}

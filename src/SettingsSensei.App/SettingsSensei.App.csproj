@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>SettingsSensei.App</RootNamespace>
+    <AssemblyName>SettingsSensei</AssemblyName>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <Product>Settings Sensei</Product>
+    <Company>Settings Sensei</Company>
+    <Description>Suggests in-game graphics settings. Changes them only when you tick and apply.</Description>
+    <Version>1.0.0</Version>
+
+    <!-- Reproducible build without local paths or debug files in the .exe. -->
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/src/app</PathMap>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- One portable .exe. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SettingsSensei.Core\SettingsSensei.Core.csproj" />
+    <!-- Read-only Windows queries (VBS, memory integrity, TPM state) for the Anti-cheat tab. -->
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\app.ico" Link="Assets\app.ico" />
+    <!-- UI font, downloaded at build time by assets/fetch_font.py (SIL Open Font License 1.1). -->
+    <Resource Include="..\..\assets\fonts\Shojumaru-Regular.ttf" Link="Assets\Fonts\Shojumaru-Regular.ttf" />
+    <EmbeddedResource Include="..\..\assets\fonts\OFL.txt" Link="Assets\Fonts\OFL.txt" LogicalName="licenses/Shojumaru-OFL.txt" />
+    <EmbeddedResource Include="..\..\data\**\*.json" Link="Data\%(RecursiveDir)%(Filename)%(Extension)" LogicalName="data/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

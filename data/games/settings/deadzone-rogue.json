@@ -1,0 +1,16 @@
+{
+  "id": "deadzone-rogue",
+  "template": "unreal",
+  "estimate": {
+    "baseFps": 140,
+    "ceiling": 240,
+    "source": "Sensei's rough estimate for a modern Unreal Engine game. No public benchmark at Sensei's reference settings was found."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "localappdata",
+    "path": "Valhalla/Saved/Config/Windows/GameUserSettings.ini|Valhalla/Saved/Config/WindowsClient/GameUserSettings.ini",
+    "processes": ["Valhalla", "Valhalla-Win64-Shipping", "DeadzoneRogue", "DeadzoneRogue-Win64-Shipping"]
+  },
+  "notes": []
+}

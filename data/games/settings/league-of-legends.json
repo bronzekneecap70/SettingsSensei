@@ -1,0 +1,71 @@
+{
+  "id": "league-of-legends",
+  "readOnlyReason": "Riot keeps some of your settings in your Riot account and puts them back when you sign in, so a file change can be lost. Riot does not say that changes to its settings files are safe, and Sensei takes no risk with your account.",
+  "allReadOnly": true,
+  "estimate": {
+    "baseFps": 500,
+    "ceiling": 600,
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found. League of Legends is light and mostly limited by the CPU."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "install",
+    "path": "Config/game.cfg|Game/Config/game.cfg",
+    "processes": ["League of Legends"]
+  },
+  "notes": [],
+  "drop": ["Upscaling", "Frame generation", "Ray tracing", "HDR (in game)", "Motion blur", "Depth of field", "Volumetrics (fog, clouds)", "Foliage and grass", "Reflections", "Ambient occlusion", "Textures", "Film grain, chromatic aberration", "Brightness and contrast", "Display mode"],
+  "settings": [
+    {
+      "row": "Shading",
+      "label": "Character quality",
+      "options": {"Very Low": {"CharacterQuality": "0"}, "Low": {"CharacterQuality": "1"}, "Medium": {"CharacterQuality": "2"}, "High": {"CharacterQuality": "3"}, "Very High": {"CharacterQuality": "4"}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Very High"},
+      "impact": "Low",
+      "gain": "Lower: a few % more FPS"
+    },
+    {
+      "row": "View distance",
+      "label": "Environment quality",
+      "options": {"Very Low": {"EnvironmentQuality": "0"}, "Low": {"EnvironmentQuality": "1"}, "Medium": {"EnvironmentQuality": "2"}, "High": {"EnvironmentQuality": "3"}, "Very High": {"EnvironmentQuality": "4"}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Very High"}
+    },
+    {
+      "row": "Effects and particles",
+      "label": "Effects quality",
+      "options": {"Very Low": {"EffectsQuality": "0"}, "Low": {"EffectsQuality": "1"}, "Medium": {"EffectsQuality": "2"}, "High": {"EffectsQuality": "3"}, "Very High": {"EffectsQuality": "4"}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Very High"},
+      "goals": {"FrameRate": "Low"},
+      "flags": {"FrameRate": "META"},
+      "notes": {"FrameRate": "Less effect clutter in team fights."}
+    },
+    {
+      "row": "Shadows",
+      "label": "Shadow quality",
+      "options": {"Off": {"ShadowQuality": "0"}, "Low": {"ShadowQuality": "1"}, "Medium": {"ShadowQuality": "2"}, "High": {"ShadowQuality": "3"}, "Very High": {"ShadowQuality": "4"}},
+      "readOnly": true,
+      "levels": {"Low": "Off", "Medium": "Medium", "High": "High", "Ultra": "Very High"},
+      "goals": {"FrameRate": "Off"}
+    },
+    {
+      "row": "Anti-aliasing",
+      "label": "Anti-aliasing",
+      "options": {"Off": {"EnableFXAA": "0"}, "On": {"EnableFXAA": "1"}},
+      "readOnly": true,
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On"}
+    },
+    {
+      "row": "V-Sync",
+      "label": "Wait for vertical sync",
+      "options": {"Off": {"WaitForVerticalSync": "0"}, "On": {"WaitForVerticalSync": "1"}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"}
+    }
+  ]
+}

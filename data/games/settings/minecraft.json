@@ -1,0 +1,113 @@
+{
+  "id": "minecraft",
+  "estimate": {
+    "baseFps": 450,
+    "ceiling": 400,
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate for Minecraft: Java Edition without mods. The render distance and the CPU decide most of the FPS."
+  },
+  "config": {
+    "format": "ColonKeyValue",
+    "location": "appdata",
+    "path": ".minecraft/options.txt",
+    "processes": ["javaw"]
+  },
+  "drop": ["Upscaling", "Anti-aliasing", "Frame generation", "Latency mode", "Ray tracing", "HDR (in game)", "Motion blur", "Depth of field", "Film grain, chromatic aberration", "Textures", "Reflections", "Volumetrics (fog, clouds)", "Foliage and grass", "Brightness and contrast"],
+  "notes": [
+    "Sensei reads Minecraft: Java Edition (the options.txt file). Minecraft for Windows (Bedrock) settings are changed in the game.",
+    "Close Minecraft (and every other Java program) before Apply. Minecraft saves its settings when it closes.",
+    "Mods like Sodium can give much more FPS, but Sensei only suggests the game's own settings."
+  ],
+  "settings": [
+    {
+      "row": "Display mode",
+      "label": "Fullscreen",
+      "options": {"Fullscreen": {"fullscreen": "true"}, "Windowed": {"fullscreen": "false"}},
+      "goals": {"FrameRate": "Fullscreen", "Middle": "Fullscreen", "Quality": "Fullscreen"}
+    },
+    {
+      "row": "View distance",
+      "label": "Render distance",
+      "options": {"8 chunks": {"renderDistance": "8"}, "12 chunks": {"renderDistance": "12"}, "16 chunks": {"renderDistance": "16"}, "24 chunks": {"renderDistance": "24"}, "32 chunks": {"renderDistance": "32"}},
+      "levels": {"Low": "8 chunks", "Medium": "12 chunks", "High": "16 chunks", "Ultra": "24 chunks"},
+      "impact": "VeryHigh",
+      "gain": "The biggest FPS factor in Minecraft",
+      "flags": {"FrameRate": null},
+      "notes": {"FrameRate": "Lower it first when FPS is low.", "Middle": "Lower it first when FPS is low.", "Quality": "Lower it first when FPS is low."}
+    },
+    {
+      "row": "Simulation distance",
+      "label": "Simulation distance",
+      "options": {"6 chunks": {"simulationDistance": "6"}, "8 chunks": {"simulationDistance": "8"}, "12 chunks": {"simulationDistance": "12"}},
+      "levels": {"Low": "6 chunks", "Medium": "8 chunks", "High": "12 chunks", "Ultra": "12 chunks"},
+      "impact": "High",
+      "gain": "Lower: less CPU load, more stable FPS",
+      "notes": {"FrameRate": "Only for single player. A server sets its own simulation distance.", "Middle": "Only for single player. A server sets its own simulation distance.", "Quality": "Only for single player. A server sets its own simulation distance."}
+    },
+    {
+      "row": "Graphics preset",
+      "label": "Graphics (preset)",
+      "options": {"Fast": {}, "Fancy": {}, "Fabulous!": {}},
+      "levels": {"Low": "Fast", "Medium": "Fancy", "High": "Fancy", "Ultra": "Fabulous!"},
+      "readOnly": true,
+      "impact": "High",
+      "gain": "Fast: +10–30% FPS vs Fabulous!",
+      "notes": {"FrameRate": "Change it in Options > Video Settings. Fabulous! costs a lot of FPS at high resolutions.", "Middle": "Change it in Options > Video Settings. Fabulous! costs a lot of FPS at high resolutions.", "Quality": "Change it in Options > Video Settings. Fabulous! costs a lot of FPS at high resolutions."}
+    },
+    {
+      "row": "Shadows",
+      "label": "Entity shadows",
+      "options": {"Off": {"entityShadows": "false"}, "On": {"entityShadows": "true"}},
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"},
+      "impact": "Low",
+      "gain": "Off: a few % more FPS"
+    },
+    {
+      "row": "Ambient occlusion",
+      "label": "Smooth lighting",
+      "options": {"Off": {}, "On": {}},
+      "levels": {"Low": "On", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"},
+      "readOnly": true,
+      "impact": "Low",
+      "gain": "Off: a few % more FPS, flat light"
+    },
+    {
+      "row": "Effects and particles",
+      "label": "Particles",
+      "options": {"All": {"particles": "0"}, "Decreased": {"particles": "1"}, "Minimal": {"particles": "2"}},
+      "levels": {"Low": "Minimal", "Medium": "Decreased", "High": "All", "Ultra": "All"}
+    },
+    {
+      "row": "Biome blend",
+      "label": "Biome blend",
+      "options": {"Off": {"biomeBlendRadius": "0"}, "3x3": {"biomeBlendRadius": "1"}, "5x5": {"biomeBlendRadius": "2"}, "7x7": {"biomeBlendRadius": "3"}},
+      "levels": {"Low": "Off", "Medium": "3x3", "High": "5x5", "Ultra": "5x5"},
+      "impact": "Low",
+      "gain": "Lower: faster chunk loading"
+    },
+    {
+      "row": "Entity distance",
+      "label": "Entity distance",
+      "options": {"75%": {"entityDistanceScaling": "0.75"}, "100%": {"entityDistanceScaling": "1.0"}, "150%": {"entityDistanceScaling": "1.5"}},
+      "levels": {"Low": "75%", "Medium": "100%", "High": "100%", "Ultra": "150%"},
+      "impact": "Low",
+      "gain": "Lower: more FPS near many animals"
+    },
+    {
+      "row": "Frame rate limit",
+      "label": "Max framerate",
+      "options": {"Unlimited": {"maxFps": "260"}, "120": {"maxFps": "120"}, "60": {"maxFps": "60"}},
+      "goals": {"FrameRate": "Unlimited", "Middle": "Unlimited", "Quality": "Unlimited"},
+      "impact": "Low",
+      "gain": "Unlimited: the game shows every frame it can"
+    },
+    {
+      "row": "V-Sync",
+      "label": "VSync",
+      "options": {"Off": {"enableVsync": "false"}, "On": {"enableVsync": "true"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"}
+    }
+  ]
+}

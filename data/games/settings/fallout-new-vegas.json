@@ -1,0 +1,100 @@
+{
+  "id": "fallout-new-vegas",
+  "estimate": {
+    "baseFps": 400,
+    "ceiling": 250,
+    "fpsCap": 60,
+    "capReason": "Fallout: New Vegas is made for 60 FPS. Above it, the game can stutter and physics and scripts can go wrong.",
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. Every modern graphics card runs New Vegas above 60 FPS, so the 60 FPS limit decides."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "documents",
+    "path": "My Games/FalloutNV/FalloutPrefs.ini",
+    "processes": ["FalloutNV", "FalloutNVLauncher"],
+    "cloud": "Steam Cloud"
+  },
+  "drop": ["Upscaling", "Frame generation", "Latency mode", "Ray tracing", "HDR (in game)", "Motion blur", "Film grain, chromatic aberration", "Frame rate limit", "Effects and particles", "Ambient occlusion", "Volumetrics (fog, clouds)"],
+  "notes": [
+    "New Vegas's graphics settings are in the launcher (Options), not in the game menu. \"Check in game\" means: check in the launcher."
+  ],
+  "settings": [
+    {
+      "row": "Display mode",
+      "label": "Fullscreen",
+      "options": {"Fullscreen": {"[Display]bFull Screen": "1"}, "Windowed": {"[Display]bFull Screen": "0"}},
+      "goals": {"FrameRate": "Fullscreen", "Middle": "Fullscreen", "Quality": "Fullscreen"}
+    },
+    {
+      "row": "Anti-aliasing",
+      "label": "Antialiasing",
+      "options": {"Off": {"[Display]iMultiSample": "0"}, "2 samples": {"[Display]iMultiSample": "2"}, "4 samples": {"[Display]iMultiSample": "4"}, "8 samples": {"[Display]iMultiSample": "8"}},
+      "levels": {"Low": "2 samples", "Medium": "4 samples", "High": "4 samples", "Ultra": "8 samples"},
+      "impact": "Low",
+      "gain": "Small FPS cost on modern graphics cards"
+    },
+    {
+      "row": "Shadows",
+      "label": "Shadow map resolution",
+      "options": {"1024": {"[Display]iShadowMapResolution": "1024"}, "2048": {"[Display]iShadowMapResolution": "2048"}},
+      "levels": {"Low": "1024", "Medium": "1024", "High": "2048", "Ultra": "2048"},
+      "impact": "Low",
+      "gain": "Sharper shadows for a small FPS cost"
+    },
+    {
+      "row": "Textures",
+      "label": "Texture size",
+      "options": {"Small": {"[Display]iTexMipMapSkip": "2"}, "Medium": {"[Display]iTexMipMapSkip": "1"}, "Large": {"[Display]iTexMipMapSkip": "0"}},
+      "levels": {"Low": "Medium", "Medium": "Large", "High": "Large", "Ultra": "Large"}
+    },
+    {
+      "row": "Texture filtering",
+      "label": "Anisotropic filtering",
+      "options": {"4x": {"[Display]iMaxAnisotropy": "4"}, "8x": {"[Display]iMaxAnisotropy": "8"}, "16x": {"[Display]iMaxAnisotropy": "16"}},
+      "levels": {"Low": "8x", "Medium": "16x", "High": "16x", "Ultra": "16x"},
+      "impact": "VeryLow",
+      "gain": "Sharper ground textures for 1–2% FPS"
+    },
+    {
+      "row": "Reflections",
+      "label": "Water reflections",
+      "options": {"Off": {"[Water]bUseWaterReflections": "0"}, "On": {"[Water]bUseWaterReflections": "1"}},
+      "levels": {"Low": "On", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"}
+    },
+    {
+      "row": "Foliage and grass",
+      "label": "Grass fade (launcher slider)",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra"},
+      "readOnly": true,
+      "notes": {"FrameRate": "Set this slider in the launcher (Options > Advanced > Distant).", "Middle": "Set this slider in the launcher (Options > Advanced > Distant).", "Quality": "Set this slider in the launcher (Options > Advanced > Distant)."}
+    },
+    {
+      "row": "View distance",
+      "label": "Object, actor and item fade (launcher sliders)",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra"},
+      "readOnly": true,
+      "notes": {"FrameRate": "Set these sliders in the launcher (Options > Advanced > Distant).", "Middle": "Set these sliders in the launcher (Options > Advanced > Distant).", "Quality": "Set these sliders in the launcher (Options > Advanced > Distant)."}
+    },
+    {
+      "row": "Depth of field",
+      "label": "Depth of field",
+      "options": {"Off": {"[Imagespace]bDoDepthOfField": "0"}, "On": {"[Imagespace]bDoDepthOfField": "1"}},
+      "goals": {"FrameRate": "Off", "Middle": "On", "Quality": "On"}
+    },
+    {
+      "row": "V-Sync",
+      "label": "VSync (launcher)",
+      "options": {"On": {}, "Off": {}},
+      "goals": {"FrameRate": "On", "Middle": "On", "Quality": "On"},
+      "readOnly": true,
+      "impact": "Medium",
+      "gain": "Keeps the game at 60 FPS",
+      "notes": {"FrameRate": "Keep V-Sync on in New Vegas. The game is made for 60 FPS.", "Middle": "Keep V-Sync on in New Vegas. The game is made for 60 FPS.", "Quality": "Keep V-Sync on in New Vegas. The game is made for 60 FPS."}
+    }
+  ]
+}

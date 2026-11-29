@@ -1,0 +1,18 @@
+{
+  "id": "grounded",
+  "template": "unreal",
+  "estimate": {
+    "baseFps": 150,
+    "ceiling": 240,
+    "source": "Sensei's rough estimate for a modern Unreal Engine game. No public benchmark at Sensei's reference settings was found."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "localappdata",
+    "path": "Maine/Saved/Config/WindowsNoEditor/GameUserSettings.ini|Maine/Saved/Config/Windows/GameUserSettings.ini",
+    "processes": ["Maine", "Maine-Win64-Shipping", "Grounded", "Grounded-Win64-Shipping"]
+  },
+  "notes": [
+    "Sensei reads the Steam version of Grounded. The Xbox app version keeps its settings in another place."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "the-finals",
+  "template": "unreal",
+  "estimate": {
+    "baseFps": 180,
+    "ceiling": 300,
+    "source": "Sensei's rough estimate for a modern Unreal Engine game. No public benchmark at Sensei's reference settings was found."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "localappdata",
+    "path": "Discovery/Saved/Config/WindowsClient/GameUserSettings.ini",
+    "processes": ["Discovery", "Discovery-Win64-Shipping"]
+  },
+  "notes": []
+}

@@ -1,0 +1,42 @@
+{
+  "id": "roblox",
+  "readOnlyReason": "Roblox can change its settings file with each update and does not always use the values in it, so a change by Sensei may not work. Sensei only reads the file.",
+  "allReadOnly": true,
+  "estimate": {
+    "baseFps": 300,
+    "ceiling": 300,
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found. Every Roblox experience is made by a different creator, so the FPS changes a lot from game to game."
+  },
+  "config": {
+    "format": "XmlNamed",
+    "location": "localappdata",
+    "path": "Roblox/GlobalBasicSettings_13.xml",
+    "processes": ["RobloxPlayerBeta"]
+  },
+  "notes": [],
+  "drop": ["Upscaling", "Anti-aliasing", "Frame generation", "Latency mode", "Ray tracing", "HDR (in game)", "Motion blur", "Depth of field", "Film grain, chromatic aberration", "Textures", "Shadows", "Ambient occlusion", "Reflections", "Volumetrics (fog, clouds)", "Effects and particles", "Foliage and grass", "View distance", "Brightness and contrast", "V-Sync"],
+  "settings": [
+    {
+      "row": "Graphics quality",
+      "label": "Graphics quality (slider)",
+      "options": {"Automatic": {"SavedQualityLevel": "0"}, "1": {"SavedQualityLevel": "1"}, "2": {"SavedQualityLevel": "2"}, "3": {"SavedQualityLevel": "3"}, "4": {"SavedQualityLevel": "4"}, "5": {"SavedQualityLevel": "5"}, "6": {"SavedQualityLevel": "6"}, "7": {"SavedQualityLevel": "7"}, "8": {"SavedQualityLevel": "8"}, "9": {"SavedQualityLevel": "9"}, "10": {"SavedQualityLevel": "10"}},
+      "readOnly": true,
+      "levels": {"Low": "3", "Medium": "5", "High": "8", "Ultra": "10"},
+      "impact": "VeryHigh",
+      "gain": "The one quality setting in Roblox",
+      "notes": {"FrameRate": "Turn off \"Automatic\" first, then move the slider.", "Middle": "Turn off \"Automatic\" first, then move the slider.", "Quality": "Turn off \"Automatic\" first, then move the slider."}
+    },
+    {
+      "row": "Frame rate limit",
+      "label": "Maximum frame rate",
+      "options": {"60": {"FramerateCap": "60"}, "144": {"FramerateCap": "144"}, "240": {"FramerateCap": "240"}},
+      "readOnly": true,
+      "goals": {"FrameRate": "240", "Middle": "240", "Quality": "240"},
+      "impact": "Medium",
+      "gain": "Roblox limits FPS to 60 until you change this"
+    }
+  ]
+}

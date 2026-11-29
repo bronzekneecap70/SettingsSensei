@@ -1,0 +1,112 @@
+<Window x:Class="SettingsSensei.App.SuggestDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:SettingsSensei.App.Controls"
+        Title="Suggest"
+        MinWidth="520" MaxWidth="760" SizeToContent="WidthAndHeight"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource UiFont}"
+        Foreground="{StaticResource TextBrush}"
+        KeyDown="OnKeyDown">
+
+    <Window.Resources>
+        <Style x:Key="FieldBox" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource TextBrush}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource PurpleBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Margin" Value="18,14,18,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Margin" Value="18,4,18,0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Resources>
+
+    <!-- Themed like every other dialog. Not animated. -->
+    <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource PurpleBrush}" BorderThickness="1"
+            CornerRadius="10" Margin="12">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.55" Color="Black"/>
+        </Border.Effect>
+        <StackPanel>
+            <Grid Background="Transparent" MouseLeftButtonDown="OnDrag" Margin="18,14,10,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <!-- Master RAMen from his own pixel sprite: crisp at a whole-number scale -->
+                <c:PixelSprite Scale="1" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Margin="10,0,0,0" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Text="Settings Sensei"/>
+                <Button Grid.Column="2" Style="{StaticResource GhostButton}" BorderThickness="0" Padding="8,2"
+                        Content="✕" Click="OnCancel" ToolTip="Close"/>
+            </Grid>
+
+            <TextBlock x:Name="TitleText" Margin="18,12,18,0" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock x:Name="IntroText" Margin="18,6,18,0" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+
+            <!-- ===== Suggest a game ===== -->
+            <StackPanel x:Name="GamePanel">
+                <TextBlock Style="{StaticResource Label}" Text="Name of the game"/>
+                <TextBox x:Name="GameBox" Style="{StaticResource FieldBox}" Margin="18,0,18,0" MaxLength="120"/>
+
+                <TextBlock Style="{StaticResource Label}" Text="Which launcher starts the game? (if it uses one)"/>
+                <ComboBox x:Name="LauncherBox" Margin="18,0,18,0" Width="280" HorizontalAlignment="Left"
+                          IsEditable="True" IsReadOnly="True"/>
+
+                <TextBlock Style="{StaticResource Label}" Text="Where can people buy or get the game?"/>
+                <TextBox x:Name="StoreBox" Style="{StaticResource FieldBox}" Margin="18,0,18,0" MaxLength="200"/>
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="For example: Steam, Epic Games Store, the game's own website, or a link. Write &quot;Free&quot; if it costs nothing."/>
+
+                <TextBlock Style="{StaticResource Label}" Text="Anything else Sensei should know? (optional)"/>
+                <TextBox x:Name="NoteBox" Style="{StaticResource FieldBox}" Margin="18,0,18,0" Height="70"
+                         TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" MaxLength="1000"/>
+            </StackPanel>
+
+            <!-- ===== Suggest a feature ===== -->
+            <StackPanel x:Name="IdeaPanel" Visibility="Collapsed">
+                <TextBlock Style="{StaticResource Label}" Text="Short name of your idea"/>
+                <TextBox x:Name="IdeaTitleBox" Style="{StaticResource FieldBox}" Margin="18,0,18,0" MaxLength="120"/>
+                <TextBlock Style="{StaticResource Hint}" Text="For example: &quot;Dark and light theme&quot; or &quot;Show FPS before and after&quot;."/>
+
+                <TextBlock Style="{StaticResource Label}" Text="What should Sensei do? Why does it help you?"/>
+                <TextBox x:Name="IdeaBox" Style="{StaticResource FieldBox}" Margin="18,0,18,0" Height="120"
+                         TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" MaxLength="2000"/>
+            </StackPanel>
+
+            <TextBlock Style="{StaticResource Hint}" Margin="18,14,18,0"
+                       Text="Sensei sends only what you type here and the program version. No PC name, user name or files."/>
+
+            <TextBlock x:Name="ErrorText" Margin="18,10,18,0" FontSize="12" Foreground="{StaticResource RedBrush}"
+                       TextWrapping="Wrap" Visibility="Collapsed"/>
+
+            <!-- Buttons go to a second line when the window is narrow -->
+            <WrapPanel HorizontalAlignment="Right" Margin="18,20,8,8">
+                <Button Style="{StaticResource GhostButton}" Content="Cancel" Margin="0,0,10,10" Click="OnCancel"/>
+                <Button x:Name="SendButton" Style="{StaticResource PrimaryButton}" Content="Send" MinWidth="88" Margin="0,0,10,10"
+                        Click="OnSend" IsDefault="True"/>
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</Window>

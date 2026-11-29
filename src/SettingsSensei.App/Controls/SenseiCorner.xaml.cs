@@ -1,0 +1,106 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+
+namespace SettingsSensei.App.Controls;
+
+/// <summary>
+/// Master RAMen's corner. Idle: an 8-bit, two-frame bounce. <see cref="Say"/> pops the speech bubble
+/// in with a few hard steps and types the text letter by letter.
+/// When Windows animations are turned off, Sensei stands still and the text shows at once.
+/// </summary>
+public partial class SenseiCorner : UserControl
+{
+    private static readonly double[] PopSteps = { 0.55, 0.85, 1.06, 1.0 };
+
+    private readonly DispatcherTimer _bounce = new() { Interval = TimeSpan.FromMilliseconds(450) };
+    private readonly DispatcherTimer _pop = new() { Interval = TimeSpan.FromMilliseconds(45) };
+    private readonly DispatcherTimer _type = new() { Interval = TimeSpan.FromMilliseconds(22) };
+    private int _popStep;
+    private bool _up;
+
+    public SenseiCorner()
+    {
+        InitializeComponent();
+        _bounce.Tick += (_, _) => { _up = !_up; Bob.Y = _up ? -6 : 0; };
+        _pop.Tick += OnPopTick;
+        _type.Tick += OnTypeTick;
+        Loaded += (_, _) => { if (Animate) _bounce.Start(); };
+        Unloaded += (_, _) => { _bounce.Stop(); _pop.Stop(); _type.Stop(); };
+    }
+
+    private static bool Animate => SystemParameters.ClientAreaAnimation;
+
+    /// <summary>Shows a new speech bubble. The pixel font writes it in capital letters.</summary>
+    public void Say(string text)
+    {
+        _pop.Stop();
+        _type.Stop();
+        Bubble.Visibility = Visibility.Visible;
+        BubbleText.Text = text;
+
+        if (!Animate)
+        {
+            BubbleScale.ScaleX = BubbleScale.ScaleY = 1;
+            BubbleText.VisibleChars = int.MaxValue;
+            return;
+        }
+
+        BubbleText.VisibleChars = 0;
+        _popStep = 0;
+        BubbleScale.ScaleX = BubbleScale.ScaleY = PopSteps[0];
+        _pop.Start();
+    }
+
+    /// <summary>Sensei jumps up out of his corner (for Identify). He stays away until <see cref="ComeBackAsync"/>.</summary>
+    public async Task HopAwayAsync()
+    {
+        _bounce.Stop();
+        Bob.Y = 0;
+        if (Animate)
+        {
+            double[] ys = { -14, -45, -100, -170 };
+            double[] fade = { 1, 0.8, 0.45, 0.1 };
+            for (var i = 0; i < ys.Length; i++) { Hop.Y = ys[i]; Root.Opacity = fade[i]; await Task.Delay(45); }
+        }
+        Root.Visibility = Visibility.Hidden;
+    }
+
+    /// <summary>Sensei drops back into his corner.</summary>
+    public async Task ComeBackAsync()
+    {
+        Root.Visibility = Visibility.Visible;
+        if (Animate)
+        {
+            double[] ys = { -170, -90, -30, 4, 0 };
+            double[] fade = { 0.2, 0.6, 1, 1, 1 };
+            for (var i = 0; i < ys.Length; i++) { Hop.Y = ys[i]; Root.Opacity = fade[i]; await Task.Delay(45); }
+            _bounce.Start();
+        }
+        Hop.Y = 0;
+        Root.Opacity = 1;
+    }
+
+    private void OnPopTick(object? sender, EventArgs e)
+    {
+        _popStep++;
+        if (_popStep >= PopSteps.Length)
+        {
+            _pop.Stop();
+            BubbleText.UpdateLayout(); // wraps the text so TotalChars is known
+            _type.Start();
+            return;
+        }
+        BubbleScale.ScaleX = BubbleScale.ScaleY = PopSteps[_popStep];
+    }
+
+    private void OnTypeTick(object? sender, EventArgs e)
+    {
+        BubbleText.VisibleChars += 2;
+        if (BubbleText.VisibleChars >= BubbleText.TotalChars)
+        {
+            BubbleText.VisibleChars = int.MaxValue;
+            _type.Stop();
+        }
+    }
+}

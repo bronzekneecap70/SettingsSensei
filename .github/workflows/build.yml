@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build icon
+        working-directory: assets
+        run: |
+          pip install pillow
+          python make_icon.py
+
+      - name: Test core logic
+        run: dotnet run --project tests/SettingsSensei.Core.Tests -c Release
+
+      - name: Publish portable exe
+        run: dotnet publish src/SettingsSensei.App -c Release -o out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SettingsSensei
+          path: out/SettingsSensei.exe
+          if-no-files-found: error

@@ -1,0 +1,81 @@
+{
+  "id": "world-of-warcraft",
+  "readOnlyReason": "Blizzard can keep some settings on its servers, and the game can replace the values in Config.wtf. A change by Sensei can do nothing or the wrong thing, so Sensei only reads the file.",
+  "allReadOnly": true,
+  "estimate": {
+    "baseFps": 150,
+    "ceiling": 250,
+    "upscaling": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found. WoW is limited by the CPU in cities and raids."
+  },
+  "config": {
+    "format": "WtfSet",
+    "location": "install",
+    "path": "_retail_/WTF/Config.wtf|WTF/Config.wtf|_classic_/WTF/Config.wtf",
+    "processes": ["Wow", "WowClassic"]
+  },
+  "notes": [
+    "WoW has separate settings for raids and battlegrounds (System > Graphics > Raid and Battleground). Set them too.",
+    "In cities and big raids the CPU limits the FPS. View distance and particle density help most there."
+  ],
+  "drop": ["Upscaling", "Frame generation", "Motion blur", "Film grain, chromatic aberration", "Textures"],
+  "settings": [
+    {
+      "row": "Shadows",
+      "label": "Shadow quality",
+      "options": {"Low": {"graphicsShadowQuality": "0"}, "Fair": {"graphicsShadowQuality": "1"}, "Good": {"graphicsShadowQuality": "2"}, "High": {"graphicsShadowQuality": "3"}, "Ultra": {"graphicsShadowQuality": "4"}, "Ultra High": {"graphicsShadowQuality": "5"}},
+      "readOnly": true,
+      "levels": {"Low": "Fair", "Medium": "Good", "High": "High", "Ultra": "Ultra"}
+    },
+    {
+      "row": "View distance",
+      "label": "View distance",
+      "options": {"1": {"graphicsViewDistance": "0"}, "2": {"graphicsViewDistance": "1"}, "3": {"graphicsViewDistance": "2"}, "4": {"graphicsViewDistance": "3"}, "5": {"graphicsViewDistance": "4"}, "6": {"graphicsViewDistance": "5"}, "7": {"graphicsViewDistance": "6"}, "8": {"graphicsViewDistance": "7"}, "9": {"graphicsViewDistance": "8"}, "10": {"graphicsViewDistance": "9"}},
+      "readOnly": true,
+      "levels": {"Low": "3", "Medium": "5", "High": "7", "Ultra": "9"}
+    },
+    {
+      "row": "Foliage and grass",
+      "label": "Ground clutter",
+      "options": {"1": {"graphicsGroundClutter": "0"}, "2": {"graphicsGroundClutter": "1"}, "3": {"graphicsGroundClutter": "2"}, "4": {"graphicsGroundClutter": "3"}, "5": {"graphicsGroundClutter": "4"}, "6": {"graphicsGroundClutter": "5"}, "7": {"graphicsGroundClutter": "6"}, "8": {"graphicsGroundClutter": "7"}, "9": {"graphicsGroundClutter": "8"}, "10": {"graphicsGroundClutter": "9"}},
+      "readOnly": true,
+      "levels": {"Low": "3", "Medium": "5", "High": "7", "Ultra": "9"}
+    },
+    {
+      "row": "Effects and particles",
+      "label": "Particle density",
+      "options": {"Disabled": {"graphicsParticleDensity": "0"}, "Low": {"graphicsParticleDensity": "1"}, "Fair": {"graphicsParticleDensity": "2"}, "Good": {"graphicsParticleDensity": "3"}, "High": {"graphicsParticleDensity": "4"}, "Ultra": {"graphicsParticleDensity": "5"}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Good", "High": "High", "Ultra": "Ultra"}
+    },
+    {
+      "row": "Ambient occlusion",
+      "label": "SSAO",
+      "options": {"Disabled": {"graphicsSSAO": "0"}, "Low": {"graphicsSSAO": "1"}, "Good": {"graphicsSSAO": "2"}, "High": {"graphicsSSAO": "3"}, "Ultra": {"graphicsSSAO": "4"}},
+      "readOnly": true,
+      "levels": {"Low": "Disabled", "Medium": "Good", "High": "High", "Ultra": "Ultra"}
+    },
+    {
+      "row": "Reflections",
+      "label": "Liquid detail",
+      "options": {"Low": {"graphicsLiquidDetail": "0"}, "Fair": {"graphicsLiquidDetail": "1"}, "Good": {"graphicsLiquidDetail": "2"}, "High": {"graphicsLiquidDetail": "3"}},
+      "readOnly": true,
+      "levels": {"Low": "Low", "Medium": "Good", "High": "High", "Ultra": "High"}
+    },
+    {
+      "row": "Volumetrics (fog, clouds)",
+      "label": "Sunshafts",
+      "options": {"Disabled": {"graphicsSunshafts": "0"}, "Low": {"graphicsSunshafts": "1"}, "High": {"graphicsSunshafts": "2"}},
+      "readOnly": true,
+      "levels": {"Low": "Disabled", "Medium": "Low", "High": "High", "Ultra": "High"}
+    },
+    {
+      "row": "Depth of field",
+      "label": "Depth effects",
+      "options": {"Disabled": {"graphicsDepthEffects": "0"}, "Low": {"graphicsDepthEffects": "1"}, "Good": {"graphicsDepthEffects": "2"}, "High": {"graphicsDepthEffects": "3"}},
+      "readOnly": true,
+      "goals": {"FrameRate": "Disabled", "Middle": "Good", "Quality": "High"}
+    }
+  ]
+}

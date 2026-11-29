@@ -1,0 +1,15 @@
+{
+  "id": "call-of-duty",
+  "readOnlyReason": "The settings folder has your account number in its name. Sensei does not read data that can identify you. Activision does not say that changes to the settings files are safe, and Sensei takes no risk with your account.",
+  "notReadReason": "The Call of Duty settings file changes with each game, and Sensei does not know its values yet.",
+  "estimate": {
+    "baseFps": 160,
+    "ceiling": 300,
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found. Call of Duty: Black Ops 7 and Warzone have many settings, and the FPS changes a lot from map to map."
+  },
+  "notes": [
+    "Use the game's own \"Recommended\" settings as the start, then follow the order of this plan."
+  ],
+  "drop": [],
+  "settings": []
+}

@@ -1,0 +1,19 @@
+{
+  "id": "fortnite",
+  "template": "unreal",
+  "estimate": {
+    "baseFps": 200,
+    "ceiling": 400,
+    "source": "Sensei's rough estimate for DirectX 12 mode. Performance mode can reach much more FPS with a simpler picture."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "localappdata",
+    "path": "FortniteGame/Saved/Config/WindowsClient/GameUserSettings.ini",
+    "processes": ["FortniteClient", "FortniteClient-Win64-Shipping", "FortniteLauncher"]
+  },
+  "notes": [
+    "Fortnite has its own rendering modes (DirectX 11, DirectX 12, Performance). Some lines have no effect in Performance mode.",
+    "If a Fortnite settings file is read-only, Sensei cannot change it. Fortnite's help page explains how to turn read-only off."
+  ]
+}

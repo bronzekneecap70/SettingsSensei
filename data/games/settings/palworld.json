@@ -1,0 +1,18 @@
+{
+  "id": "palworld",
+  "template": "unreal",
+  "estimate": {
+    "baseFps": 130,
+    "ceiling": 200,
+    "source": "Sensei's rough estimate for a modern Unreal Engine game. No public benchmark at Sensei's reference settings was found."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "localappdata",
+    "path": "Pal/Saved/Config/Windows/GameUserSettings.ini|Pal/Saved/Config/WindowsClient/GameUserSettings.ini",
+    "processes": ["Palworld", "Palworld-Win64-Shipping", "Pal", "Pal-Win64-Shipping"]
+  },
+  "notes": [
+    "Sensei reads the Steam version of Palworld. The Xbox app version keeps its settings in another place."
+  ]
+}

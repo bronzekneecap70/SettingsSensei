@@ -1,0 +1,16 @@
+{
+  "id": "insurgency-sandstorm",
+  "template": "unreal",
+  "estimate": {
+    "baseFps": 180,
+    "ceiling": 260,
+    "source": "Sensei's rough estimate for a modern Unreal Engine game. No public benchmark at Sensei's reference settings was found."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "localappdata",
+    "path": "Insurgency/Saved/Config/WindowsClient/GameUserSettings.ini|Insurgency/Saved/Config/Windows/GameUserSettings.ini",
+    "processes": ["InsurgencyClient", "InsurgencyClient-Win64-Shipping", "Insurgency", "Insurgency-Win64-Shipping"]
+  },
+  "notes": []
+}

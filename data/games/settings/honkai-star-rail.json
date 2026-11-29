@@ -1,0 +1,38 @@
+{
+  "id": "honkai-star-rail",
+  "readOnlyReason": "This game keeps its settings in the Windows registry, not in a file. Sensei never changes the Windows registry. HoYoverse's rules also forbid outside tools that change the game.",
+  "allReadOnly": true,
+  "estimate": {
+    "baseFps": 200,
+    "ceiling": 200,
+    "fpsCap": 120,
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "capReason": "Honkai: Star Rail's menu has no frame rate above 120 FPS.",
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found."
+  },
+  "config": {
+    "format": "Json",
+    "location": "registry",
+    "path": "Software/Cognosphere/Star Rail",
+    "registryValue": "GraphicsSettings_Model_h",
+    "processes": ["StarRail"]
+  },
+  "notes": [
+    "Sensei does not suggest outside FPS unlock tools. Use only the game's own menu."
+  ],
+  "drop": ["Frame generation", "Ray tracing", "Upscaling", "Latency mode"],
+  "settings": [
+    {
+      "row": "Frame rate limit",
+      "label": "FPS",
+      "options": {"30": {"FPS": "30"}, "60": {"FPS": "60"}, "120": {"FPS": "120"}},
+      "readOnly": true,
+      "goals": {"FrameRate": "120", "Middle": "120", "Quality": "120"},
+      "impact": "Medium",
+      "gain": "The highest FPS the menu offers",
+      "notes": {"FrameRate": "If your menu stops at 60, choose 60.", "Middle": "If your menu stops at 60, choose 60.", "Quality": "If your menu stops at 60, choose 60."}
+    }
+  ]
+}

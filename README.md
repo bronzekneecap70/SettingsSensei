@@ -1,0 +1,178 @@
+<div align="center">
+
+<img src="assets/icon.svg" width="140" alt="Settings Sensei — a pixel-art sensei with a tech visor">
+
+# Settings Sensei
+
+**Your personal coach for in-game graphics settings.**
+*The sensei teaches. You make the moves.*
+
+![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
+![No install](https://img.shields.io/badge/install-none%20needed-2ea44f)
+![You decide](https://img.shields.io/badge/changes-only%20when%20you%20say%20so-8ecfc9)
+![Free](https://img.shields.io/badge/price-free-ffc83d)
+
+</div>
+
+---
+
+## 🥋 What is this?
+
+Ever opened a game's graphics menu and wondered which of the 40 sliders actually matter? Settings Sensei answers that question.
+
+It checks your hardware, reads the settings of the game you pick, and tells you exactly what to change to get the experience you want:
+
+| Goal | What you get |
+|---|---|
+| ⚡ **Frame rate** | Maximum FPS and minimum input lag. Built for competitive games. |
+| ⚖️ **Middle** | A balance of smooth gameplay and a good-looking picture. |
+| 🎨 **Quality** | The best picture your PC can show while it stays smooth. |
+
+Your guide is **Master RAMen**, a pixel-art sensei who got into tech when RAM got so expensive that noodles were all he could afford. Expect wisdom like *"Wax on, V-Sync off."*
+
+> **Settings Sensei changes nothing unless you say so.** It reads and suggests. For supported games you can tick the changes you want and click **Apply**. Then Sensei checks that the game is closed, saves a backup of the game's settings file, and changes only the lines you ticked. **Restore backup** puts the old file back. Sensei never changes Windows, drivers, the BIOS or your monitor.
+
+---
+
+## 🧭 How it works
+
+**1. It scans your PC.**
+Settings Sensei finds your CPU, graphics card (with its video memory), RAM, and your monitor's resolution and refresh rate.
+
+**2. You check the results.**
+A screen shows everything the scan found. Is something wrong or missing? Pick the correct part from a list. The program remembers your choice.
+
+**3. You pick a game.**
+It finds games from Steam, Epic, Battle.net, Riot, EA, Ubisoft, and more. You choose **one** game at a time. It does not scan your whole library.
+
+**4. You pick a goal.**
+Frame rate, Middle, or Quality. Want a specific number? Type your own target FPS.
+
+**5. You get your game plan.**
+A clear table shows what to change, what you gain, and in what order:
+
+| Setting | Current | Suggested | Expected gain | Impact | Depends on |
+|---|---|---|---|---|---|
+| Shadows | Ultra | Medium | +12–18% FPS | High | — |
+| Upscaling | Off | DLSS Quality | +30–45% FPS | Very high | — |
+| Frame generation | Off | On | +60–80% FPS, slightly more lag | Very high | Upscaling on |
+
+- **Current** is what your game uses now. If Sensei cannot read the game's settings, you see *"Not read"*. Point at it to see why.
+- **Apply:** tick the lines you want and click **Apply**. Lines without a tick box are changed in the game yourself.
+- **Impact** goes from *Very high* to *Very low*, so you can start with the changes that matter most.
+- **Depends on** tells you which changes must come first or go together.
+
+**Is your PC not strong enough for the goal?** The sensei tells you honestly. Then it offers a target that your hardware can actually reach.
+
+---
+
+## 📜 The sensei's rules
+
+- **Sharp picture first.** The game always runs at your monitor's native resolution, and never under 1080p. Quality settings go down before resolution does.
+- **Smart upscaling.** It suggests DLSS (NVIDIA), FSR (AMD and others), or XeSS (Intel), based on your graphics card. Quality modes come first.
+- **Frame rate goal:** lowest latency, no frame generation, and the "pro" settings that help you see enemies (for example, less grass and foliage).
+- **Quality goal:** the best picture at 120 FPS or more, or at your monitor's refresh rate if it is lower. Ray tracing and frame generation only when the game stays smooth.
+- **In-game settings only.** No Windows tweaks, no BIOS, no driver or monitor changes. Not even as suggestions. The one exception is the anti-cheat check below, and it only reports.
+- **You decide.** Sensei changes a game's settings file only after you tick lines and click **Apply**, only while the game is closed, and always with a backup first.
+
+---
+
+## 🛡️ Anti-cheat check
+
+Some anti-cheats (for example FACEIT, Riot Vanguard, Call of Duty Ricochet and EA Javelin) only let you play when certain Windows security features are on, like **TPM 2.0**, **Secure Boot** or **VBS**. The **Anti-cheat** tab checks your PC against each anti-cheat's current requirements and shows:
+
+- ✅ Meets the requirement
+- ❌ Does not meet it, with a link to the official help page of that anti-cheat
+- 🔍 Check manually (when Windows does not let a normal program read it)
+
+The check **only reads**. Sensei never changes Windows, BIOS or driver settings, and he does not walk you through BIOS changes: the official help pages do that.
+
+**About admin rights:** most items are readable as a normal user. One item (if the TPM is enabled and activated) can only be read with admin rights. If you start the **Deep check**, Sensei first explains why, and then Windows asks for your permission. You can always say no; the rest of the program works without admin rights.
+
+Anti-cheat requirements change often. They are kept in the updatable data file, and every result links to the official source.
+
+---
+
+## 🎮 Supported games
+
+Version 1 knows **26 games**, including Counter-Strike 2, Call of Duty, Fortnite, Valorant, League of Legends, ARC Raiders, The Witcher 3, Skyrim, Minecraft, and Roblox.
+
+👉 See the full list in [`data/games`](data/games).
+
+**Your game is not on the list?**
+- With your OK, Settings Sensei can look up public info about the game on [PCGamingWiki](https://www.pcgamingwiki.com) and give general tips (marked *"General estimate"*).
+- Click **Suggest a game** in the sidebar. The most-requested games get added first.
+- Have an idea for Sensei? Click **Suggest a feature**.
+
+---
+
+## 🔒 Privacy
+
+Short version: **the sensei keeps no secrets, because it collects none.**
+
+- ❌ No account, no ads, no tracking.
+- ❌ It never sends your hardware info, your game list, your user name, or your PC name.
+- ❌ It never asks for admin rights unless you start the anti-cheat Deep check, and it never changes anything with them.
+- ✅ It goes online **only when you say yes**, and only for these:
+
+| Feature | What is sent |
+|---|---|
+| Update check | Nothing. It only downloads the newest game data through Sensei's relay. |
+| PCGamingWiki lookup | Only the game name. |
+| Suggest a game | Only what you type: the game name, launcher, where to buy it and your note, plus the program version. |
+| Suggest a feature | Only what you type: the name and description of your idea, plus the program version. |
+| Report a bug | Only what you type, the error code, and (if you tick the box) the program version and your part names. |
+
+The request relay does not store IP addresses or anything else about you.
+
+---
+
+## 🚀 Get started
+
+1. Open the [**Releases**](../../releases) page and download **`SettingsSensei.exe`**.
+2. Double-click it. You do not need to install anything.
+
+**Requirements:** Windows 10 or 11 (64-bit).
+
+### First start: Chrome and Windows warnings
+
+Settings Sensei is a small free program. It does not have a paid certificate, so Chrome and Windows do not know it yet. They show a warning the first time. The warning does not mean that the file is dangerous.
+
+**Chrome says "SettingsSensei.exe isn't commonly downloaded"**
+
+1. Open the downloads list (**Ctrl+J**) or click the download icon at the top right.
+2. Click **⋮** (three dots) next to `SettingsSensei.exe`.
+3. Click **Keep**. If Chrome asks again, click **Keep anyway**.
+
+**Windows says "Windows protected your PC"**
+
+1. Click **More info**.
+2. Click **Run anyway**.
+
+Windows asks only the first time for each version.
+
+> Only do this for a copy that you got from the Releases page or directly from the friend who gave you Settings Sensei. Never run a copy from another website.
+
+### For the owner: each new release
+
+To make the warnings go away sooner, send each new `SettingsSensei.exe` to Microsoft:
+
+1. Open **microsoft.com/wdsi/filesubmission** and sign in.
+2. Select **Software developer**, then upload the `.exe`.
+3. Select **Incorrectly detected as malware/malicious**. Write: *"Small free tool, SmartScreen warning on download."*
+
+Microsoft often clears the warning for that exact file in a few days. Do this again for each new version. Fewer, bigger releases build trust faster than many small ones.
+
+---
+
+## ⚠️ Good to know
+
+FPS numbers are estimates. Your results can change with drivers, game patches, and the map or scene you play. All game names are trademarks of their owners. Settings Sensei is a fan project and has no connection to any game studio or hardware company.
+
+**Credits:** The program font is [Shojumaru](https://fonts.google.com/specimen/Shojumaru) by Astigmatic, used under the SIL Open Font License 1.1 (the license text is built into the program).
+
+<div align="center">
+
+*Made with patience, like any good sensei.* 🥋
+
+</div>

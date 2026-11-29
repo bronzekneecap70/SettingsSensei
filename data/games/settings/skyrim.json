@@ -1,0 +1,108 @@
+{
+  "id": "skyrim",
+  "estimate": {
+    "baseFps": 240,
+    "ceiling": 200,
+    "fpsCap": 60,
+    "capReason": "Skyrim's physics are tied to the frame rate. Above 60 FPS, objects can fly around and the game can glitch.",
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. Most graphics cards run Skyrim Special Edition above 60 FPS, so the 60 FPS limit decides."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "documents",
+    "path": "My Games/Skyrim Special Edition/SkyrimPrefs.ini|My Games/Skyrim Special Edition GOG/SkyrimPrefs.ini|My Games/Skyrim Special Edition EPIC/SkyrimPrefs.ini",
+    "processes": ["SkyrimSE", "SkyrimSELauncher"]
+  },
+  "drop": ["Upscaling", "Frame generation", "Latency mode", "Ray tracing", "HDR (in game)", "Motion blur", "Film grain, chromatic aberration", "Frame rate limit", "Effects and particles"],
+  "notes": [
+    "Skyrim's graphics settings are in the launcher (Options), not in the game menu. \"Check in game\" means: check in the launcher.",
+    "The launcher can reset these settings when it finds new hardware. Then open this plan again.",
+    "Sensei reads Skyrim Special Edition and Anniversary Edition. The old 2011 Skyrim uses other settings."
+  ],
+  "settings": [
+    {
+      "row": "Display mode",
+      "label": "Display mode",
+      "options": {"Fullscreen": {"[Display]bFull Screen": "1", "[Display]bBorderless": "0"}, "Borderless window": {"[Display]bFull Screen": "0", "[Display]bBorderless": "1"}, "Windowed": {"[Display]bFull Screen": "0", "[Display]bBorderless": "0"}},
+      "goals": {"FrameRate": "Fullscreen", "Middle": "Fullscreen", "Quality": "Fullscreen"}
+    },
+    {
+      "row": "Anti-aliasing",
+      "label": "Antialiasing",
+      "options": {"TAA": {"[Display]bUseTAA": "1", "[Display]bFXAAEnabled": "0"}, "FXAA": {"[Display]bUseTAA": "0", "[Display]bFXAAEnabled": "1"}, "Off": {"[Display]bUseTAA": "0", "[Display]bFXAAEnabled": "0"}},
+      "levels": {"Low": "FXAA", "Medium": "TAA", "High": "TAA", "Ultra": "TAA"},
+      "impact": "Low",
+      "gain": "FXAA: +2–5% FPS, softer edges"
+    },
+    {
+      "row": "Shadows",
+      "label": "Shadow quality",
+      "options": {"Low": {"[Display]iShadowMapResolution": "512", "[Display]fShadowDistance": "2000.0000"}, "Medium": {"[Display]iShadowMapResolution": "1024", "[Display]fShadowDistance": "2500.0000"}, "High": {"[Display]iShadowMapResolution": "2048", "[Display]fShadowDistance": "4000.0000"}, "Ultra": {"[Display]iShadowMapResolution": "4096", "[Display]fShadowDistance": "8000.0000"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra"}
+    },
+    {
+      "row": "Textures",
+      "label": "Texture quality",
+      "options": {"Low": {"[Display]iTexMipMapSkip": "2"}, "Medium": {"[Display]iTexMipMapSkip": "1"}, "High": {"[Display]iTexMipMapSkip": "0"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "High"}
+    },
+    {
+      "row": "Texture filtering",
+      "label": "Anisotropic filtering",
+      "options": {"4x": {"[Display]iMaxAnisotropy": "4"}, "8x": {"[Display]iMaxAnisotropy": "8"}, "16x": {"[Display]iMaxAnisotropy": "16"}},
+      "levels": {"Low": "4x", "Medium": "8x", "High": "16x", "Ultra": "16x"},
+      "impact": "VeryLow",
+      "gain": "Sharper ground textures for 1–2% FPS"
+    },
+    {
+      "row": "Ambient occlusion",
+      "label": "Ambient occlusion",
+      "options": {"Off": {"[Display]bSAOEnable": "0"}, "On": {"[Display]bSAOEnable": "1"}},
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"}
+    },
+    {
+      "row": "Volumetrics (fog, clouds)",
+      "label": "God rays (volumetric lighting)",
+      "options": {"Off": {"[Display]bVolumetricLightingEnable": "0"}, "On": {"[Display]bVolumetricLightingEnable": "1"}},
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"}
+    },
+    {
+      "row": "Reflections",
+      "label": "Screen space reflections",
+      "options": {"Off": {"[Display]bScreenSpaceReflectionEnabled": "0"}, "On": {"[Display]bScreenSpaceReflectionEnabled": "1"}},
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"}
+    },
+    {
+      "row": "Foliage and grass",
+      "label": "Grass fade distance",
+      "options": {"2000": {"[Grass]fGrassStartFadeDistance": "2000.0000"}, "3000": {"[Grass]fGrassStartFadeDistance": "3000.0000"}, "5000": {"[Grass]fGrassStartFadeDistance": "5000.0000"}, "7000": {"[Grass]fGrassStartFadeDistance": "7000.0000"}},
+      "levels": {"Low": "2000", "Medium": "3000", "High": "5000", "Ultra": "7000"}
+    },
+    {
+      "row": "View distance",
+      "label": "Object, actor and item fade (launcher sliders)",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra"},
+      "readOnly": true,
+      "notes": {"FrameRate": "Set these sliders in the launcher (Options > Advanced > View Distance).", "Middle": "Set these sliders in the launcher (Options > Advanced > View Distance).", "Quality": "Set these sliders in the launcher (Options > Advanced > View Distance)."}
+    },
+    {
+      "row": "Depth of field",
+      "label": "Depth of field",
+      "options": {"Off": {"[Imagespace]bDoDepthOfField": "0"}, "On": {"[Imagespace]bDoDepthOfField": "1"}},
+      "goals": {"FrameRate": "Off", "Middle": "On", "Quality": "On"}
+    },
+    {
+      "row": "V-Sync",
+      "label": "VSync",
+      "options": {"On": {"[Display]iVSyncPresentInterval": "1"}, "Off": {"[Display]iVSyncPresentInterval": "0"}},
+      "goals": {"FrameRate": "On", "Middle": "On", "Quality": "On"},
+      "impact": "Medium",
+      "gain": "Keeps the game at its 60 FPS limit",
+      "notes": {"FrameRate": "Keep V-Sync on in Skyrim. The physics break above 60 FPS.", "Middle": "Keep V-Sync on in Skyrim. The physics break above 60 FPS.", "Quality": "Keep V-Sync on in Skyrim. The physics break above 60 FPS."}
+    }
+  ]
+}

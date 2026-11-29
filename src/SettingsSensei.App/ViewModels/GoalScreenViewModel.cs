@@ -1,0 +1,265 @@
+using System.Globalization;
+using SettingsSensei.Core.Plan;
+
+namespace SettingsSensei.App.ViewModels;
+
+/// <summary>The "Pick a goal" screen: Frame rate, Middle or Quality, and an optional own target FPS.</summary>
+public sealed class GoalScreenViewModel : ObservableObject
+{
+    private PlanInput? _base;
+    private Goal _goal = Goal.Middle;
+    private bool _useCustom;
+    private string _customText = "";
+    private string? _customError;
+    private string _estimateText = "";
+    private bool _allowBalanced;
+
+    public string GameName => _base?.GameName ?? "";
+
+    /// <summary>Starts the screen for a game. The goal that fits the game's category is preselected.</summary>
+    public void Load(PlanInput input)
+    {
+        _base = input;
+        _useCustom = false;
+        _customText = "";
+        _allowBalanced = false;
+        Goal = PlanEngine.SuggestedGoal(input.Category);
+        RaiseAll();
+    }
+
+    public Goal SuggestedGoal => PlanEngine.SuggestedGoal(_base?.Category);
+
+    public Goal Goal
+    {
+        get => _goal;
+        set { if (Set(ref _goal, value)) RaiseAll(); }
+    }
+
+    public bool IsFrameRate { get => Goal == Goal.FrameRate; set { if (value) Goal = Goal.FrameRate; } }
+    public bool IsMiddle { get => Goal == Goal.Middle; set { if (value) Goal = Goal.Middle; } }
+    public bool IsQuality { get => Goal == Goal.Quality; set { if (value) Goal = Goal.Quality; } }
+
+    public string FrameRateTarget => TargetLine(Goal.FrameRate);
+    public string MiddleTarget => TargetLine(Goal.Middle);
+    public string QualityTarget => TargetLine(Goal.Quality);
+
+    private string TargetLine(Goal goal) =>
+        $"Target: {(_base is null ? PlanEngine.DefaultTarget(goal, 60) : PlanEngine.GoalTarget(_base, goal))} FPS" + (goal == SuggestedGoal ? "  ·  Sensei's pick" : "");
+
+    public bool UseCustom
+    {
+        get => _useCustom;
+        set { if (Set(ref _useCustom, value)) RaiseAll(); }
+    }
+
+    public string CustomText
+    {
+        get => _customText;
+        set { if (Set(ref _customText, value)) RaiseAll(); }
+    }
+
+    public string? CustomError { get => _customError; private set => Set(ref _customError, value); }
+
+    public string EstimateText { get => _estimateText; private set => Set(ref _estimateText, value); }
+
+    /// <summary>The user said yes to upscaling Balanced (only asked when the hardware is limited).</summary>
+    public bool AllowBalanced
+    {
+        get => _allowBalanced;
+        set { if (Set(ref _allowBalanced, value)) RaiseAll(); }
+    }
+
+    public bool CanContinue => CurrentInput() is not null;
+
+    /// <summary>The plan input for the choices on screen, or null when the own target is not a valid number.</summary>
+    public PlanInput? CurrentInput()
+    {
+        if (_base is null) return null;
+        int? custom = null;
+        if (UseCustom)
+        {
+            if (!int.TryParse(CustomText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var fps)
+                || fps < PlanEngine.MinTarget || fps > PlanEngine.MaxTarget)
+                return null;
+            custom = fps;
+        }
+        return _base with { Goal = Goal, CustomTargetFps = custom, AllowBalancedUpscaling = AllowBalanced };
+    }
+
+    /// <summary>Sets the own target to a number (used when the user lowers the target to what the hardware can do).</summary>
+    public void SetCustomTarget(int fps)
+    {
+        _useCustom = true;
+        _customText = fps.ToString(CultureInfo.InvariantCulture);
+        RaiseAll();
+    }
+
+    private void RaiseAll()
+    {
+        Raise(nameof(Goal));
+        Raise(nameof(IsFrameRate));
+        Raise(nameof(IsMiddle));
+        Raise(nameof(IsQuality));
+        Raise(nameof(FrameRateTarget));
+        Raise(nameof(MiddleTarget));
+        Raise(nameof(QualityTarget));
+        Raise(nameof(UseCustom));
+        Raise(nameof(CustomText));
+        Raise(nameof(AllowBalanced));
+        Raise(nameof(GameName));
+
+        CustomError = UseCustom && CurrentInput() is null
+            ? $"Type a number from {PlanEngine.MinTarget} to {PlanEngine.MaxTarget}."
+            : null;
+
+        var input = CurrentInput();
+        if (input is null) { EstimateText = ""; }
+        else
+        {
+            var plan = PlanEngine.Build(input);
+            EstimateText = plan.EstimatedFps is null
+                ? $"Target: {plan.TargetFps} FPS. Sensei does not know your graphics card, so he cannot estimate FPS."
+                : plan.HardwareLimited
+                    ? $"Target: {plan.TargetFps} FPS. Sensei's estimate: your PC reaches about {plan.MaxReachableFps} FPS in this game."
+                    : $"Target: {plan.TargetFps} FPS. Sensei's estimate: about {plan.EstimatedFps} FPS with this plan.";
+        }
+        Raise(nameof(CanContinue));
+    }
+}
+
+/// <summary>One line of the game plan table, with the tick box for Apply.</summary>
+public sealed class PlanRowItem : ObservableObject
+{
+    private bool _isTicked;
+
+    public PlanRowItem(PlanRow row) => Row = row;
+
+    public PlanRow Row { get; }
+    public string Setting => Row.Setting;
+    public string Current => Row.Current;
+    public string Suggested => Row.Suggested;
+    public string Gain => Row.Gain;
+    public Impact Impact => Row.Impact;
+    public string ImpactText => Row.ImpactText;
+    public string DependsOn => Row.DependsOn;
+    public string? Flag => Row.Flag;
+    public string? Note => Row.Note;
+    public bool CanApply => Row.CanApply;
+
+    /// <summary>Why Current shows no value (hover help), or null.</summary>
+    public string? CurrentHelp => Row.CurrentHelp;
+
+    /// <summary>What the flag means, shown when the user hovers over it.</summary>
+    public string? FlagHelp => Flag switch
+    {
+        "META" => "META: a setting that good players use because it helps them see enemies or react faster, even when the picture looks a bit worse.",
+        "BIG FPS COST" => "BIG FPS COST: this costs a lot of FPS. Sensei suggests it only because your PC keeps the target with it. Tick it only if you want it.",
+        "BIG LOOK COST" => "BIG LOOK COST: this makes the picture clearly worse. Sensei suggests it only to reach your FPS target.",
+        null => null,
+        var other => other,
+    };
+
+    /// <summary>What the impact level means.</summary>
+    public string ImpactHelp => $"Impact {ImpactText}: how much this change affects FPS or picture quality. Start with the Very high lines.";
+
+    /// <summary>Why a line has no tick box.</summary>
+    public string TickHelp => CanApply
+        ? "Tick to let Sensei change this setting when you click Apply."
+        : "Sensei cannot change this line. Change it in the game.";
+
+    public bool IsTicked
+    {
+        get => _isTicked;
+        set => Set(ref _isTicked, value && CanApply);
+    }
+}
+
+/// <summary>The "Your game plan" screen.</summary>
+public sealed class PlanScreenViewModel : ObservableObject
+{
+    private GamePlan? _plan;
+    private string _summary = "";
+    private string _fileStatus = "";
+    private bool _canRestore;
+
+    public GamePlan? Plan
+    {
+        get => _plan;
+        private set => Set(ref _plan, value);
+    }
+
+    public System.Collections.ObjectModel.ObservableCollection<PlanRowItem> Items { get; } = new();
+    public IReadOnlyList<string> Notes => Plan?.Notes ?? Array.Empty<string>();
+    public string DisclaimerTitle => SettingsSensei.Core.GameData.GameSettingsAdapter.DisclaimerTitle;
+    public string Disclaimer => Plan?.Disclaimer ?? "";
+    public bool HasDisclaimer => Plan?.Disclaimer is not null;
+    public string Summary { get => _summary; private set => Set(ref _summary, value); }
+
+    /// <summary>One line about the settings file: found, not found, or not supported.</summary>
+    public string FileStatus { get => _fileStatus; private set => Set(ref _fileStatus, value); }
+
+    public bool HasApplyLines => Items.Any(i => i.CanApply);
+    public int TickedCount => Items.Count(i => i.IsTicked);
+    public bool CanApplyTicked => TickedCount > 0;
+    public string ApplyText => TickedCount == 0 ? "Apply ticked changes" : $"Apply {TickedCount} change{(TickedCount == 1 ? "" : "s")}";
+
+    public bool CanRestore { get => _canRestore; set => Set(ref _canRestore, value); }
+
+    private bool _canAskToRead;
+
+    /// <summary>A read-only game whose settings the user did not let Sensei read yet ("Read my settings" button).</summary>
+    public bool CanAskToRead { get => _canAskToRead; set => Set(ref _canAskToRead, value); }
+
+    private bool _canAskPcgw;
+
+    /// <summary>A game without Sensei data whose PCGamingWiki tips were not asked for yet.</summary>
+    public bool CanAskPcgw { get => _canAskPcgw; set => Set(ref _canAskPcgw, value); }
+
+    private IReadOnlyList<ExpectLine> _expectations = Array.Empty<ExpectLine>();
+
+    /// <summary>The "What to expect" lines: FPS, input lag and what the picture looks like.</summary>
+    public IReadOnlyList<ExpectLine> Expectations { get => _expectations; set => Set(ref _expectations, value); }
+
+    public void Show(string gameName, GamePlan plan, string fileStatus)
+    {
+        Plan = plan;
+        var goal = plan.Goal switch { Goal.FrameRate => "Frame rate", Goal.Quality => "Quality", _ => "Middle" };
+        var estimate = plan.EstimatedFps is { } e ? $"  ·  Estimate: about {e} FPS" : "";
+        Summary = $"{gameName}  ·  Goal: {goal}  ·  Target: {plan.TargetFps} FPS{estimate}";
+        FileStatus = fileStatus;
+
+        foreach (var old in Items) old.PropertyChanged -= OnItemChanged;
+        Items.Clear();
+        foreach (var row in plan.Rows)
+        {
+            var item = new PlanRowItem(row);
+            item.PropertyChanged += OnItemChanged;
+            Items.Add(item);
+        }
+        Raise(nameof(Notes));
+        Raise(nameof(Disclaimer));
+        Raise(nameof(HasDisclaimer));
+        RaiseTicks();
+    }
+
+    public void TickAll()
+    {
+        var all = Items.Where(i => i.CanApply).All(i => i.IsTicked);
+        foreach (var item in Items.Where(i => i.CanApply)) item.IsTicked = !all;
+    }
+
+    public IReadOnlyList<PlanRow> TickedRows => Items.Where(i => i.IsTicked).Select(i => i.Row).ToList();
+
+    private void OnItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PlanRowItem.IsTicked)) RaiseTicks();
+    }
+
+    private void RaiseTicks()
+    {
+        Raise(nameof(HasApplyLines));
+        Raise(nameof(TickedCount));
+        Raise(nameof(CanApplyTicked));
+        Raise(nameof(ApplyText));
+    }
+}

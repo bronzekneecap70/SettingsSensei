@@ -1,0 +1,106 @@
+{
+  "id": "rocket-league",
+  "estimate": {
+    "baseFps": 400,
+    "ceiling": 500,
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. Rocket League runs on Unreal Engine 3 and reaches high FPS on most PCs."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "documents",
+    "path": "My Games/Rocket League/TAGame/Config/TASystemSettings.ini",
+    "processes": ["RocketLeague"]
+  },
+  "notes": [
+    "Close Rocket League before Apply. The game saves TASystemSettings.ini when it closes.",
+    "Sensei never changes the resolution lines (ResX, ResY) in this file."
+  ],
+  "drop": ["Upscaling", "Frame generation", "Ray tracing", "HDR (in game)", "Reflections", "Foliage and grass", "Film grain, chromatic aberration", "Brightness and contrast"],
+  "settings": [
+    {
+      "row": "Shadows",
+      "label": "Dynamic shadows",
+      "options": {"Off": {"[SystemSettings]DynamicShadows": "False"}, "On": {"[SystemSettings]DynamicShadows": "True"}},
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"},
+      "goals": {"FrameRate": "On"},
+      "flags": {"FrameRate": "META"},
+      "notes": {"FrameRate": "Many players keep shadows to judge the ball's height."}
+    },
+    {
+      "row": "Ambient occlusion",
+      "label": "Ambient occlusion",
+      "options": {"Off": {"[SystemSettings]AmbientOcclusion": "False"}, "On": {"[SystemSettings]AmbientOcclusion": "True"}},
+      "levels": {"Low": "Off", "Medium": "Off", "High": "On", "Ultra": "On", "Off": "Off"},
+      "goals": {"FrameRate": "Off"}
+    },
+    {
+      "row": "Depth of field",
+      "label": "Depth of field",
+      "options": {"Off": {"[SystemSettings]DepthOfField": "False"}, "On": {"[SystemSettings]DepthOfField": "True"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "On"}
+    },
+    {
+      "row": "Post-processing",
+      "label": "Bloom",
+      "options": {"Off": {"[SystemSettings]Bloom": "False"}, "On": {"[SystemSettings]Bloom": "True"}},
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"},
+      "goals": {"FrameRate": "Off"},
+      "impact": "Low",
+      "gain": "Off: a few % more FPS, less glow on bright parts"
+    },
+    {
+      "row": "Volumetrics (fog, clouds)",
+      "label": "Light shafts",
+      "options": {"Off": {"[SystemSettings]bAllowLightShafts": "False"}, "On": {"[SystemSettings]bAllowLightShafts": "True"}},
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"},
+      "goals": {"FrameRate": "Off"}
+    },
+    {
+      "row": "Lens flares",
+      "label": "Lens flares",
+      "options": {"Off": {"[SystemSettings]LensFlares": "False"}, "On": {"[SystemSettings]LensFlares": "True"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "On"},
+      "impact": "VeryLow",
+      "gain": "Off: cleaner picture"
+    },
+    {
+      "row": "Motion blur",
+      "label": "Motion blur",
+      "options": {"Off": {"[SystemSettings]MotionBlur": "False"}, "On": {"[SystemSettings]MotionBlur": "True"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"}
+    },
+    {
+      "row": "V-Sync",
+      "label": "Vertical sync",
+      "options": {"Off": {"[SystemSettings]UseVsync": "False"}, "On": {"[SystemSettings]UseVsync": "True"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"}
+    },
+    {
+      "row": "Textures",
+      "label": "Texture detail",
+      "options": {"Performance": {}, "Quality": {}, "High Quality": {}},
+      "readOnly": true,
+      "levels": {"Low": "Performance", "Medium": "Quality", "High": "High Quality", "Ultra": "High Quality"}
+    },
+    {
+      "row": "View distance",
+      "label": "World detail",
+      "options": {"Performance": {}, "Quality": {}, "High Quality": {}},
+      "readOnly": true,
+      "levels": {"Low": "Performance", "Medium": "Quality", "High": "High Quality", "Ultra": "High Quality"}
+    },
+    {
+      "row": "Effects and particles",
+      "label": "Particle detail",
+      "options": {"Performance": {}, "Quality": {}, "High Quality": {}},
+      "readOnly": true,
+      "levels": {"Low": "Performance", "Medium": "Quality", "High": "High Quality", "Ultra": "High Quality"},
+      "goals": {"FrameRate": "Performance"},
+      "flags": {"FrameRate": "META"},
+      "notes": {"FrameRate": "Less clutter around the ball."}
+    }
+  ]
+}

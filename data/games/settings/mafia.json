@@ -1,0 +1,16 @@
+{
+  "id": "mafia",
+  "readOnlyReason": "Mafia: Definitive Edition keeps its settings in a coded file. A wrong change can reset your settings or stop the game from starting.",
+  "notReadReason": "Mafia: Definitive Edition keeps its settings in a coded file. Sensei cannot read it.",
+  "estimate": {
+    "baseFps": 140,
+    "ceiling": 240,
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found."
+  },
+  "notes": [],
+  "drop": [],
+  "settings": []
+}
