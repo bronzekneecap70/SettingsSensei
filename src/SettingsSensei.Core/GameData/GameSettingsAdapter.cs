@@ -78,8 +78,8 @@ public static class GameSettingsAdapter
                 Suggested = option,
                 Gain = gain,
                 Impact = sd.Impact ?? generic?.Impact ?? Impact.Low,
-                Flag = sd.Flags is not null && sd.Flags.TryGetValue(goal, out var f) ? f : generic?.Flag,
-                Note = sd.Notes is not null && sd.Notes.TryGetValue(goal, out var n) ? n : generic?.Note,
+                Flag = sd.Flags is not null && (sd.Flags.TryGetValue(goal, out var f) || sd.Flags.TryGetValue(BaseGoal(goal), out f)) ? f : generic?.Flag,
+                Note = sd.Notes is not null && (sd.Notes.TryGetValue(goal, out var n) || sd.Notes.TryGetValue(BaseGoal(goal), out n)) ? n : generic?.Note,
                 ApplyValues = writes,
                 CurrentHelp = currentHelp,
                 ApplyHelp = applyHelp,
@@ -135,9 +135,13 @@ public static class GameSettingsAdapter
         foreach (var n in data.Notes) yield return n;
     }
 
+    /// <summary>Game data has values for the 3 normal goals: Meta uses Frame rate's, Highest quality uses Quality's.</summary>
+    public static Goal BaseGoal(Goal goal) => goal switch { Goal.Meta => Goal.FrameRate, Goal.Highest => Goal.Quality, _ => goal };
+
     private static string? ChooseOption(SettingData sd, GamePlan plan, PlanRow? generic)
     {
-        if (sd.Goals is not null && sd.Goals.TryGetValue(plan.Goal, out var byGoal)) return byGoal;
+        if (sd.Goals is not null && (sd.Goals.TryGetValue(plan.Goal, out var byGoal) || sd.Goals.TryGetValue(BaseGoal(plan.Goal), out byGoal)))
+            return byGoal;
         if (sd.Upscale is not null) return sd.Upscale.TryGetValue(plan.Upscale, out var byUpscale) ? byUpscale : null;
         if (sd.Levels is null) return null;
         if (generic is not null && Enum.TryParse<Level>(generic.Suggested, out var level) && sd.Levels.TryGetValue(level.ToString(), out var byRow))

@@ -95,7 +95,10 @@ public static class GameDataBatch4Tests
     {
         var noChange = new[] { "valorant", "league-of-legends", "call-of-duty", "roblox", "helldivers-2",
                                "thehunter-call-of-the-wild", "mafia", "world-of-warcraft", "genshin-impact",
-                               "honkai-star-rail", "zenless-zone-zero", "wardogs" };
+                               "honkai-star-rail", "zenless-zone-zero", "wardogs",
+                               // 1.1.0
+                               "smite", "starfield", "morrowind", "fallout-76", "skyrim-legendary",
+                               "cod-black-ops-7", "cod-black-ops-6", "cod-warzone", "cod-modern-warfare-3", "cod-modern-warfare-2" };
         foreach (var id in noChange)
         {
             var data = Load(id);

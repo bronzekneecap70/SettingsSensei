@@ -28,6 +28,7 @@ public static class ConfigText
             case ConfigFormat.WtfSet: return ReadWtf(text);
             case ConfigFormat.XmlNamed: return ReadXmlNamed(text);
             case ConfigFormat.Json: return ReadJson(text);
+            case ConfigFormat.CodCst: return ReadCod(text);
         }
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         string? current = null;
@@ -99,7 +100,7 @@ public static class ConfigText
     /// </summary>
     public static string Write(string text, ConfigFormat format, IReadOnlyDictionary<string, string> changes, string? section = null)
     {
-        if (format is ConfigFormat.WtfSet or ConfigFormat.XmlNamed or ConfigFormat.Json)
+        if (format is ConfigFormat.WtfSet or ConfigFormat.XmlNamed or ConfigFormat.Json or ConfigFormat.CodCst)
             throw new NotSupportedException("Sensei only reads this file format. It never writes it.");
         if (format == ConfigFormat.Ini) return WriteIni(text, changes, section);
         var newline = text.Contains("\r\n") ? "\r\n" : "\n";
@@ -235,6 +236,20 @@ public static class ConfigText
         }
         if (text.EndsWith('\n')) result.Append(newline);
         return result.ToString();
+    }
+
+    // Call of Duty: "TextureQuality@0;61129;7712 = 1 // 0 to 3" or "TextureQuality:0.0 = "1" // 0 to 3"
+    private static readonly Regex CodLine = new(@"^\s*(?<key>[A-Za-z][A-Za-z0-9_]*)(?:@\d+(?:;[^=]*)?|:[0-9.]+)\s*=\s*(?<value>""[^""]*""|[^/\s][^/]*?)\s*(?://.*)?$",
+        RegexOptions.Compiled);
+
+    /// <summary>Call of Duty settings lines (read only). Comment lines (//) are skipped.</summary>
+    public static Dictionary<string, string> ReadCod(string text)
+    {
+        var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var line in SplitLines(text))
+            if (CodLine.Match(line) is { Success: true } m)
+                values[m.Groups["key"].Value] = m.Groups["value"].Value.Trim().Trim('"');
+        return values;
     }
 
     private static Regex Pattern(ConfigFormat format) => format switch

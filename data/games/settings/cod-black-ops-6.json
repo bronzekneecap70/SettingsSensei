@@ -1,0 +1,30 @@
+{
+  "id": "cod-black-ops-6",
+  "allReadOnly": true,
+  "readOnlyReason": "Call of Duty has the Ricochet anti-cheat, and Activision does not say that changes to the settings files are safe. Sensei takes no risk with your account, so he only reads.",
+  "estimate": {
+    "baseFps": 160,
+    "ceiling": 300,
+    "source": "Sensei's rough estimate. No public benchmark at Sensei's reference settings was found. Black Ops 6 has many settings, and the FPS changes a lot from map to map."
+  },
+  "config": {
+    "format": "CodCst",
+    "location": "documents",
+    "path": "Call of Duty/players/s.1.0.cod24.txt",
+    "processes": ["cod", "cod24", "cod25", "BlackOps6", "BlackOps7"]
+  },
+  "notes": [
+    "Black Ops 6 is in the Call of Duty app (Call of Duty HQ). Sensei reads only the texture resolution line for now; the other lines show Not read.",
+    "Use the game's own \"Recommended\" settings as the start, then follow the order of this plan."
+  ],
+  "drop": [],
+  "settings": [
+    {
+      "row": "Textures",
+      "label": "Texture resolution",
+      "options": {"High": {"TextureQuality": "0"}, "Normal": {"TextureQuality": "1"}, "Low": {"TextureQuality": "2"}, "Very low": {"TextureQuality": "3"}},
+      "levels": {"Low": "Low", "Medium": "Normal", "High": "High", "Ultra": "High"},
+      "readOnly": true
+    }
+  ]
+}

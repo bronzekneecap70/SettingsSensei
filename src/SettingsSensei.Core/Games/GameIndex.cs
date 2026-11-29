@@ -15,6 +15,14 @@ public sealed record GameInfo
     public IReadOnlyList<string> Aliases { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> SteamAppIds { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> EpicAppNames { get; init; } = Array.Empty<string>();
+
+    /// <summary>
+    /// Games inside this one (for example the titles inside the Call of Duty app). The game list shows each part
+    /// as its own game, and not this entry.
+    /// </summary>
+    public IReadOnlyList<string> Parts { get; init; } = Array.Empty<string>();
+
+    public bool HasParts => Parts.Count > 0;
 }
 
 /// <summary>Finds which database game an installed game is.</summary>
@@ -46,6 +54,8 @@ public sealed class GameIndex
 
     public static GameIndex FromJson(string json) =>
         new(JsonSerializer.Deserialize<List<GameInfo>>(json, JsonOptions) ?? new List<GameInfo>());
+
+    public GameInfo? Find(string id) => Games.FirstOrDefault(g => g.Id == id);
 
     public GameInfo? Match(InstalledGame game)
     {

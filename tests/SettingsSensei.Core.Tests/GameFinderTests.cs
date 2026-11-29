@@ -14,10 +14,35 @@ public static class GameFinderTests
         return dir;
     }
 
-    public static void IndexHas26Games()
+    public static void IndexHas39Games()
     {
-        Assert.Equal(26, Index.Value.Games.Count, "game count");
-        Assert.Equal(26, Index.Value.Games.Select(g => g.Id).Distinct().Count(), "unique ids");
+        Assert.Equal(39, Index.Value.Games.Count, "game count");
+        Assert.Equal(39, Index.Value.Games.Select(g => g.Id).Distinct().Count(), "unique ids");
+        foreach (var part in Index.Value.Games.SelectMany(g => g.Parts))
+            Assert.True(Index.Value.Find(part) is { HasParts: false }, "part " + part + " is in the index");
+    }
+
+    public static void CallOfDutyHqShowsEachTitle()
+    {
+        var hq = new InstalledGame("Call of Duty", Launcher.Steam, @"C:\Steam\steamapps\common\Call of Duty HQ", "1938090");
+        var games = GameFinder.Combine(Index.Value, new[] { hq });
+        Assert.Equal(5, games.Count, "five titles");
+        Assert.True(games.Any(g => g.DisplayName == "Call of Duty: Black Ops 7" && g.Known?.Id == "cod-black-ops-7"), "BO7");
+        Assert.True(games.All(g => g.Launcher == Launcher.Steam && g.IsSupported), "same launcher, supported");
+    }
+
+    public static void CodSettingsLinesAreRead()
+    {
+        var text = "// Texture quality level, high to low ( higher number means lower resolution )\n" +
+                   "TextureQuality@0;61129;7712 = 1 // 0 to 3\n" +
+                   "TextureFilter:0.0 = \"2\" // 0 to 2\n";
+        var values = SettingsSensei.Core.GameData.ConfigText.Read(text, SettingsSensei.Core.GameData.ConfigFormat.CodCst);
+        Assert.Equal("1", values["TextureQuality"]);
+        Assert.Equal("2", values["TextureFilter"]);
+        var threw = false;
+        try { SettingsSensei.Core.GameData.ConfigText.Write(text, SettingsSensei.Core.GameData.ConfigFormat.CodCst, new Dictionary<string, string>()); }
+        catch (NotSupportedException) { threw = true; }
+        Assert.True(threw, "Call of Duty files are never written");
     }
 
     public static void VdfParsesNestedAndEscapes()

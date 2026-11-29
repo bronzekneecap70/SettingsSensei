@@ -1,0 +1,111 @@
+{
+  "id": "fallout-76",
+  "estimate": {
+    "baseFps": 150,
+    "ceiling": 160,
+    "fpsCap": 60,
+    "capReason": "Fallout 76 is made for about 60 FPS (63 at most). Above it, movement and physics can go wrong.",
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. Fallout 76 uses the Fallout 4 engine and is often limited by the CPU in busy places."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "documents",
+    "path": "My Games/Fallout 76/Fallout76Prefs.ini",
+    "processes": ["Fallout76"]
+  },
+  "drop": ["Upscaling", "Frame generation", "Latency mode", "Ray tracing", "HDR (in game)", "Film grain, chromatic aberration", "Frame rate limit", "Effects and particles", "Foliage and grass"],
+  "notes": [
+    "Fallout 76 uses the Fallout 4 engine, so Sensei reads the same settings lines. He only reads: click Read my settings."
+  ],
+  "allReadOnly": true,
+  "readOnlyReason": "Fallout 76 is an online game. Sensei does not change the settings files of online games when he is not sure the change is safe for your account.",
+  "settings": [
+    {
+      "row": "Display mode",
+      "label": "Display mode",
+      "options": {"Fullscreen": {"[Display]bFull Screen": "1", "[Display]bBorderless": "0"}, "Borderless window": {"[Display]bFull Screen": "0", "[Display]bBorderless": "1"}, "Windowed": {"[Display]bFull Screen": "0", "[Display]bBorderless": "0"}},
+      "goals": {"FrameRate": "Fullscreen", "Middle": "Fullscreen", "Quality": "Fullscreen"}
+    },
+    {
+      "row": "Anti-aliasing",
+      "label": "Antialiasing",
+      "options": {"TAA": {"[Display]sAntiAliasing": "TAA"}, "FXAA": {"[Display]sAntiAliasing": "FXAA"}, "Off": {}},
+      "levels": {"Low": "FXAA", "Medium": "TAA", "High": "TAA", "Ultra": "TAA"},
+      "impact": "Low",
+      "gain": "FXAA: +2–5% FPS, softer edges"
+    },
+    {
+      "row": "Shadows",
+      "label": "Shadow distance",
+      "options": {"Medium": {"[Display]fDirShadowDistance": "3000.0000", "[Display]fShadowDistance": "3000.0000", "[Display]iDirShadowSplits": "2"}, "High": {"[Display]fDirShadowDistance": "14000.0000", "[Display]fShadowDistance": "14000.0000", "[Display]iDirShadowSplits": "3"}, "Ultra": {"[Display]fDirShadowDistance": "20000.0000", "[Display]fShadowDistance": "20000.0000", "[Display]iDirShadowSplits": "3"}},
+      "levels": {"Low": "Medium", "Medium": "Medium", "High": "High", "Ultra": "Ultra"},
+      "impact": "VeryHigh",
+      "gain": "Medium: +15–30% FPS vs Ultra",
+      "notes": {"FrameRate": "Shadow distance is the biggest FPS cost in Fallout 4.", "Middle": "Shadow distance is the biggest FPS cost in Fallout 4."}
+    },
+    {
+      "row": "Textures",
+      "label": "Texture quality",
+      "options": {"Medium": {"[Display]iTexMipMapSkip": "2"}, "High": {"[Display]iTexMipMapSkip": "1"}, "Ultra": {"[Display]iTexMipMapSkip": "0"}},
+      "levels": {"Low": "Medium", "Medium": "Medium", "High": "High", "Ultra": "Ultra"}
+    },
+    {
+      "row": "Texture filtering",
+      "label": "Anisotropic filtering",
+      "options": {"4x": {"[Display]iMaxAnisotropy": "4"}, "8x": {"[Display]iMaxAnisotropy": "8"}, "16x": {"[Display]iMaxAnisotropy": "16"}},
+      "levels": {"Low": "4x", "Medium": "8x", "High": "16x", "Ultra": "16x"},
+      "impact": "VeryLow",
+      "gain": "Sharper ground textures for 1–2% FPS"
+    },
+    {
+      "row": "Ambient occlusion",
+      "label": "Ambient occlusion",
+      "options": {"Off": {"[Display]bSAOEnable": "0"}, "On": {"[Display]bSAOEnable": "1"}},
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"}
+    },
+    {
+      "row": "Volumetrics (fog, clouds)",
+      "label": "Godrays quality",
+      "options": {"Off": {"[Display]bVolumetricLightingEnable": "0"}, "Low": {"[Display]bVolumetricLightingEnable": "1", "[Display]iVolumetricLightingQuality": "0"}, "Medium": {"[Display]bVolumetricLightingEnable": "1", "[Display]iVolumetricLightingQuality": "1"}, "High": {"[Display]bVolumetricLightingEnable": "1", "[Display]iVolumetricLightingQuality": "2"}, "Ultra": {"[Display]bVolumetricLightingEnable": "1", "[Display]iVolumetricLightingQuality": "3"}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra", "Off": "Off"}
+    },
+    {
+      "row": "Reflections",
+      "label": "Screen space reflections",
+      "options": {"Off": {"[Display]bScreenSpaceReflections": "0"}, "On": {"[Display]bScreenSpaceReflections": "1"}},
+      "levels": {"Low": "Off", "Medium": "On", "High": "On", "Ultra": "On", "Off": "Off"}
+    },
+    {
+      "row": "View distance",
+      "label": "Object, actor, item and grass fade (launcher sliders)",
+      "options": {"Low": {}, "Medium": {}, "High": {}, "Ultra": {}},
+      "levels": {"Low": "Low", "Medium": "Medium", "High": "High", "Ultra": "Ultra"},
+      "readOnly": true,
+      "notes": {"FrameRate": "Set these sliders in the launcher (Options > Advanced > View Distance).", "Middle": "Set these sliders in the launcher (Options > Advanced > View Distance).", "Quality": "Set these sliders in the launcher (Options > Advanced > View Distance)."}
+    },
+    {
+      "row": "Depth of field",
+      "label": "Depth of field",
+      "options": {"Off": {"[Imagespace]bDoDepthOfField": "0"}, "On": {"[Imagespace]bDoDepthOfField": "1"}},
+      "goals": {"FrameRate": "Off", "Middle": "On", "Quality": "On"}
+    },
+    {
+      "row": "Motion blur",
+      "label": "Motion blur",
+      "options": {"Off": {"[Imagespace]bMBEnable": "0"}, "On": {"[Imagespace]bMBEnable": "1"}},
+      "goals": {"FrameRate": "Off", "Middle": "Off", "Quality": "Off"}
+    },
+    {
+      "row": "V-Sync",
+      "label": "VSync",
+      "options": {"On": {"[Display]iPresentInterval": "1"}, "Off": {"[Display]iPresentInterval": "0"}},
+      "goals": {"FrameRate": "On", "Middle": "On", "Quality": "On"},
+      "impact": "Medium",
+      "gain": "Keeps the game at its 60 FPS limit",
+      "notes": {"FrameRate": "Keep V-Sync on in Fallout 4. The game is made for 60 FPS.", "Middle": "Keep V-Sync on in Fallout 4. The game is made for 60 FPS.", "Quality": "Keep V-Sync on in Fallout 4. The game is made for 60 FPS."}
+    }
+  ]
+}

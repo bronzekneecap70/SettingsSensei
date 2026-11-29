@@ -1,0 +1,18 @@
+{
+  "id": "morrowind",
+  "notReadReason": "Morrowind keeps its settings in Morrowind.ini in the game folder, with old lines that Sensei does not read. Check this value in the launcher.",
+  "readOnlyReason": "Morrowind (2002) has very few graphics settings, and they are in an old file. Sensei does not change it.",
+  "estimate": {
+    "baseFps": 500,
+    "ceiling": 400,
+    "upscaling": false,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "source": "Sensei's rough estimate. Morrowind is from 2002: every modern PC runs it very fast."
+  },
+  "notes": [
+    "Morrowind has few graphics settings. Most players use the community OpenMW engine for more options."
+  ],
+  "drop": ["Upscaling", "Frame generation", "Latency mode", "Ray tracing", "HDR (in game)", "Motion blur", "Film grain, chromatic aberration", "Ambient occlusion", "Volumetrics (fog, clouds)", "Reflections"],
+  "settings": []
+}

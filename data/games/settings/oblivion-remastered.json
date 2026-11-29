@@ -1,0 +1,20 @@
+{
+  "id": "oblivion-remastered",
+  "template": "unreal",
+  "estimate": {
+    "baseFps": 70,
+    "ceiling": 150,
+    "rayTracing": true,
+    "frameGeneration": true,
+    "source": "Sensei's rough estimate. Oblivion Remastered runs on Unreal Engine 5 with Lumen lighting, so it is heavy."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "documents",
+    "path": "My Games/Oblivion Remastered/Saved/Config/Windows/GameUserSettings.ini|My Games/Oblivion Remastered/Saved/Config/WinGDK/GameUserSettings.ini",
+    "processes": ["OblivionRemastered", "OblivionRemastered-Win64-Shipping", "OblivionRemastered-WinGDK-Shipping"]
+  },
+  "notes": [
+    "Oblivion Remastered uses Unreal Engine 5 for the picture. Upscaling helps a lot."
+  ]
+}

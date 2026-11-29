@@ -1,0 +1,18 @@
+{
+  "id": "smite",
+  "notReadReason": "SMITE keeps its settings in an old Unreal Engine 3 file that Sensei does not know yet. Check this value in the game menu.",
+  "readOnlyReason": "SMITE uses an old Unreal Engine 3 settings file. Sensei is not sure which values are safe to change, so he does not change it.",
+  "estimate": {
+    "baseFps": 320,
+    "ceiling": 400,
+    "rayTracing": false,
+    "frameGeneration": false,
+    "upscaling": false,
+    "source": "Sensei's rough estimate. SMITE (2014) is a light game: most graphics cards run it far above 144 FPS."
+  },
+  "notes": [
+    "SMITE only gets small maintenance updates now. SMITE 2 is the new version."
+  ],
+  "drop": ["Upscaling", "Frame generation", "Ray tracing", "HDR (in game)"],
+  "settings": []
+}

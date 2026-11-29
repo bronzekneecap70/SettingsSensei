@@ -1,0 +1,18 @@
+{
+  "id": "smite-2",
+  "template": "unreal",
+  "estimate": {
+    "baseFps": 200,
+    "ceiling": 320,
+    "source": "Sensei's rough estimate for a modern Unreal Engine game. No public benchmark at Sensei's reference settings was found. SMITE 2 is a MOBA, so it is lighter than most shooters."
+  },
+  "config": {
+    "format": "Ini",
+    "location": "localappdata",
+    "path": "Hemingway/Saved/Config/Windows/GameUserSettings.ini|Hemingway/Saved/Config/WindowsClient/GameUserSettings.ini",
+    "processes": ["Hemingway", "Hemingway-Win64-Shipping"]
+  },
+  "notes": [
+    "SMITE 2's settings file is in the Hemingway folder (the game's working name)."
+  ]
+}

@@ -1,6 +1,6 @@
 [
   {"id": "counter-strike-2", "name": "Counter-Strike 2", "category": "competitive", "aliases": ["CS2", "Counter Strike 2"], "steamAppIds": ["730"]},
-  {"id": "call-of-duty", "name": "Call of Duty", "category": "competitive", "aliases": ["Call of Duty HQ", "Call of Duty: Black Ops 7", "Call of Duty: Black Ops 6", "Call of Duty: Warzone", "Warzone"], "steamAppIds": ["1938090"]},
+  {"id": "call-of-duty", "name": "Call of Duty HQ", "category": "competitive", "aliases": ["Call of Duty", "Call of Duty®"], "steamAppIds": ["1938090"], "parts": ["cod-black-ops-7", "cod-black-ops-6", "cod-warzone", "cod-modern-warfare-3", "cod-modern-warfare-2"]},
   {"id": "fortnite", "name": "Fortnite", "category": "competitive", "epicAppNames": ["Fortnite"]},
   {"id": "valorant", "name": "VALORANT", "category": "competitive", "aliases": ["Valorant"]},
   {"id": "league-of-legends", "name": "League of Legends", "category": "competitive", "aliases": ["LoL"]},
@@ -16,7 +16,7 @@
   {"id": "thehunter-call-of-the-wild", "name": "theHunter: Call of the Wild", "category": "story", "aliases": ["theHunter: Call of the Wild™"], "steamAppIds": ["518790"]},
   {"id": "fallout-4", "name": "Fallout 4", "category": "story", "steamAppIds": ["377160"]},
   {"id": "fallout-new-vegas", "name": "Fallout: New Vegas", "category": "story", "aliases": ["Fallout New Vegas"], "steamAppIds": ["22380"]},
-  {"id": "skyrim", "name": "The Elder Scrolls V: Skyrim", "category": "story", "aliases": ["The Elder Scrolls V: Skyrim Special Edition", "Skyrim Special Edition", "The Elder Scrolls V: Skyrim Anniversary Edition", "Skyrim"], "steamAppIds": ["489830"]},
+  {"id": "skyrim", "name": "The Elder Scrolls V: Skyrim Special Edition", "category": "story", "aliases": ["The Elder Scrolls V: Skyrim Special Edition", "Skyrim Special Edition", "The Elder Scrolls V: Skyrim Anniversary Edition", "The Elder Scrolls V: Skyrim Anniversary Upgrade"], "steamAppIds": ["489830"]},
   {"id": "mafia", "name": "Mafia: Definitive Edition", "category": "story", "aliases": ["Mafia Definitive Edition"], "steamAppIds": ["1030840"]},
   {"id": "grounded", "name": "Grounded", "category": "story", "steamAppIds": ["962130"]},
   {"id": "palworld", "name": "Palworld", "category": "story", "steamAppIds": ["1623730"]},
@@ -24,5 +24,18 @@
   {"id": "world-of-warcraft", "name": "World of Warcraft", "category": "story", "aliases": ["WoW", "World of Warcraft Classic"]},
   {"id": "genshin-impact", "name": "Genshin Impact", "category": "story"},
   {"id": "honkai-star-rail", "name": "Honkai: Star Rail", "category": "story", "aliases": ["Honkai Star Rail"]},
-  {"id": "zenless-zone-zero", "name": "Zenless Zone Zero", "category": "story", "aliases": ["ZZZ"]}
+  {"id": "zenless-zone-zero", "name": "Zenless Zone Zero", "category": "story", "aliases": ["ZZZ"]},
+  {"id": "cod-black-ops-7", "name": "Call of Duty: Black Ops 7", "category": "competitive", "aliases": ["Black Ops 7", "BO7"]},
+  {"id": "cod-black-ops-6", "name": "Call of Duty: Black Ops 6", "category": "competitive", "aliases": ["Black Ops 6", "BO6"]},
+  {"id": "cod-warzone", "name": "Call of Duty: Warzone", "category": "competitive", "aliases": ["Warzone"]},
+  {"id": "cod-modern-warfare-3", "name": "Call of Duty: Modern Warfare III", "category": "competitive", "aliases": ["Modern Warfare III", "Modern Warfare 3", "MW3"]},
+  {"id": "cod-modern-warfare-2", "name": "Call of Duty: Modern Warfare II", "category": "competitive", "aliases": ["Modern Warfare II", "Modern Warfare 2", "MW2"]},
+  {"id": "smite-2", "name": "SMITE 2", "category": "competitive", "aliases": ["Smite 2"], "steamAppIds": ["2437170"]},
+  {"id": "smite", "name": "SMITE", "category": "competitive", "aliases": ["Smite"], "steamAppIds": ["386360"]},
+  {"id": "starfield", "name": "Starfield", "category": "story", "steamAppIds": ["1716740"]},
+  {"id": "fallout-76", "name": "Fallout 76", "category": "story", "steamAppIds": ["1151340"]},
+  {"id": "fallout-3", "name": "Fallout 3", "category": "story", "aliases": ["Fallout 3: Game of the Year Edition", "Fallout 3 - Game of the Year Edition"], "steamAppIds": ["22300", "22370"]},
+  {"id": "oblivion-remastered", "name": "The Elder Scrolls IV: Oblivion Remastered", "category": "story", "aliases": ["Oblivion Remastered"], "steamAppIds": ["2623190"]},
+  {"id": "skyrim-legendary", "name": "The Elder Scrolls V: Skyrim (2011)", "category": "story", "aliases": ["The Elder Scrolls V: Skyrim", "Skyrim", "Skyrim Legendary Edition", "The Elder Scrolls V: Skyrim Legendary Edition"], "steamAppIds": ["72850"]},
+  {"id": "morrowind", "name": "The Elder Scrolls III: Morrowind", "category": "story", "aliases": ["Morrowind", "The Elder Scrolls III: Morrowind Game of the Year Edition"], "steamAppIds": ["22320"]}
 ]

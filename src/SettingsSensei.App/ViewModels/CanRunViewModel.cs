@@ -14,7 +14,7 @@ public sealed class CanRunViewModel : ObservableObject
     private bool _busy;
 
     public CanRunViewModel(IEnumerable<GameInfo> games) =>
-        _all = games.OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        _all = games.Where(g => !g.HasParts).OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList();
 
     public string Intro =>
         "Check how well your PC runs a game before you buy it. Sensei uses the hardware from step 1 of Game plan. " +

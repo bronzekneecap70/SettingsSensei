@@ -1,0 +1,18 @@
+{
+  "id": "starfield",
+  "notReadReason": "Starfield's settings file uses new lines that Sensei does not know yet. Check this value in the game menu.",
+  "readOnlyReason": "Starfield uses a new settings file that Sensei does not know yet, so he does not change it.",
+  "estimate": {
+    "baseFps": 75,
+    "ceiling": 150,
+    "upscaling": true,
+    "rayTracing": false,
+    "frameGeneration": true,
+    "source": "Sensei's rough estimate. Starfield is a heavy game, and big cities are often limited by the CPU."
+  },
+  "notes": [
+    "Starfield has DLSS, FSR and XeSS, and frame generation. Use upscaling before you lower other settings."
+  ],
+  "drop": ["Ray tracing"],
+  "settings": []
+}

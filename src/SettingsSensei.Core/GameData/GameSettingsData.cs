@@ -119,7 +119,11 @@ public sealed record EstimateData
 /// <summary>
 /// Settings file formats. WtfSet, XmlNamed and Json are read-only: Sensei never writes them.
 /// </summary>
-public enum ConfigFormat { KeyValues, Ini, ColonKeyValue, WtfSet, XmlNamed, Json }
+/// <summary>
+/// Settings file formats. WtfSet, XmlNamed, Json and CodCst are read only: Sensei never writes them.
+/// CodCst: Call of Duty "Key@0;hash;hash = value // comment" (and older "Key:0.0 = \"value\"") lines.
+/// </summary>
+public enum ConfigFormat { KeyValues, Ini, ColonKeyValue, WtfSet, XmlNamed, Json, CodCst }
 
 public sealed record ConfigFileData
 {
