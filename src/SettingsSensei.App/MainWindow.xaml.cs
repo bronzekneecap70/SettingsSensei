@@ -35,6 +35,8 @@ public partial class MainWindow : Window
     private readonly SenseiQuotes _quotes = new();
     private readonly AntiCheatViewModel _antiCheat = new(AppData.LoadAntiCheat());
     private bool _onAntiCheat;
+    private bool _onCanRun;
+    private readonly CanRunViewModel _canRun;
     private bool _antiCheatBusy;
 
     private Step _step = Step.Hardware;
@@ -70,6 +72,7 @@ public partial class MainWindow : Window
         _interpreter = new HardwareInterpreter(catalog);
         _hardware = new HardwareScreenViewModel(catalog, AppData.LoadCpuNames(), AppData.LoadOverrides(), AppData.SaveOverrides);
         _gameIndex = AppData.LoadGameIndex();
+        _canRun = new CanRunViewModel(_gameIndex.Games);
 
         RowList.ItemsSource = _hardware.Rows;
         GamePanel.DataContext = _games;
@@ -77,6 +80,7 @@ public partial class MainWindow : Window
         PlanPanel.DataContext = _plan;
         ApplyButton.DataContext = _plan;
         AntiCheatPanel.DataContext = _antiCheat;
+        CanRunPanel.DataContext = _canRun;
         _goal.PropertyChanged += (_, _) => { if (_step == Step.Goal) RefreshFooter(); };
         _hardware.PropertyChanged += (_, _) => { RefreshFooter(); RefreshMonitorMap(); };
         _games.PropertyChanged += OnGamesChanged;
@@ -99,8 +103,9 @@ public partial class MainWindow : Window
     private void ShowStep(Step step)
     {
         _step = step;
-        if (_onAntiCheat) { _onAntiCheat = false; PlanTab.IsChecked = true; }
+        if (_onAntiCheat || _onCanRun) { _onAntiCheat = false; _onCanRun = false; PlanTab.IsChecked = true; }
         AntiCheatPanel.Visibility = Visibility.Collapsed;
+        CanRunPanel.Visibility = Visibility.Collapsed;
         PathList.Visibility = Visibility.Visible;
 
         HardwarePanel.Visibility = Vis(step == Step.Hardware);
@@ -237,19 +242,23 @@ public partial class MainWindow : Window
     }
 
     /// <summary>The plan input from the checked hardware and the selected game. The goal is set on the next screen.</summary>
-    private PlanInput BasePlanInput(InstalledGame game)
+    private PlanInput BasePlanInput(InstalledGame game) =>
+        HardwareInput(game.DisplayName, game.Known?.Category, _gameData?.Estimate?.ToEstimate());
+
+    /// <summary>The plan input from the checked hardware, for any game (installed or not).</summary>
+    private PlanInput HardwareInput(string gameName, GameCategory? category, GameEstimate? estimate)
     {
         var p = _hardware.Profile;
         return new PlanInput
         {
             Goal = Goal.Middle,
-            GameName = game.DisplayName,
-            Category = game.Known?.Category,
+            GameName = gameName,
+            Category = category,
             Gpu = p.Gpu.Value is { } gpu ? _catalog.Match(gpu, p.VramGb.HasValue ? p.VramGb.Value : null) : null,
             VramGb = p.VramGb.HasValue ? p.VramGb.Value : 0,
             Native = p.MonitorResolution.Value,
             RefreshHz = p.RefreshHz.HasValue ? p.RefreshHz.Value : 60,
-            Estimate = _gameData?.Estimate?.ToEstimate(),
+            Estimate = estimate,
         };
     }
 
@@ -340,17 +349,7 @@ public partial class MainWindow : Window
     {
         if (_planInput is null) return;
         var game = _goal.GameName;
-        if (!_pcgwAllowed)
-        {
-            if (!SenseiDialog.Show(this, "Ask PCGamingWiki?",
-                    $"Sensei has no data for {game}. PCGamingWiki is a free community wiki about PC games.\n\n" +
-                    $"Sensei sends only the name \"{game}\" to pcgamingwiki.com and reads the answer. " +
-                    "Nothing about you or your PC is sent. Like every web page, the site sees your internet address. " +
-                    "Sensei asks only once while he is open.",
-                    "Ask PCGamingWiki", "Cancel"))
-                return;
-            _pcgwAllowed = true;
-        }
+        if (!AskPcgw(game)) return;
 
         _plan.CanAskPcgw = false;
         PcgwInfo? info;
@@ -486,7 +485,7 @@ public partial class MainWindow : Window
     private void RefreshFooter()
     {
         RefreshPathLinks();
-        if (_onAntiCheat) return;
+        if (_onAntiCheat || _onCanRun) return;
         if (_step == Step.Hardware)
         {
             StatusText.Text = _hardware.StatusText;
@@ -655,19 +654,95 @@ public partial class MainWindow : Window
         }
     }
 
-    // ---------- Tabs: Game plan and Anti-cheat check ----------
+    /// <summary>Asks once per session before Sensei sends a game name to PCGamingWiki.</summary>
+    private bool AskPcgw(string game)
+    {
+        if (_pcgwAllowed) return true;
+        if (!SenseiDialog.Show(this, "Ask PCGamingWiki?",
+                $"Sensei has no data for {game}. PCGamingWiki is a free community wiki about PC games.\n\n" +
+                $"Sensei sends only the name \"{game}\" to pcgamingwiki.com and reads the answer. " +
+                "Nothing about you or your PC is sent. Like every web page, the site sees your internet address. " +
+                "Sensei asks only once while he is open.",
+                "Ask PCGamingWiki", "Cancel"))
+            return false;
+        _pcgwAllowed = true;
+        return true;
+    }
+
+    // ---------- Can I run it? (estimate for any game, installed or not) ----------
+
+    private void ShowCanRun()
+    {
+        _onCanRun = true;
+        _onAntiCheat = false;
+        foreach (var panel in new FrameworkElement[] { HardwarePanel, GamePanel, GoalPanel, PlanPanel, AntiCheatPanel })
+            panel.Visibility = Visibility.Collapsed;
+        CanRunPanel.Visibility = Visibility.Visible;
+        PathList.Visibility = Visibility.Collapsed;
+        BackButton.Visibility = RescanButton.Visibility = ContinueButton.Visibility = ApplyButton.Visibility = Visibility.Collapsed;
+        StatusText.Text = "An estimate from your hardware, not a promise. Sensei changes nothing here.";
+        Say("Before you spend your gold, ask Sensei. He tells you how the game will run on your PC.");
+        CanRunSearch.Focus();
+    }
+
+    private double? RamGb => _hardware.Profile.RamGb.HasValue ? _hardware.Profile.RamGb.Value : null;
+
+    /// <summary>One of Sensei's games: the estimate uses Sensei's own game data. No internet.</summary>
+    private void CanRunGame_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_canRun.Selected is not { } game) return;
+        var data = GameConfigService.LoadData(game.Id);
+        var result = CanRun.Check(HardwareInput(game.Name, game.Category, data?.Estimate?.ToEstimate()), null, _catalog, RamGb);
+        _canRun.Show(result, data?.Estimate is not null
+            ? $"From Sensei's game data for {game.Name}."
+            : $"Sensei's general estimate for a {(game.Category == GameCategory.Competitive ? "competitive" : "story")} game.");
+        Say(result.Headline);
+    }
+
+    /// <summary>Any other game: PCGamingWiki, after a yes. Only the game name is sent.</summary>
+    private async void CanRunLookUp_Click(object sender, RoutedEventArgs e)
+    {
+        var name = _canRun.Search.Trim();
+        if (name.Length < 2 || !AskPcgw(name)) return;
+        _canRun.Busy = true;
+        try
+        {
+            var info = await PcgwService.LookUpAsync(name);
+            if (info is null)
+            {
+                SenseiDialog.Show(this, "No page on PCGamingWiki.",
+                    $"The wiki has no page for \"{name}\". Check the spelling, or try the game's full name.");
+                return;
+            }
+            var result = CanRun.Check(HardwareInput(info.Title, null, info.ToEstimate(null)), info.Requirements, _catalog, RamGb);
+            _canRun.Selected = null;
+            _canRun.Show(result, info.Requirements is null
+                ? $"From PCGamingWiki ({info.Title}). The page has no system requirements, so Sensei uses his general estimate."
+                : $"From PCGamingWiki ({info.Title}): the game's minimum and recommended requirements, and Sensei's general estimate.");
+            Say(result.Headline);
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            SenseiDialog.Show(this, "Sensei could not reach PCGamingWiki.", "Check your internet connection and try again.");
+        }
+        finally { _canRun.Busy = false; }
+    }
+
+    // ---------- Tabs: Game plan, Can I run it? and Anti-cheat check ----------
 
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded && sender == PlanTab) return;
         if (sender == AntiCheatTab) ShowAntiCheat();
-        else if (_onAntiCheat) ShowStep(_step);
+        else if (sender == CanRunTab) ShowCanRun();
+        else if (_onAntiCheat || _onCanRun) ShowStep(_step);
     }
 
     private void ShowAntiCheat()
     {
         _onAntiCheat = true;
-        foreach (var panel in new FrameworkElement[] { HardwarePanel, GamePanel, GoalPanel, PlanPanel })
+        _onCanRun = false;
+        foreach (var panel in new FrameworkElement[] { HardwarePanel, GamePanel, GoalPanel, PlanPanel, CanRunPanel })
             panel.Visibility = Visibility.Collapsed;
         AntiCheatPanel.Visibility = Visibility.Visible;
         PathList.Visibility = Visibility.Collapsed;
@@ -870,7 +945,7 @@ public partial class MainWindow : Window
 
     private BugReport.Input ReportFacts(bool withHardware)
     {
-        var page = _onAntiCheat ? "Anti-cheat check" : _step switch
+        var page = _onAntiCheat ? "Anti-cheat check" : _onCanRun ? "Can I run it?" : _step switch
         {
             Step.Game => "Pick a game",
             Step.Goal => "Pick a goal",
