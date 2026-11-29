@@ -2,7 +2,7 @@ name: Release
 
 # When the <Version> in SettingsSensei.App.csproj changes on main (or on a manual run), GitHub builds
 # the program, runs the tests and makes the Release v<Version> with SettingsSensei.exe and SettingsSensei.zip.
-# A version that already has a Release is skipped.
+# A version that already has a Release is skipped, and so is a test version with a "-" (for example 1.1.0-beta).
 on:
   push:
     branches: [main]
@@ -19,7 +19,7 @@ jobs:
   release:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Read the version
         id: version
@@ -30,17 +30,18 @@ jobs:
           $xml = [xml](Get-Content src/SettingsSensei.App/SettingsSensei.App.csproj)
           $tag = "v" + ($xml.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
           "tag=$tag" >> $env:GITHUB_OUTPUT
+          if ($tag.Contains("-")) { "exists=true" >> $env:GITHUB_OUTPUT; Write-Host "$tag is a test version: no Release."; exit 0 }
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) { "exists=true" >> $env:GITHUB_OUTPUT; Write-Host "$tag already has a Release." }
           else { "exists=false" >> $env:GITHUB_OUTPUT }
           exit 0
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         if: steps.version.outputs.exists != 'true'
         with:
           dotnet-version: 8.0.x
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: steps.version.outputs.exists != 'true'
         with:
           python-version: "3.12"

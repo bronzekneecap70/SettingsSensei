@@ -25,6 +25,9 @@
         <SolidColorBrush x:Key="GreenTagBrush" Color="#23362F"/>
         <SolidColorBrush x:Key="GoldTagBrush" Color="#3B3124"/>
         <SolidColorBrush x:Key="RedTagBrush" Color="#3E2330"/>
+        <!-- Muted baby blue: a vaporwave accent for labels, gains and Low impact tags -->
+        <SolidColorBrush x:Key="BlueBrush" Color="#9EC4E6"/>
+        <SolidColorBrush x:Key="BlueTagBrush" Color="#22303F"/>
 
         <!-- UI font test: Shojumaru (OFL). To go back, change this line to: Segoe UI -->
         <FontFamily x:Key="UiFont">pack://application:,,,/Assets/Fonts/#Shojumaru</FontFamily>

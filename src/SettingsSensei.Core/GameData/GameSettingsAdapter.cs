@@ -127,7 +127,7 @@ public static class GameSettingsAdapter
         else if (data.AllReadOnly)
             yield return $"Sensei read your settings file ({fileName}) to show \"Current\". It does not change this file.";
         else
-            yield return $"Sensei read your settings file ({fileName}). Select a change and click Apply, or make it in the game yourself.";
+            yield return $"Sensei read your settings file ({fileName}). Select a change and click Apply selected changes, or make it in the game yourself.";
 
         if (data.Config?.Cloud is { } cloud)
             yield return $"{cloud} can put an older settings file back. If a change does not stay, change it in the game.";

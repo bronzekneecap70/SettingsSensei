@@ -83,8 +83,7 @@ public partial class MainWindow : Window
         MonitorMap.UseRequested += m => _hardware.UseMonitor(m);
         MonitorMap.IdentifyRequested += async m => await IdentifyAsync(m);
 
-        var version = Assembly.GetExecutingAssembly().GetName().Version;
-        VersionText.Text = (version is null ? "" : $"Version {version.Major}.{version.Minor}.{version.Build}") +
+        VersionText.Text = $"Version {AppInfo.Version}" +
                            (AppData.CurrentManifest is { } data ? $"  ·  data {data.Version}" : "");
 
         AddSuggestButtons();
@@ -252,7 +251,7 @@ public partial class MainWindow : Window
         else if (_configPath is null || _fileValues is null)
             status = $"Sensei did not find {FileNameOf(_gameData)}. Start the game once, close it, then open the plan again.";
         else
-            status = $"Settings file: {Path.GetFileName(_configPath)}. Select the lines you want Sensei to change, then click Apply. Close the game first.";
+            status = $"Settings file: {Path.GetFileName(_configPath)}. Select the lines you want Sensei to change, then click Apply selected changes. Close the game first.";
 
         _plan.Show(name, shown, status);
         _plan.CanAskToRead = WaitingForReadPermission;
@@ -343,7 +342,7 @@ public partial class MainWindow : Window
         if (GameConfigService.IsRunning(config))
         {
             SenseiDialog.Show(this, $"Close {game} first.",
-                $"{game} is running. A running game can overwrite its settings file. Close it, then click Apply again.");
+                $"{game} is running. A running game can overwrite its settings file. Close it, then click Apply selected changes again.");
             return;
         }
 
@@ -816,8 +815,7 @@ public partial class MainWindow : Window
             Step.Plan => "Your game plan",
             _ => "Your hardware",
         };
-        var v = Assembly.GetExecutingAssembly().GetName().Version;
-        var version = v is null ? "unknown" : $"{v.Major}.{v.Minor}.{v.Build}";
+        var version = AppInfo.Version;
         var windows = $"Windows {Environment.OSVersion.Version}";
         IReadOnlyList<string>? hardware = null;
         if (withHardware)

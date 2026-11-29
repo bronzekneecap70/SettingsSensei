@@ -58,11 +58,7 @@ public partial class SuggestDialog : Window
         return dialog.SentGame;
     }
 
-    private static string Version()
-    {
-        var v = Assembly.GetExecutingAssembly().GetName().Version;
-        return v is null ? "" : $"{v.Major}.{v.Minor}.{v.Build}";
-    }
+    private static string Version() => AppInfo.Version;
 
     private bool ShowProblem(string? problem)
     {

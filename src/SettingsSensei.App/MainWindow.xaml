@@ -63,7 +63,7 @@
                                        Foreground="{StaticResource PinkBrush}" Margin="0,-2,0,0"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="The sensei suggests. You decide." FontSize="11" Foreground="{StaticResource MutedBrush}"
+                    <TextBlock Text="The sensei suggests. You decide." FontSize="11" Foreground="{StaticResource BlueBrush}"
                                TextWrapping="Wrap" Margin="0,10,0,0"/>
                 </StackPanel>
 
@@ -82,7 +82,7 @@
                 </StackPanel>
 
                 <StackPanel x:Name="PathList" DockPanel.Dock="Top" Margin="0,28,0,0">
-                    <TextBlock Text="YOUR PATH" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"/>
+                    <TextBlock Text="YOUR PATH" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,10"/>
 
                     <Border x:Name="Step1" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{StaticResource AccentBrush}">
                         <TextBlock x:Name="StepText1" FontSize="14" Text="1   Your hardware"/>
@@ -316,7 +316,7 @@
                     </UniformGrid>
 
                     <!-- Two presets that Sensei does not recommend: fixed settings, no FPS target -->
-                    <TextBlock Text="Other presets (not recommended)" FontSize="13" Foreground="{StaticResource MutedBrush}"
+                    <TextBlock Text="Other presets (not recommended)" FontSize="13" Foreground="{StaticResource BlueBrush}"
                                Margin="2,18,0,8" TextWrapping="Wrap"/>
                     <UniformGrid Columns="2" Margin="0,0,-12,0">
                         <RadioButton Style="{StaticResource GoalCard}" GroupName="Goal" IsChecked="{Binding IsMeta}">
@@ -389,7 +389,7 @@
                     <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,12" Margin="0,0,0,10"
                             BorderBrush="{StaticResource PurpleBrush}" BorderThickness="1">
                         <StackPanel>
-                            <TextBlock Text="What to expect" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <TextBlock Text="What to expect" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,6"/>
                             <ItemsControl ItemsSource="{Binding Expectations}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -451,12 +451,12 @@
                             <ColumnDefinition Width="0.7*"/>
                             <ColumnDefinition Width="0.8*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="1" Text="Setting" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
-                        <TextBlock Grid.Column="2" Text="Current" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
-                        <TextBlock Grid.Column="3" Text="Suggested" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
-                        <TextBlock Grid.Column="4" Text="Expected gain" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
-                        <TextBlock Grid.Column="5" Text="Impact" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
-                        <TextBlock Grid.Column="6" Text="Depends on" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Grid.Column="1" Text="Setting" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
+                        <TextBlock Grid.Column="2" Text="Current" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
+                        <TextBlock Grid.Column="3" Text="Suggested" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
+                        <TextBlock Grid.Column="4" Text="Expected gain" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
+                        <TextBlock Grid.Column="5" Text="Impact" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
+                        <TextBlock Grid.Column="6" Text="Depends on" FontSize="11" Foreground="{StaticResource BlueBrush}"/>
                     </Grid>
 
                     <ItemsControl ItemsSource="{Binding Items}">
@@ -505,7 +505,7 @@
                                             <TextBlock x:Name="NoteText" Text="{Binding Note}" FontSize="11" Foreground="{StaticResource MutedBrush}"
                                                        TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
-                                        <TextBlock Grid.Column="4" Text="{Binding Gain}" FontSize="12" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding Gain}" FontSize="12" Foreground="{StaticResource BlueBrush}" TextWrapping="Wrap" Margin="0,0,8,0"/>
                                         <Border Grid.Column="5" x:Name="ImpactTag" CornerRadius="8" Padding="7,2" HorizontalAlignment="Left"
                                                 VerticalAlignment="Top" Background="{StaticResource InputBrush}" Cursor="Help"
                                                 ToolTip="{Binding ImpactHelp}" ToolTipService.InitialShowDelay="200">
@@ -545,6 +545,10 @@
                                     <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.High}">
                                         <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource GoldTagBrush}"/>
                                         <Setter TargetName="ImpactText" Property="Foreground" Value="{StaticResource GoldBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.Low}">
+                                        <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource BlueTagBrush}"/>
+                                        <Setter TargetName="ImpactText" Property="Foreground" Value="{StaticResource BlueBrush}"/>
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.Medium}">
                                         <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource GreenTagBrush}"/>
