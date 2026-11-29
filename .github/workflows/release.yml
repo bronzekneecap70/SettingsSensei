@@ -64,7 +64,10 @@ jobs:
       - name: Zip
         if: steps.version.outputs.exists != 'true'
         shell: pwsh
-        run: Compress-Archive -Path out/SettingsSensei.exe -DestinationPath out/SettingsSensei.zip
+        run: |
+          Compress-Archive -Path out/SettingsSensei.exe -DestinationPath out/SettingsSensei.zip
+          # The checksum lets Sensei check a self-update download before he uses it.
+          (Get-FileHash out/SettingsSensei.exe -Algorithm SHA256).Hash.ToLower() | Set-Content -NoNewline out/SettingsSensei.exe.sha256
 
       - name: Create the release
         if: steps.version.outputs.exists != 'true'
@@ -72,6 +75,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "${{ steps.version.outputs.tag }}" out/SettingsSensei.exe out/SettingsSensei.zip
+          gh release create "${{ steps.version.outputs.tag }}" out/SettingsSensei.exe out/SettingsSensei.zip out/SettingsSensei.exe.sha256
           --target "${{ github.sha }}" --title "Settings Sensei ${{ steps.version.outputs.tag }}"
           --notes-file .github/release-notes.md

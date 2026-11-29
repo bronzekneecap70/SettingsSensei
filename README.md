@@ -117,7 +117,7 @@ Short version: **the sensei keeps no secrets, because it collects none.**
 
 | Feature | What is sent |
 |---|---|
-| Update check | Nothing. It only downloads the newest game data through Sensei's relay. |
+| Check for updates | Nothing. It asks Sensei's relay for the newest version number, game data and change log. With **Update now**, it downloads the new SettingsSensei.exe and checks it before use. |
 | PCGamingWiki lookup | Only the game name. |
 | Suggest a game | Only what you type: the game name, launcher, where to buy it and your note, plus the program version. |
 | Suggest a feature | Only what you type: the name and description of your idea, plus the program version. |
@@ -129,8 +129,10 @@ The request relay does not store IP addresses or anything else about you.
 
 ## 🚀 Get started
 
-1. Open the [**Releases**](../../releases) page and download **`SettingsSensei.exe`**.
+1. Open the [**Releases**](../../releases/latest) page and download **`SettingsSensei.exe`**.
 2. Double-click it. You do not need to install anything.
+
+**What's new?** See the [change log](CHANGELOG.md). Sensei can also update himself: click **Check for updates** in the sidebar, then **Update now**.
 
 **Requirements:** Windows 10 or 11 (64-bit).
 
@@ -152,16 +154,6 @@ Settings Sensei is a small free program. It does not have a paid certificate, so
 Windows asks only the first time for each version.
 
 > Only do this for a copy that you got from the Releases page or directly from the friend who gave you Settings Sensei. Never run a copy from another website.
-
-### For the owner: each new release
-
-To make the warnings go away sooner, send each new `SettingsSensei.exe` to Microsoft:
-
-1. Open **microsoft.com/wdsi/filesubmission** and sign in.
-2. Select **Software developer**, then upload the `.exe`.
-3. Select **Incorrectly detected as malware/malicious**. Write: *"Small free tool, SmartScreen warning on download."*
-
-Microsoft often clears the warning for that exact file in a few days. Do this again for each new version. Fewer, bigger releases build trust faster than many small ones.
 
 ---
 

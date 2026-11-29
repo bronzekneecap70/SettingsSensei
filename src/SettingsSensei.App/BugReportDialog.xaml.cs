@@ -83,6 +83,9 @@ public partial class BugReportDialog : Window
             return;
         }
 
+        // A newer version may already fix it: Sensei asks before he sends.
+        if (!await UpdateFlow.CheckBeforeSendAsync(this, DescriptionBox.Text)) return;
+
         IsEnabled = false;
         try
         {

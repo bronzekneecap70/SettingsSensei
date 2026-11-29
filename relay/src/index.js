@@ -5,6 +5,9 @@
 //   POST /report                                  -> a bug report becomes a private GitHub issue
 //   POST /suggest                                 -> a game suggestion becomes a private GitHub issue
 //   POST /idea                                    -> a feature idea becomes a private GitHub issue
+//   GET  /version                                 -> newest program version, its SHA-256 and the change log
+//   GET  /download                                -> redirect to the newest SettingsSensei.exe (for self-update)
+//   GET  /releases                                -> redirect to the newest Release page (manual download)
 //
 // Secrets (set in the Cloudflare dashboard, never in this file):
 //   GITHUB_TOKEN  fine-grained token: Contents read on the code repository, Issues read/write on the inbox
@@ -36,6 +39,9 @@ export default {
       if (request.method === "POST" && url.pathname === "/report") return await post(request, env, "report");
       if (request.method === "POST" && url.pathname === "/suggest") return await post(request, env, "suggest");
       if (request.method === "POST" && url.pathname === "/idea") return await post(request, env, "idea");
+      if (request.method === "GET" && url.pathname === "/version") return await version(env, ctx);
+      if (request.method === "GET" && url.pathname === "/download") return await download(env);
+      if (request.method === "GET" && url.pathname === "/releases") return Response.redirect(`https://github.com/${codeRepo(env)}/releases/latest`, 302);
       if (request.method === "GET" && url.pathname === "/") return text("Settings Sensei relay. Nothing to see here.", 200);
       return text("Not found.", 404);
     } catch {
@@ -71,6 +77,71 @@ async function data(url, env, ctx) {
   });
   ctx.waitUntil(cache.put(key, response.clone()));
   return response;
+}
+
+// ---------- Program updates ----------
+
+const EXE_NAME = "SettingsSensei.exe";
+const VERSION_CACHE_SECONDS = 600;
+
+function codeRepo(env) {
+  return env.DATA_REPO || env.GITHUB_REPO;
+}
+
+async function latestRelease(env) {
+  const answer = await fetch(`https://api.github.com/repos/${codeRepo(env)}/releases/latest`, {
+    headers: github(env, "application/vnd.github+json"),
+  });
+  if (!answer.ok) return null;
+  return await answer.json();
+}
+
+async function version(env, ctx) {
+  const cache = caches.default;
+  const key = new Request("https://relay.cache/version");
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  const release = await latestRelease(env);
+  if (!release || typeof release.tag_name !== "string") return text("No release yet.", 404);
+  const exe = (release.assets || []).find(a => a.name === EXE_NAME);
+  let digest = exe && typeof exe.digest === "string" && exe.digest.startsWith("sha256:") ? exe.digest.slice(7) : null;
+  if (!digest) {
+    // Fallback: the release workflow also uploads SettingsSensei.exe.sha256.
+    const file = (release.assets || []).find(a => a.name === EXE_NAME + ".sha256");
+    if (file && typeof file.browser_download_url === "string") {
+      const answer = await fetch(file.browser_download_url);
+      const match = answer.ok ? (await answer.text()).toLowerCase().match(/[0-9a-f]{64}/) : null;
+      digest = match ? match[0] : null;
+    }
+  }
+
+  let changelog = null;
+  const log = await fetch(`https://api.github.com/repos/${codeRepo(env)}/contents/changelog.json?ref=main`, {
+    headers: github(env, "application/vnd.github.raw+json"),
+  });
+  if (log.ok) {
+    try { changelog = JSON.parse(await log.text()); } catch { changelog = null; }
+  }
+
+  const body = JSON.stringify({
+    version: release.tag_name.replace(/^v/, ""),
+    sha256: digest,
+    size: exe ? exe.size : null,
+    changelog,
+  });
+  const response = new Response(body, {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${VERSION_CACHE_SECONDS}` },
+  });
+  ctx.waitUntil(cache.put(key, response.clone()));
+  return response;
+}
+
+async function download(env) {
+  const release = await latestRelease(env);
+  const exe = release && (release.assets || []).find(a => a.name === EXE_NAME);
+  if (!exe || typeof exe.browser_download_url !== "string") return text("No download yet.", 404);
+  return Response.redirect(exe.browser_download_url, 302);
 }
 
 // ---------- Reports and suggestions ----------

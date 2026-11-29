@@ -1,0 +1,27 @@
+# Change log
+
+All changes to Settings Sensei. The newest version is first.
+Download the newest version from the [Releases](../../releases/latest) page.
+
+## 1.1.0 (unreleased)
+
+- New tab: Can I run it? Check how well your PC runs a game before you buy it. Sensei's games, or any game through PCGamingWiki (minimum and recommended requirements).
+- New goals: Meta (only pro settings) and Highest quality (every setting at maximum). Sensei warns that they are not recommended.
+- Game plan: a ? icon on every line that Sensei cannot read or change. Hover over it to see why. A check mark shows lines that already have the suggested value.
+- Game plan: Tick is now Select. The Apply selected changes button is at the bottom right, next to Back.
+- Your path: click a step to go straight to it. Your path shows only on the Game plan tab.
+- Pick a goal: ? help for upscaling Balanced, a smaller box for your own target FPS, and estimates shown with ~.
+- Before you send a bug report, game suggestion or idea, Sensei checks for a newer version and for changes that possibly already fix it.
+- Sensei can update himself after you say yes. If he cannot, he tells you why and shows the download page.
+- Check for updates also checks for a newer program version.
+- Suggest this game is no longer on the Pick a game bar. Use Suggest a game in the sidebar.
+- Colors: muted baby blue accents, muted pink Current values, light text in every dialog.
+- Fixed: sidebar button text was cut off (for example the last letter of Check for updates).
+
+## 1.0.0 (2026-11-29)
+
+- First release: hardware scan, game finder, goals (Frame rate, Middle, Quality), game plan with Apply and Restore backup.
+- Anti-cheat check (report only).
+- Read my settings for League of Legends, World of Warcraft, Roblox and Honkai: Star Rail.
+- PCGamingWiki tips for games without Sensei data.
+- Report a bug, Suggest a game, Suggest a feature and Check for updates through Sensei's relay.

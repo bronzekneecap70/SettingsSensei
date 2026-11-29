@@ -21,6 +21,7 @@ public partial class App : Application
         }
 
         DispatcherUnhandledException += OnUnhandledException;
+        ProgramUpdate.CleanUpAfterUpdate();
         base.OnStartup(e);
     }
 

@@ -839,15 +839,20 @@ public partial class MainWindow : Window
 
     private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
     {
-        if (!AskRelay("check for newer game data")) return;
+        if (!AskRelay("check for a newer Sensei and newer game data")) return;
         UpdateButton.IsEnabled = false;
         try
         {
+            // First the program itself, then the game data.
+            if (await ProgramUpdate.CheckAsync() is { } program && ProgramUpdate.IsNewer(program)
+                && await UpdateFlow.OfferAsync(this, program))
+                return; // Sensei is starting again
+
             var remote = await DataUpdate.CheckAsync();
             if (remote is null)
             {
                 SenseiDialog.Show(this, "Sensei is up to date.",
-                    $"You have the newest game data (data {AppData.CurrentManifest?.Version ?? 0}).");
+                    $"You have the newest game data (data {AppData.CurrentManifest?.Version ?? 0}) for Settings Sensei {AppInfo.Version}.");
                 return;
             }
             var count = DataUpdate.FilesToDownload(remote).Count;

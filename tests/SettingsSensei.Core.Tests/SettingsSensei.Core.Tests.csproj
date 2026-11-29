@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\SettingsSensei.Core\SettingsSensei.Core.csproj" />
     <None Include="..\..\data\**\*.json" Link="data\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\changelog.json" Link="changelog.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

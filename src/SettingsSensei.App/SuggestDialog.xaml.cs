@@ -107,6 +107,10 @@ public partial class SuggestDialog : Window
 
         if (!_askOnline(this, what)) return;
 
+        // A newer version may already have it: Sensei asks before he sends.
+        var message = _kind == Kind.Game ? GameBox.Text + " " + NoteBox.Text : IdeaTitleBox.Text + " " + IdeaBox.Text;
+        if (!await UpdateFlow.CheckBeforeSendAsync(this, message)) return;
+
         IsEnabled = false;
         try
         {
