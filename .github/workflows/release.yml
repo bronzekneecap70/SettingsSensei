@@ -1,0 +1,48 @@
+name: Release
+
+# Push a tag like v1.0.0: GitHub builds the program, runs the tests and makes a Release
+# with SettingsSensei.exe and SettingsSensei.zip.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build icon
+        working-directory: assets
+        run: |
+          pip install pillow
+          python make_icon.py
+
+      - name: Test core logic
+        run: dotnet run --project tests/SettingsSensei.Core.Tests -c Release
+
+      - name: Publish portable exe
+        run: dotnet publish src/SettingsSensei.App -c Release -o out
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path out/SettingsSensei.exe -DestinationPath out/SettingsSensei.zip
+
+      - name: Create the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}" out/SettingsSensei.exe out/SettingsSensei.zip
+          --title "Settings Sensei ${{ github.ref_name }}" --notes-file .github/release-notes.md
