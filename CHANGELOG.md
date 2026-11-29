@@ -3,9 +3,9 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-11-29)
 
-- New: the Online / Offline button (top left). The first start is Offline. Click it to go Online, and Sensei remembers your choice the next time. When Offline, or without internet, he makes no connections and uses his own game data. The yes pop-ups for PCGamingWiki and the relay are gone.
+- New: the Online / Offline button (top left). Every new download starts Offline. Click it to go Online, and that copy of Sensei remembers your choice. When Offline, or without internet, he makes no connections and uses his own game data. The yes pop-ups for PCGamingWiki and the relay are gone.
 - When Online, Sensei checks for a newer version once when he starts. He downloads nothing without your yes.
 - New games: Rainbow Six Siege X, Cyberpunk 2077, Crimson Desert, SMITE 2, SMITE, Starfield, Fallout 76, Fallout 3, The Elder Scrolls IV: Oblivion Remastered, The Elder Scrolls V: Skyrim (2011) and The Elder Scrolls III: Morrowind.
 - Call of Duty: each title in the Call of Duty app is now its own game (Modern Warfare 4, Black Ops 7, Black Ops 6, Warzone, Modern Warfare III, Modern Warfare II). After Read my settings, Sensei reads 12 lines for Modern Warfare 4 and Warzone, 9 lines for Modern Warfare III and II, and the texture resolution for Black Ops. He never changes Call of Duty files.

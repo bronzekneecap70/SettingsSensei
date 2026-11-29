@@ -58,7 +58,7 @@ A clear table shows what to change, what you gain, and in what order:
 | Frame generation | Off | On | +60–80% FPS, slightly more lag | Very high | Upscaling on |
 
 - **Current** is what your game uses now. If Sensei cannot read the game's settings, you see *"Not read"*. Point at it to see why.
-- **Apply:** select the lines you want and click **Apply**. Lines without a select box are changed in the game yourself.
+- **Apply:** select the lines you want and click **Apply selected changes**. Lines without a select box are changed in the game yourself.
 - **Impact** goes from *Very high* to *Very low*, so you can start with the changes that matter most.
 - **Depends on** tells you which changes must come first or go together.
 
@@ -74,6 +74,20 @@ A clear table shows what to change, what you gain, and in what order:
 - **Quality goal:** the best picture at 120 FPS or more, or at your monitor's refresh rate if it is lower. Ray tracing and frame generation only when the game stays smooth.
 - **In-game settings only.** No Windows tweaks, no BIOS, no driver or monitor changes. Not even as suggestions. The one exception is the anti-cheat check below, and it only reports.
 - **You decide.** Sensei changes a game's settings file only after you select lines and click **Apply**, only while the game is closed, and always with a backup first.
+
+---
+
+## 🔎 Can I run it?
+
+Check how well a PC runs a game **before you buy it**.
+
+- Type a game in the search box. The list shows the release year and the publisher. Sensei's own games run at once, offline. When Sensei is Online, any other game comes from PCGamingWiki.
+- Each goal shows a color: 🟢 **green** reaches the target, 🟡 **yellow** is 60 FPS or more but under the target, 🔴 **red** is under 60 FPS. Hover over a goal to see which target Sensei uses and why.
+- **Make your own target** is optional. Leave it empty to use Sensei's targets.
+- **Change detected hardware** checks a different PC, for example a friend's. Type any part of a name (such as *1080*) and pick from the list. Parts you do not change use your scan. Naming and saving that PC is optional, and it stays on your computer.
+- Master RAMen peeks up in the middle of the tab and reacts to the result.
+
+It is an estimate, not a promise.
 
 ---
 
@@ -113,7 +127,7 @@ Short version: **the sensei keeps no secrets, because it collects none.**
 - ❌ No account, no ads, no tracking.
 - ❌ It never sends your hardware info, your game list, your user name, or your PC name.
 - ❌ It never asks for admin rights unless you start the anti-cheat Deep check, and it never changes anything with them.
-- ✅ **You control the network with one button.** The button at the top left shows **Online** (green) or **Offline** (pastel red). Sensei starts Offline the first time. Click the button to go Online, and he remembers your choice the next time you open him. When he is Offline, or when there is no internet connection, he makes no connections at all and uses only his own game data.
+- ✅ **You control the network with one button.** The button at the top left shows **Online** (green) or **Offline** (pastel red). Every new download of Sensei starts **Offline**. Click the button to go Online, and that copy of Sensei remembers your choice the next time you open it. When he is Offline, or when there is no internet connection, he makes no connections at all and uses only his own game data.
 - ✅ When Online, Sensei checks for a newer version once when he starts. He downloads nothing without your yes, and nothing is sent without your click on **Send**.
 - ✅ Online, Sensei connects only for these:
 

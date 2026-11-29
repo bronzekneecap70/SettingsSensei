@@ -1,9 +1,18 @@
 ## 🥋 Settings Sensei
 
-Free portable Windows program that tells you which in-game graphics settings to change for more FPS or a better picture. It changes a game's settings only when you tick lines and click **Apply**, and it saves a backup first.
+Free portable Windows program that tells you which in-game graphics settings to change for more FPS or a better picture. It changes a game's settings only when you select lines and click **Apply selected changes**, and it saves a backup first.
+
+### New in 1.1.0
+- **Can I run it?** tab: check any game before you buy it. Search with auto-fill, green / yellow / red results, your own target, and a different PC's parts.
+- **Online / Offline** button. Every new download starts Offline.
+- **Sensei updates himself** after your yes, and checks for a newer version before you send a report.
+- **New games:** Rainbow Six Siege X, Cyberpunk 2077, Crimson Desert, SMITE 2, SMITE, Starfield, Fallout 76, Fallout 3, Oblivion Remastered, Skyrim (2011), Morrowind, and every Call of Duty in the Call of Duty app (42 games).
+- **Meta** and **Highest quality** goals (not recommended), hover help for targets, and many fixes.
+
+Full list: [CHANGELOG.md](https://github.com/bronzekneecap70/SettingsSensei/blob/main/CHANGELOG.md)
 
 ### Download
-- **SettingsSensei.exe**: double-click it. No install.
+- **SettingsSensei.exe**: double-click it. No install. Put it in a folder of your choice (for example Documents) so Sensei can update himself.
 - **SettingsSensei.zip**: the same program in a .zip. Use it if your browser or chat app blocks .exe files.
 
 Windows 10 or 11, 64-bit.
