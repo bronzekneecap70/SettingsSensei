@@ -62,22 +62,43 @@ public static class CanRunPageTests
         Assert.Equal(2, titles.Count);
         Assert.Equal("Cyberpunk 2077", titles[0]);
 
-        var details = PcgwSearch.ParseDetails("""
-            {"cargoquery":[{"title":{"Page":"Cyberpunk 2077","Released":"2020-12-10;2023-09-26","Publishers":"Company:CD Projekt,Company:Other"}},
-                           {"title":{"Page":"No Data","Released":"","Publishers":""}}]}
-            """);
-        Assert.Equal(2020, details["Cyberpunk 2077"].Year ?? 0);
-        Assert.Equal("CD Projekt", details["Cyberpunk 2077"].Publisher ?? "");
-        Assert.True(details["No Data"].Year is null && details["No Data"].Publisher is null, "empty fields");
         Assert.Equal(0, PcgwSearch.ParseTitles("not json").Count);
-        Assert.Equal(0, PcgwSearch.ParseDetails("{\"error\":1}").Count);
     }
 
-    public static void DetailsUrlSendsOnlyTitles()
+    public static void ReadsYearAndPublisherFromTheInfobox()
     {
-        var url = PcgwSearch.DetailsUrl(new[] { "Cyberpunk 2077", "Bad \"Title\"" });
+        const string wiki = "{{Infobox game\n|developers   = \n{{Infobox game/row/developer|CD Projekt Red}}\n" +
+                            "|publishers   = \n{{Infobox game/row/publisher|CD Projekt}}\n|release dates= \n" +
+                            "{{Infobox game/row/date|PlayStation 4|1 Jan 2019}}\n{{Infobox game/row/date|Windows|December 10, 2020}}\n}}";
+        var (year, publisher) = PcgwSearch.FromWikitext(wiki);
+        Assert.Equal(2020, year ?? 0);
+        Assert.Equal("CD Projekt", publisher ?? "");
+
+        // No publisher: the developer. Answer in the API format.
+        var json = """{"query":{"pages":{"1":{"title":"Cyber Agent","revisions":[{"slots":{"main":{"*":"{{Infobox game/row/developer|BambuseaeGames}}\n|publishers   = \n{{Infobox game/row/date|Windows|9 Jun 2020}}"}}}]}}}}""";
+        var parsed = PcgwSearch.ParseInfobox(json);
+        Assert.Equal(2020, parsed.Year ?? 0);
+        Assert.Equal("BambuseaeGames", parsed.Publisher ?? "");
+        Assert.True(PcgwSearch.ParseInfobox("{}").Year is null, "empty answer");
+    }
+
+    public static void InfoboxUrlSendsOnlyTheTitle()
+    {
+        var url = PcgwSearch.InfoboxUrl("Cyberpunk 2077");
         Assert.True(url.StartsWith(PcgwInfo.Site), "only PCGamingWiki");
-        Assert.True(url.Contains("Cyberpunk%202077") && !url.Contains("Bad"), "titles with quotes are left out");
+        Assert.True(url.Contains("Cyberpunk%202077") && url.Contains("rvsection=0") && !url.Contains("cargo"), "one page, section 0, no Cargo");
+    }
+
+    public static void WildcardFindsParts()
+    {
+        var gpus = new[] { "NVIDIA GeForce RTX 4070 (12 GB)", "NVIDIA GeForce GTX 1080 Ti (11 GB)", "NVIDIA GeForce GTX 1080 (8 GB)", "AMD Radeon RX 7800 XT (16 GB)" };
+        var hits = SettingsSensei.Core.Support.OptionSearch.Filter(gpus, "1080");
+        Assert.Equal(2, hits.Count);
+        Assert.Equal("NVIDIA GeForce GTX 1080 (8 GB)", hits[0]);
+        Assert.Equal("AMD Radeon RX 7800 XT (16 GB)", SettingsSensei.Core.Support.OptionSearch.Filter(gpus, "7800xt")[0]);
+        Assert.Equal("NVIDIA GeForce RTX 4070 (12 GB)", SettingsSensei.Core.Support.OptionSearch.Filter(gpus, "rtx 70")[0]);
+        Assert.Equal(0, SettingsSensei.Core.Support.OptionSearch.Filter(gpus, "voodoo").Count);
+        Assert.Equal("144 Hz", SettingsSensei.Core.Support.OptionSearch.Filter(new[] { "60 Hz", "144 Hz", "240 Hz" }, "144")[0]);
     }
 
     public static void EveryGameHasYearAndPublisher()

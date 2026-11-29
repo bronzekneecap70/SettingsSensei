@@ -5,25 +5,28 @@
              IsHitTestVisible="False" Focusable="False">
 
     <!-- Master RAMen, chest up, in the middle of the "Can I run it?" tab. His speech bubble is on his right. -->
-    <Grid x:Name="Root" Visibility="Hidden" RenderTransformOrigin="0.5,1">
-        <Grid.RenderTransform>
-            <TransformGroup>
-                <ScaleTransform x:Name="Zoom" ScaleX="1" ScaleY="1"/>
-                <TranslateTransform x:Name="Move" X="0" Y="0"/>
-            </TransformGroup>
-        </Grid.RenderTransform>
+    <!-- The spacer column is as wide as the bubble, so Sensei himself stands in the middle. -->
+    <Grid x:Name="Root" Visibility="Hidden">
         <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="Spacer" Width="0"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
 
-        <c:BustSprite x:Name="Sprite" Grid.Column="0" Scale="5" VerticalAlignment="Bottom">
-            <c:BustSprite.RenderTransform>
-                <TranslateTransform x:Name="Bob" Y="0"/>
-            </c:BustSprite.RenderTransform>
-        </c:BustSprite>
+        <Grid Grid.Column="1" VerticalAlignment="Bottom">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="Move" Y="0"/>
+            </Grid.RenderTransform>
+            <c:BustSprite x:Name="Sprite" Scale="5" VerticalAlignment="Bottom">
+                <c:BustSprite.RenderTransform>
+                    <TranslateTransform x:Name="Bob" Y="0"/>
+                </c:BustSprite.RenderTransform>
+            </c:BustSprite>
+        </Grid>
+        <!-- Smoke puff when he leaves -->
+        <c:BustSprite x:Name="Smoke" Grid.Column="1" Scale="5" VerticalAlignment="Bottom" Frame="smoke1" Visibility="Hidden"/>
 
-        <Grid x:Name="Bubble" Grid.Column="1" VerticalAlignment="Top" Margin="0,24,0,0" Visibility="Collapsed"
+        <Grid x:Name="Bubble" Grid.Column="2" VerticalAlignment="Top" Margin="0,24,0,0" Visibility="Collapsed"
               RenderTransformOrigin="0,0.3">
             <Grid.RenderTransform>
                 <ScaleTransform x:Name="BubbleScale" ScaleX="1" ScaleY="1"/>

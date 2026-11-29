@@ -81,6 +81,8 @@ EYES = {
     "blink": ([(5, 2), (6, 2), (7, 2)], [(11, 2), (12, 2), (13, 2)]),
     "happy": ([(4, 2), (5, 1), (6, 0), (7, 1), (8, 2)], [(10, 2), (11, 1), (12, 0), (13, 1), (14, 2)]),
     "sad":   ([(4, 1), (5, 1), (6, 2), (7, 2), (8, 3)], [(10, 3), (11, 2), (12, 2), (13, 1), (14, 1)]),
+    "lookL": ([(4, 2), (5, 2), (6, 2), (4, 1), (5, 1), (6, 1)], [(10, 2), (11, 2), (12, 2), (10, 1), (11, 1), (12, 1)]),
+    "lookR": ([(6, 2), (7, 2), (8, 2), (6, 1), (7, 1), (8, 1)], [(12, 2), (13, 2), (14, 2), (12, 1), (13, 1), (14, 1)]),
     "soso":  ([(5, 2), (6, 2), (7, 2)], [(10, 2), (11, 1), (12, 0), (13, 1), (14, 2)]),
 }
 
@@ -142,6 +144,12 @@ def arm(c: Canvas, pose: str, tilt: int = 0):
             c.r(38, 31, 44, 34, "S"); c.r(38, 34, 44, 34, "s"); c.r(39, 29, 40, 30, "S")
         else:           # little-finger side up
             c.r(38, 33, 44, 36, "S"); c.r(38, 36, 44, 36, "s"); c.r(43, 31, 44, 32, "S")
+    elif pose == "grip":      # both hands on the floor edge (row 18): he peeks up and pulls himself up
+        for x0 in (6, 36):
+            c.r(x0 + 1, 19, x0 + 5, 24, "W"); c.r(x0 + 5, 19, x0 + 5, 24, "w")   # sleeves
+            c.r(x0, 15, x0 + 6, 18, "S"); c.r(x0, 18, x0 + 6, 18, "s")           # hands flat on the floor
+            for f in range(x0, x0 + 7, 2):
+                c.p(f, 15, "s")                                                 # finger gaps
     elif pose == "chin":      # hand on the mustache: thinking
         c.r(29, 29, 35, 36, "W"); c.r(35, 29, 35, 36, "w")
         c.r(27, 25, 31, 28, "S"); c.r(31, 25, 31, 28, "s")
@@ -187,6 +195,29 @@ def frame(dx=0, dy=0, eyes="open", eye_color="V", mouth="closed", pose=None, til
     return ["".join(row) for row in c.g]
 
 
+def smoke(step: int):
+    """A pixel smoke puff over the whole frame: 0 small, 1 big, 2 breaking up, 3 last wisps."""
+    c = Canvas()
+    puffs = {
+        0: [(24, 30, 7), (16, 34, 5), (32, 34, 5)],
+        1: [(24, 24, 11), (12, 30, 9), (36, 30, 9), (18, 14, 8), (31, 14, 8), (24, 38, 9)],
+        2: [(10, 24, 7), (38, 24, 7), (16, 10, 6), (33, 9, 6), (24, 40, 6), (24, 22, 5)],
+        3: [(6, 18, 3), (42, 16, 3), (14, 5, 3), (36, 4, 2), (24, 44, 3)],
+    }[step]
+    for cx, cy, rad in puffs:
+        for y in range(cy - rad, cy + rad + 1):
+            for x in range(cx - rad, cx + rad + 1):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= rad * rad:
+                    c.p(x, y, "W")
+    for cx, cy, rad in puffs:     # lavender shade on the lower right of each puff
+        for y in range(cy, cy + rad + 1):
+            for x in range(cx, cx + rad + 1):
+                if rad * rad * 0.45 <= (x - cx) ** 2 + (y - cy) ** 2 <= rad * rad and c.g[y % H][x % W] == "W":
+                    c.p(x, y, "w")
+    outline(c)
+    return ["".join(row) for row in c.g]
+
+
 FRAMES = {
     # neutral
     "idle": frame(),
@@ -202,6 +233,15 @@ FRAMES = {
     # yellow: "yes, but...": the hand rocks
     "soso0": frame(eyes="soso", eye_color="Y", mouth="open", pose="flat", tilt=0),
     "soso1": frame(eyes="soso", eye_color="Y", mouth="closed", pose="flat", tilt=1),
+    # arrival: peeks up from the floor, looks left and right, then pulls himself up
+    "grip": frame(pose="grip"),
+    "peekL": frame(eyes="lookL", pose="grip"),
+    "peekR": frame(eyes="lookR", pose="grip"),
+    # leaving: smoke puff (drawn over him)
+    "smoke0": smoke(0),
+    "smoke1": smoke(1),
+    "smoke2": smoke(2),
+    "smoke3": smoke(3),
     # red: low shoulders, head shakes slowly, sad eyes
     "sad0": frame(dx=-1, dy=2, eyes="sad", eye_color="C", mouth="open", drop=1, tear=0),
     "sad1": frame(dx=1, dy=2, eyes="sad", eye_color="C", mouth="closed", drop=1, tear=2),

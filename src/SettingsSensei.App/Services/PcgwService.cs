@@ -58,13 +58,14 @@ public static class PcgwService
         var titles = PcgwSearch.ParseTitles(await Http.GetStringAsync(PcgwSearch.TitlesUrl(text.Trim()), cancel));
         if (titles.Count == 0) return Array.Empty<GameSuggestion>();
 
-        IReadOnlyDictionary<string, (int? Year, string? Publisher)> details;
-        try { details = PcgwSearch.ParseDetails(await Http.GetStringAsync(PcgwSearch.DetailsUrl(titles), cancel)); }
-        catch (HttpRequestException) { details = new Dictionary<string, (int?, string?)>(); } // names still help
+        // One small request per title (the top of the page), in parallel. A failed one only loses its year and publisher.
+        var details = await Task.WhenAll(titles.Select(async t =>
+        {
+            try { return PcgwSearch.ParseInfobox(await Http.GetStringAsync(PcgwSearch.InfoboxUrl(t), cancel)); }
+            catch (HttpRequestException) { return ((int?)null, (string?)null); }
+        }));
 
-        return titles.Select(t => details.TryGetValue(t, out var d)
-                ? new GameSuggestion(t, d.Year, d.Publisher, null)
-                : new GameSuggestion(t, null, null, null))
+        return titles.Select((t, i) => new GameSuggestion(t, details[i].Item1, details[i].Item2, null))
             .ToList();
     }
 }

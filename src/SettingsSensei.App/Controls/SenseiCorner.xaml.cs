@@ -66,6 +66,52 @@ public partial class SenseiCorner : UserControl
         Root.Visibility = Visibility.Hidden;
     }
 
+    /// <summary>Sensei falls through the floor (smooth, faster and faster). He stays away until he comes back.</summary>
+    public async Task FallAsync()
+    {
+        _bounce.Stop();
+        Bob.Y = 0;
+        if (Animate && Root.Visibility == Visibility.Visible)
+        {
+            var done = new TaskCompletionSource();
+            var fall = new System.Windows.Media.Animation.DoubleAnimation(0, ActualHeight + 40, TimeSpan.FromMilliseconds(380))
+            {
+                EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseIn },
+            };
+            fall.Completed += (_, _) => done.TrySetResult();
+            Hop.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, fall);
+            await done.Task;
+        }
+        Root.Visibility = Visibility.Hidden;
+        Hop.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, null);
+        Hop.Y = 0;
+    }
+
+    /// <summary>Sensei appears in his corner behind a puff of smoke.</summary>
+    public async Task PuffInAsync()
+    {
+        Hop.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, null);
+        Hop.Y = 0;
+        Root.Opacity = 1;
+        if (!Animate)
+        {
+            Root.Visibility = Visibility.Visible;
+            return;
+        }
+        Sprite.Visibility = Visibility.Hidden;
+        Bubble.Visibility = Visibility.Collapsed;
+        Puff.Visibility = Visibility.Visible;
+        Root.Visibility = Visibility.Visible;
+        Puff.Frame = "smoke0"; await Task.Delay(70);
+        Puff.Frame = "smoke1"; await Task.Delay(100);
+        Sprite.Visibility = Visibility.Visible;   // he is back behind the smoke
+        await Task.Delay(90);
+        Puff.Frame = "smoke2"; await Task.Delay(110);
+        Puff.Frame = "smoke3"; await Task.Delay(110);
+        Puff.Visibility = Visibility.Hidden;
+        _bounce.Start();
+    }
+
     /// <summary>Sensei drops back into his corner.</summary>
     public async Task ComeBackAsync()
     {

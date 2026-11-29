@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using SettingsSensei.App.Art;
 using SettingsSensei.Core.Plan;
 
 namespace SettingsSensei.App.Controls;
@@ -10,20 +12,14 @@ namespace SettingsSensei.App.Controls;
 public enum BustMood { Neutral, Thinking, Green, Yellow, Red }
 
 /// <summary>
-/// Master RAMen, chest up. He jumps in from the corner to the middle of the tab (8-bit steps), and jumps back
-/// when the user leaves the tab. Each result has its own action: green = staff raised and nodding,
+/// Master RAMen, chest up, at the bottom center of the "Can I run it?" tab (about half its height).
+/// Arrival: he peeks up from the floor, looks left and right, then pulls himself up (smooth, eased movement).
+/// Leaving: he disappears in a puff of smoke. Each result has its own action: green = staff raised and nodding,
 /// yellow = "yes, but" with a rocking hand, red = sad eyes and a slow head shake.
 /// When Windows animations are turned off, he appears and leaves at once and does not move.
 /// </summary>
 public partial class SenseiBust : UserControl
 {
-    // Jump path from the bottom-right corner to the middle: (x offset, y offset, scale) per step.
-    private static readonly (double X, double Y, double S)[] JumpIn =
-    {
-        (520, 120, 0.35), (430, -40, 0.45), (330, -130, 0.58), (230, -160, 0.70),
-        (140, -130, 0.82), (60, -60, 0.93), (0, 0, 1.0), (0, 10, 1.03), (0, 0, 1.0),
-    };
-
     private static readonly double[] PopSteps = { 0.55, 0.85, 1.06, 1.0 };
 
     private readonly DispatcherTimer _anim = new();
@@ -33,7 +29,8 @@ public partial class SenseiBust : UserControl
     private BustMood _mood = BustMood.Neutral;
     private int _tick;
     private int _popStep;
-    private int _jumpVersion;
+    private int _version;
+    private bool _arriving;
 
     public SenseiBust()
     {
@@ -42,6 +39,7 @@ public partial class SenseiBust : UserControl
         _type.Tick += OnTypeTick;
         _pop.Tick += OnPopTick;
         Unloaded += (_, _) => { _anim.Stop(); _type.Stop(); _pop.Stop(); };
+        FitTo(500);
     }
 
     private static bool Animate => SystemParameters.ClientAreaAnimation;
@@ -50,56 +48,106 @@ public partial class SenseiBust : UserControl
 
     private bool Typing => _type.IsEnabled || _pop.IsEnabled;
 
-    /// <summary>Jumps from the bottom-right corner to the middle.</summary>
+    private double SpriteHeight => SenseiBustArt.Height * Sprite.Scale;
+
+    /// <summary>The height Sensei takes on the tab (for the space above him).</summary>
+    public double StandingHeight => SpriteHeight;
+
+    /// <summary>Sizes Sensei to about half of the tab's height, at a whole-number scale (crisp pixels).</summary>
+    public void FitTo(double tabHeight)
+    {
+        var scale = Math.Max(4, Math.Floor(tabHeight * 0.5 / SenseiBustArt.Height));
+        if (scale == Sprite.Scale) return;
+        Sprite.Scale = Smoke.Scale = scale;
+        var px = scale >= 10 ? 3.0 : 2.0;
+        BubbleText.PixelSize = px;
+        BubbleText.Width = px >= 3 ? 420 : 300;
+        Spacer.Width = new GridLength(BubbleText.Width + 48);
+        Bubble.Margin = new Thickness(0, scale * 4, 0, 0);
+        if (!IsIn) SetY(SpriteHeight);
+    }
+
+    // ---------- Smooth movement ----------
+
+    private void SetY(double y)
+    {
+        Move.BeginAnimation(TranslateTransform.YProperty, null);
+        Move.Y = y;
+    }
+
+    private Task Slide(double to, int ms, IEasingFunction? ease)
+    {
+        var done = new TaskCompletionSource();
+        var animation = new DoubleAnimation(to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = ease, FillBehavior = FillBehavior.HoldEnd };
+        animation.Completed += (_, _) => done.TrySetResult();
+        Move.BeginAnimation(TranslateTransform.YProperty, animation);
+        return done.Task;
+    }
+
+    /// <summary>Peeks up from the floor, looks left and right, then pulls himself up.</summary>
     public async Task EnterAsync()
     {
-        var version = ++_jumpVersion;
+        var version = ++_version;
+        _anim.Stop();
+        Bubble.Visibility = Visibility.Collapsed;
+        Smoke.Visibility = Visibility.Hidden;
+        Sprite.Visibility = Visibility.Visible;
         Root.Visibility = Visibility.Visible;
-        SetMood(BustMood.Neutral);
-        if (Animate)
+        if (!Animate)
         {
-            Sprite.Frame = "cheer1";  // crouched: the jump looks like a jump
-            foreach (var (x, y, s) in JumpIn)
-            {
-                if (version != _jumpVersion) return;
-                Place(x, y, s);
-                await Task.Delay(40);
-            }
+            SetY(0);
+            SetMood(BustMood.Neutral);
+            return;
         }
-        Place(0, 0, 1);
-        Sprite.Frame = "idle";
+
+        _arriving = true;
+        try
+        {
+            var h = SpriteHeight;
+            SetY(h);
+            Sprite.Frame = "grip";
+            // Only the top of his head and his hands on the floor edge show (row 18 of 48 is the floor).
+            await Slide(h * 30 / 48, 420, new CubicEase { EasingMode = EasingMode.EaseOut });
+            if (version != _version) return;
+            Sprite.Frame = "peekL"; await Task.Delay(320); if (version != _version) return;
+            Sprite.Frame = "peekR"; await Task.Delay(320); if (version != _version) return;
+            Sprite.Frame = "grip"; await Task.Delay(120); if (version != _version) return;
+            // Pull up: a strong push, a small overshoot, then he settles.
+            await Slide(-Sprite.Scale * 3, 520, new CubicEase { EasingMode = EasingMode.EaseOut });
+            if (version != _version) return;
+            Sprite.Frame = "idle";
+            await Slide(0, 220, new QuadraticEase { EasingMode = EasingMode.EaseInOut });
+        }
+        finally { _arriving = false; }
+        if (version != _version) return;
+        SetMood(_mood);
     }
 
-    /// <summary>Jumps back to the bottom-right corner and goes away.</summary>
+    /// <summary>Disappears in a puff of smoke.</summary>
     public async Task LeaveAsync()
     {
-        var version = ++_jumpVersion;
+        var version = ++_version;
         if (!IsIn) return;
         _anim.Stop(); _type.Stop(); _pop.Stop();
-        Bubble.Visibility = Visibility.Collapsed;
         if (Animate)
         {
-            Sprite.Frame = "cheer1";
-            for (var i = JumpIn.Length - 3; i >= 0; i--)
-            {
-                if (version != _jumpVersion) return;
-                var (x, y, s) = JumpIn[i];
-                Place(x, y, s);
-                Root.Opacity = 0.3 + 0.7 * i / (JumpIn.Length - 3);
-                await Task.Delay(35);
-            }
+            Smoke.Visibility = Visibility.Visible;
+            Smoke.Frame = "smoke0"; await Task.Delay(70); if (version != _version) return;
+            Smoke.Frame = "smoke1"; await Task.Delay(90); if (version != _version) return;
+            Sprite.Visibility = Visibility.Hidden;      // he is gone behind the smoke
+            Bubble.Visibility = Visibility.Collapsed;
+            await Task.Delay(110); if (version != _version) return;
+            Smoke.Frame = "smoke2"; await Task.Delay(110); if (version != _version) return;
+            Smoke.Frame = "smoke3"; await Task.Delay(110); if (version != _version) return;
         }
-        if (version != _jumpVersion) return;
         Root.Visibility = Visibility.Hidden;
-        Root.Opacity = 1;
-        Place(0, 0, 1);
+        Smoke.Visibility = Visibility.Hidden;
+        Sprite.Visibility = Visibility.Visible;
+        Bubble.Visibility = Visibility.Collapsed;
+        SetY(SpriteHeight);
     }
 
-    private void Place(double x, double y, double s)
-    {
-        Move.X = x; Move.Y = y;
-        Zoom.ScaleX = Zoom.ScaleY = s;
-    }
+    // ---------- Speech and moods ----------
 
     /// <summary>Sensei says the text and starts the action of the mood.</summary>
     public void Say(string text, BustMood mood)
@@ -130,6 +178,7 @@ public partial class SenseiBust : UserControl
     public void SetMood(BustMood mood)
     {
         _mood = mood;
+        if (_arriving) return; // the mood starts when he stands
         _tick = 0;
         Bob.Y = 0;
         Sprite.Frame = FirstFrame(mood);
@@ -164,7 +213,7 @@ public partial class SenseiBust : UserControl
             case BustMood.Green:
                 // Nods (two frames) and hops a little on every second nod.
                 Sprite.Frame = _tick % 2 == 0 ? "cheer0" : "cheer1";
-                Bob.Y = _tick % 4 == 1 ? -6 : 0;
+                Bob.Y = _tick % 4 == 1 ? -Sprite.Scale : 0;
                 break;
             case BustMood.Yellow:
                 Sprite.Frame = _tick % 2 == 0 ? "soso0" : "soso1";

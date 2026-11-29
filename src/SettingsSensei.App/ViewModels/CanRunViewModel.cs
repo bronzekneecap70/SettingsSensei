@@ -7,7 +7,7 @@ using SettingsSensei.Core.Plan;
 namespace SettingsSensei.App.ViewModels;
 
 /// <summary>One goal on the "Can I run it?" result: green, yellow or red.</summary>
-public sealed record GoalRowItem(string Name, string Target, string Fps, FpsColor Color)
+public sealed record GoalRowItem(string Name, string Target, string Fps, FpsColor Color, string Hover)
 {
     public string ColorName => Color.ToString();
 
@@ -44,8 +44,8 @@ public sealed class CanRunViewModel : ObservableObject
     }
 
     public string Intro =>
-        "Check how well a PC runs a game before you buy it. Type a game: Sensei's own games run at once. " +
-        "Other games come from PCGamingWiki when Sensei is Online.";
+        "Check how well a PC runs a game before you buy it. Type a game and click it in the list (or press Enter). " +
+        "Sensei's own games run offline. Other games come from PCGamingWiki when Sensei is Online.";
 
     // ---------- Search and auto-fill ----------
 
@@ -120,7 +120,7 @@ public sealed class CanRunViewModel : ObservableObject
     }
 
     public string SearchHint => _online
-        ? "Type any game. Sensei's games show first, then PCGamingWiki."
+        ? "Type any game, then click it in the list. Sensei's games show first, then PCGamingWiki."
         : "Sensei is Offline: only Sensei's own games show. Click Offline at the top left to go online.";
 
     // ---------- Own target ----------
@@ -146,10 +146,15 @@ public sealed class CanRunViewModel : ObservableObject
 
     // ---------- Result ----------
 
-    public void Show(CanRunResult? result, string source)
+    private int _refreshHz = 60;
+    private int? _fpsCap;
+
+    public void Show(CanRunResult? result, string source, int refreshHz = 60, int? fpsCap = null)
     {
         _result = result;
         _source = source;
+        _refreshHz = refreshHz;
+        _fpsCap = fpsCap;
         foreach (var name in new[] { nameof(HasResult), nameof(Headline), nameof(Source), nameof(GoalRows), nameof(Lines), nameof(TargetNote) })
             Raise(name);
     }
@@ -169,7 +174,11 @@ public sealed class CanRunViewModel : ObservableObject
         g.Goal switch { Goal.FrameRate => "Frame rate", Goal.Quality => "Quality", _ => "Middle" },
         $"{g.TargetFps} FPS",
         g.EstimatedFps is { } f ? $"~{f} FPS" : "no estimate",
-        g.Color)).ToList() ?? new List<GoalRowItem>();
+        g.Color,
+        _result.CustomTarget is { } own
+            ? $"You set your own target: {own} FPS. Sensei checks every goal against it. Empty the Make your own target field to use Sensei's targets again."
+            : PlanEngine.TargetExplanation(g.Goal, g.TargetFps, _refreshHz, _fpsCap,
+                "type your number in the Make your own target field."))).ToList() ?? new List<GoalRowItem>();
 
     public IReadOnlyList<string> Lines => _result?.Lines ?? Array.Empty<string>();
 
@@ -210,6 +219,19 @@ public sealed class CanRunViewModel : ObservableObject
     public string OtherRam { get => _ram; set { if (Set(ref _ram, value ?? "")) HardwareChanged?.Invoke(); } }
     public string OtherResolution { get => _resolution; set { if (Set(ref _resolution, value ?? "")) HardwareChanged?.Invoke(); } }
     public string OtherRefresh { get => _refresh; set { if (Set(ref _refresh, value ?? "")) HardwareChanged?.Invoke(); } }
+
+    /// <summary>Fills every empty part with the scanned value. Unchanged parts always use the scan.</summary>
+    public void FillEmptyFrom(string gpu, string cpu, string ram, string resolution, string refresh, bool all = false)
+    {
+        if (all || _gpu.Length == 0) _gpu = gpu;
+        if (all || _cpu.Length == 0) _cpu = cpu;
+        if (all || _ram.Length == 0) _ram = ram;
+        if (all || _resolution.Length == 0) _resolution = resolution;
+        if (all || _refresh.Length == 0) _refresh = refresh;
+        foreach (var n in new[] { nameof(OtherGpu), nameof(OtherCpu), nameof(OtherRam), nameof(OtherResolution), nameof(OtherRefresh) })
+            Raise(n);
+        HardwareChanged?.Invoke();
+    }
 
     private string _setupName = "";
     public string SetupName { get => _setupName; set => Set(ref _setupName, value ?? ""); }

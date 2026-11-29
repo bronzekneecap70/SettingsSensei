@@ -684,7 +684,16 @@ public partial class MainWindow : Window
         _canRun.CpuOptions = AppData.LoadCpuNames();
         _canRun.CustomTargetChanged += () => _ = RunAgainAsync();
         _canRun.HardwareChanged += () => _ = RunAgainAsync();
+        _canRun.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(CanRunViewModel.UseOtherPc) && _canRun.UseOtherPc) FillFromScan(all: false);
+        };
         Deactivated += (_, _) => _canRun.ShowSuggestions = false;
+        BustStage.SizeChanged += (_, e) =>
+        {
+            Bust.FitTo(e.NewSize.Height);
+            CanRunResultCard.Margin = new Thickness(0, 4, 0, Bust.StandingHeight + 16);
+        };
         LocationChanged += (_, _) => _canRun.ShowSuggestions = false;
     }
 
@@ -704,9 +713,9 @@ public partial class MainWindow : Window
         // The corner Sensei jumps away, and the big Sensei jumps to the middle.
         if (!Bust.IsIn)
         {
-            if (Sensei.IsVisible) await Sensei.HopAwayAsync();
+            if (Sensei.IsVisible) await Sensei.FallAsync();   // he falls through the floor in his corner...
             if (!_onCanRun) return;
-            await Bust.EnterAsync();
+            await Bust.EnterAsync();                          // ...and pulls himself up in the middle
         }
         if (!_onCanRun) return;
         if (_canRun.Result is { } shown) Bust.Say(CanRunLines.Pick(shown, _random), SenseiBust.MoodOf(shown.Mood));
@@ -719,10 +728,35 @@ public partial class MainWindow : Window
         _canRun.ShowSuggestions = false;
         if (!Bust.IsIn) return;
         await Bust.LeaveAsync();
-        if (!_onCanRun) await Sensei.ComeBackAsync();
+        if (!_onCanRun) await Sensei.PuffInAsync();
     }
 
     private string Pick(string[] lines) => lines[_random.Next(lines.Length)];
+
+    /// <summary>The scanned parts, written the way the pick lists write them.</summary>
+    private (string Gpu, string Cpu, string Ram, string Resolution, string Refresh) ScanText()
+    {
+        var p = _hardware.Profile;
+        var gpu = p.Gpu.Value is { } name
+            ? (_catalog.Match(name, p.VramGb.HasValue ? p.VramGb.Value : null) is { } m ? HardwareScreenViewModel.GpuOption(m) : name)
+            : "";
+        return (gpu, p.Cpu.Value ?? "",
+            p.RamGb.HasValue ? $"{p.RamGb.Value:0} GB" : "",
+            p.MonitorResolution.HasValue ? p.MonitorResolution.Value.ToString() : "",
+            p.RefreshHz.HasValue ? $"{p.RefreshHz.Value} Hz" : "");
+    }
+
+    private void FillFromScan(bool all)
+    {
+        var (gpu, cpu, ram, res, hz) = ScanText();
+        _canRun.FillEmptyFrom(gpu, cpu, ram, res, hz, all);
+    }
+
+    private void ResetSetup_Click(object sender, RoutedEventArgs e)
+    {
+        FillFromScan(all: true);
+        SetupStatus.Text = "Every part uses the scan of this PC again.";
+    }
 
     private IReadOnlyList<string> DetectedLines()
     {
@@ -743,13 +777,15 @@ public partial class MainWindow : Window
         if (!_canRun.UseOtherPc)
             return (HardwareInput(gameName, category, estimate), _hardware.Profile.RamGb.HasValue ? _hardware.Profile.RamGb.Value : null);
 
-        var gpuText = _canRun.OtherGpu.Trim();
+        var scan = ScanText();
+        string Or(string value, string fallback) => value.Trim().Length > 0 ? value.Trim() : fallback;
+        var gpuText = Or(_canRun.OtherGpu, scan.Gpu);
         GpuModel? gpu = gpuText.Length == 0 ? null
             : _gpuByOption is not null && _gpuByOption.TryGetValue(gpuText, out var exact) ? exact
             : _catalog.Match(gpuText);
-        Resolution.TryParse(_canRun.OtherResolution, out var res);
-        var hz = int.TryParse(new string(_canRun.OtherRefresh.TakeWhile(char.IsDigit).ToArray()), out var h) ? h : 60;
-        double? ram = double.TryParse(new string(_canRun.OtherRam.TakeWhile(char.IsDigit).ToArray()), out var r) ? r : null;
+        Resolution.TryParse(Or(_canRun.OtherResolution, scan.Resolution), out var res);
+        var hz = int.TryParse(new string(Or(_canRun.OtherRefresh, scan.Refresh).TakeWhile(char.IsDigit).ToArray()), out var h) ? h : 60;
+        double? ram = double.TryParse(new string(Or(_canRun.OtherRam, scan.Ram).TakeWhile(char.IsDigit).ToArray()), out var r) ? r : null;
         var input = new PlanInput
         {
             Goal = Goal.Middle,
@@ -840,12 +876,6 @@ public partial class MainWindow : Window
         else if (AskPcgw(pick.Name)) await RunWikiAsync(pick.Name);
     }
 
-    private void CanRunLookUp_Click(object sender, RoutedEventArgs e)
-    {
-        var name = _canRun.Search.Trim();
-        if (name.Length >= 2 && AskPcgw(name)) _ = RunWikiAsync(name);
-    }
-
     private async Task RunAgainAsync()
     {
         if (_lastCanRun is { } run && _onCanRun) await run();
@@ -862,7 +892,7 @@ public partial class MainWindow : Window
         var result = CanRun.Check(input, null, _catalog, ram, _canRun.CustomTarget);
         ShowCanRunResult(result, data?.Estimate is not null
             ? $"From Sensei's game data for {game.Name}."
-            : $"Sensei's general estimate for a {(game.Category == GameCategory.Competitive ? "competitive" : "story")} game.");
+            : $"Sensei's general estimate for a {(game.Category == GameCategory.Competitive ? "competitive" : "story")} game.", input);
     }
 
     /// <summary>Any other game: PCGamingWiki (Sensei is Online). Only the game name is sent.</summary>
@@ -884,7 +914,7 @@ public partial class MainWindow : Window
             var result = CanRun.Check(input, info.Requirements, _catalog, ram, _canRun.CustomTarget);
             ShowCanRunResult(result, info.Requirements is null
                 ? $"From PCGamingWiki ({info.Title}). The page has no system requirements, so Sensei uses his general estimate."
-                : $"From PCGamingWiki ({info.Title}): the game's minimum and recommended requirements, and Sensei's general estimate.");
+                : $"From PCGamingWiki ({info.Title}): the game's minimum and recommended requirements, and Sensei's general estimate.", input);
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
@@ -893,13 +923,17 @@ public partial class MainWindow : Window
         finally { _canRun.Busy = false; }
     }
 
-    private void ShowCanRunResult(CanRunResult result, string source)
+    private void ShowCanRunResult(CanRunResult result, string source, PlanInput input)
     {
-        _canRun.Show(result, source);
+        _canRun.Show(result, source, input.RefreshHz, input.Estimate?.FpsCap);
         if (_onCanRun) Bust.Say(CanRunLines.Pick(result, _random), SenseiBust.MoodOf(result.Mood));
     }
 
-    private void SaveSetup_Click(object sender, RoutedEventArgs e) => SetupStatus.Text = _canRun.SaveSetup();
+    private void SaveSetup_Click(object sender, RoutedEventArgs e)
+    {
+        FillFromScan(all: false); // parts the user did not change are saved as scanned
+        SetupStatus.Text = _canRun.SaveSetup();
+    }
 
     private void DeleteSetup_Click(object sender, RoutedEventArgs e) => SetupStatus.Text = _canRun.DeleteSetup();
 

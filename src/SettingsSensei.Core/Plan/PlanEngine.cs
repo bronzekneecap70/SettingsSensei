@@ -31,6 +31,27 @@ public static class PlanEngine
         };
     }
 
+    /// <summary>
+    /// The hover text of a goal: which target Sensei uses for this hardware, why, and how to change it.
+    /// </summary>
+    public static string TargetExplanation(Goal goal, int target, int refreshHz, int? fpsCap, string changeHint)
+    {
+        var hz = refreshHz > 0 ? refreshHz : 60;
+        var name = goal switch { Goal.FrameRate => "Frame rate", Goal.Quality => "Quality", Goal.Middle => "Middle", Goal.Meta => "Meta", _ => "Highest quality" };
+        if (IsFixed(goal))
+            return $"{name} uses fixed settings and no FPS target. Sensei does not recommend it. Pick Frame rate, Middle or Quality for a target.";
+        var why = fpsCap is { } cap && target >= cap
+            ? $"this game works correctly only up to about {cap} FPS"
+            : goal switch
+            {
+                Goal.FrameRate => $"Frame rate uses the full refresh rate of your monitor ({hz} Hz)",
+                Goal.Quality => hz > 120 ? "Quality aims for 120 FPS, a smooth picture with room for better graphics" : $"Quality aims for your monitor's refresh rate ({hz} Hz)",
+                _ => $"Middle aims for about two thirds of your monitor's refresh rate ({hz} Hz), and at least the Quality target",
+            };
+        return $"Based on your hardware, Sensei has decided to use a target of {target} FPS for {name}, because {why}. " +
+               $"If you want to change the target FPS, {changeHint}";
+    }
+
     /// <summary>Meta and Highest quality use fixed settings and no FPS target. Sensei does not recommend them.</summary>
     public static bool IsFixed(Goal goal) => goal is Goal.Meta or Goal.Highest;
 

@@ -49,6 +49,19 @@ public sealed class GoalScreenViewModel : ObservableObject
     public string MiddleTarget => TargetLine(Goal.Middle);
     public string QualityTarget => TargetLine(Goal.Quality);
 
+    public string FrameRateHover => Hover(Goal.FrameRate);
+    public string MiddleHover => Hover(Goal.Middle);
+    public string QualityHover => Hover(Goal.Quality);
+    public string MetaHover => Hover(Goal.Meta);
+    public string HighestHover => Hover(Goal.Highest);
+
+    private string Hover(Goal goal)
+    {
+        var target = _base is null ? PlanEngine.DefaultTarget(goal, 60) : PlanEngine.GoalTarget(_base, goal);
+        return PlanEngine.TargetExplanation(goal, target, _base?.RefreshHz ?? 60, _base?.Estimate?.FpsCap,
+            "select Use my own target FPS below and type your number in the field.");
+    }
+
     public string MetaTarget => "No FPS target. Not recommended.";
     public string HighestTarget => "No FPS target. Not recommended.";
 
@@ -116,6 +129,9 @@ public sealed class GoalScreenViewModel : ObservableObject
         Raise(nameof(FrameRateTarget));
         Raise(nameof(MiddleTarget));
         Raise(nameof(QualityTarget));
+        Raise(nameof(FrameRateHover));
+        Raise(nameof(MiddleHover));
+        Raise(nameof(QualityHover));
         Raise(nameof(UseCustom));
         Raise(nameof(CustomText));
         Raise(nameof(AllowBalanced));

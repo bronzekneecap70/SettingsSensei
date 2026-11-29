@@ -13,7 +13,7 @@ public sealed record GameSuggestion(string Name, int? Year, string? Publisher, s
 }
 
 /// <summary>
-/// PCGamingWiki auto-fill: the wiki's title search, then its game table for the release year and publisher.
+/// PCGamingWiki auto-fill: the wiki's title search, then the infobox at the top of each page for the release year and publisher.
 /// Only the typed text is sent.
 /// </summary>
 public static partial class PcgwSearch
@@ -23,13 +23,9 @@ public static partial class PcgwSearch
     public static string TitlesUrl(string text, int limit = 8) =>
         $"{Api}?action=opensearch&format=json&namespace=0&limit={limit}&search={Uri.EscapeDataString(text)}";
 
-    public static string DetailsUrl(IEnumerable<string> titles)
-    {
-        var list = string.Join(",", titles.Where(t => !t.Contains('"')).Select(t => $"\"{t}\""));
-        return $"{Api}?action=cargoquery&format=json&limit=20&tables=Infobox_game" +
-               "&fields=Infobox_game._pageName%3DPage,Infobox_game.Released,Infobox_game.Publishers" +
-               "&where=" + Uri.EscapeDataString($"Infobox_game._pageName IN ({list})");
-    }
+    /// <summary>The top of one wiki page (section 0, with the game infobox). PCGamingWiki does not allow Cargo queries.</summary>
+    public static string InfoboxUrl(string title) =>
+        $"{Api}?action=query&format=json&prop=revisions&rvprop=content&rvslots=main&rvsection=0&redirects=1&titles={Uri.EscapeDataString(title)}";
 
     /// <summary>The titles from an opensearch answer: [query, [titles], [descriptions], [urls]].</summary>
     public static IReadOnlyList<string> ParseTitles(string json)
@@ -46,29 +42,57 @@ public static partial class PcgwSearch
         catch (JsonException) { return Array.Empty<string>(); }
     }
 
-    /// <summary>Year and publisher per page title, from a cargoquery answer.</summary>
-    public static IReadOnlyDictionary<string, (int? Year, string? Publisher)> ParseDetails(string json)
+    /// <summary>Year and publisher from a page answer of <see cref="InfoboxUrl"/>.</summary>
+    public static (int? Year, string? Publisher) ParseInfobox(string json)
     {
-        var result = new Dictionary<string, (int?, string?)>(StringComparer.OrdinalIgnoreCase);
         try
         {
             using var doc = JsonDocument.Parse(json);
-            if (!doc.RootElement.TryGetProperty("cargoquery", out var rows) || rows.ValueKind != JsonValueKind.Array)
-                return result;
-            foreach (var row in rows.EnumerateArray())
+            if (!doc.RootElement.TryGetProperty("query", out var q) || !q.TryGetProperty("pages", out var pages))
+                return (null, null);
+            foreach (var page in pages.EnumerateObject())
             {
-                if (!row.TryGetProperty("title", out var t)) continue;
-                var page = Text(t, "Page");
-                if (string.IsNullOrWhiteSpace(page)) continue;
-                result[page] = (FirstYear(Text(t, "Released")), FirstPublisher(Text(t, "Publishers")));
+                if (!page.Value.TryGetProperty("revisions", out var revs) || revs.GetArrayLength() == 0) continue;
+                var rev = revs[0];
+                var text = rev.TryGetProperty("slots", out var slots) && slots.TryGetProperty("main", out var main)
+                           && main.TryGetProperty("*", out var t1) ? t1.GetString()
+                    : rev.TryGetProperty("*", out var t2) ? t2.GetString() : null;
+                if (text is not null) return FromWikitext(text);
             }
         }
         catch (JsonException) { }
-        return result;
+        return (null, null);
     }
 
-    private static string? Text(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+    /// <summary>
+    /// Reads the infobox rows: {{Infobox game/row/date|Windows|9 Jun 2020}} and {{Infobox game/row/publisher|CD Projekt}}.
+    /// The year is the first Windows release (or the first release); the publisher falls back to the developer.
+    /// </summary>
+    public static (int? Year, string? Publisher) FromWikitext(string wikitext)
+    {
+        var dates = DateRow().Matches(wikitext).Select(m => (Platform: m.Groups[1].Value.Trim(), Year: FirstYear(m.Groups[2].Value))).ToList();
+        var year = dates.Where(d => d.Platform.Equals("Windows", StringComparison.OrdinalIgnoreCase) && d.Year is not null)
+                       .Select(d => d.Year).FirstOrDefault()
+                   ?? dates.Select(d => d.Year).FirstOrDefault(y => y is not null);
+        var publisher = Clean(PublisherRow().Match(wikitext)) ?? Clean(DeveloperRow().Match(wikitext));
+        return (year, publisher);
+    }
+
+    private static string? Clean(Match m)
+    {
+        if (!m.Success) return null;
+        var name = m.Groups[1].Value.Split('|')[0].Replace("[[", "").Replace("]]", "").Trim();
+        return name.Length == 0 ? null : name;
+    }
+
+    [GeneratedRegex(@"\{\{Infobox game/row/date\|([^|}]*)\|([^|}]*)", RegexOptions.IgnoreCase)]
+    private static partial Regex DateRow();
+
+    [GeneratedRegex(@"\{\{Infobox game/row/publisher\|([^}]*)\}\}", RegexOptions.IgnoreCase)]
+    private static partial Regex PublisherRow();
+
+    [GeneratedRegex(@"\{\{Infobox game/row/developer\|([^}]*)\}\}", RegexOptions.IgnoreCase)]
+    private static partial Regex DeveloperRow();
 
     /// <summary>The earliest year in a release text such as "2020-12-10;2022-02-15".</summary>
     public static int? FirstYear(string? released)
@@ -78,7 +102,7 @@ public static partial class PcgwSearch
         return years.Count == 0 ? null : years.Min();
     }
 
-    /// <summary>The first publisher of "Company:CD Projekt,Company:...".</summary>
+    /// <summary>The first name of "Company:CD Projekt,Company:..." (kept for older data).</summary>
     public static string? FirstPublisher(string? publishers)
     {
         if (string.IsNullOrWhiteSpace(publishers)) return null;

@@ -41,10 +41,15 @@
             </Canvas>
         </Grid>
 
-        <c:PixelSprite x:Name="Sprite" Scale="5" HorizontalAlignment="Right" Margin="0,4,10,0">
-            <c:PixelSprite.RenderTransform>
-                <TranslateTransform x:Name="Bob" Y="0"/>
-            </c:PixelSprite.RenderTransform>
-        </c:PixelSprite>
+        <Grid HorizontalAlignment="Right" Margin="0,4,10,0">
+            <c:PixelSprite x:Name="Sprite" Scale="5" HorizontalAlignment="Center">
+                <c:PixelSprite.RenderTransform>
+                    <TranslateTransform x:Name="Bob" Y="0"/>
+                </c:PixelSprite.RenderTransform>
+            </c:PixelSprite>
+            <!-- Smoke puff when he comes back from the Can I run it? tab -->
+            <c:BustSprite x:Name="Puff" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Margin="-40,0,-40,0" Visibility="Hidden"/>
+        </Grid>
     </StackPanel>
 </UserControl>
