@@ -133,12 +133,12 @@ public sealed class GoalScreenViewModel : ObservableObject
             EstimateText = PlanEngine.IsFixed(input.Goal)
                 ? plan.EstimatedFps is null
                     ? "No FPS target. Sensei does not know your graphics card, so he cannot estimate FPS."
-                    : $"No FPS target. Sensei's estimate: about {plan.EstimatedFps} FPS with these settings."
+                    : $"No FPS target. Sensei's estimate if all changes are made: ~{plan.EstimatedFps} FPS."
                 : plan.EstimatedFps is null
                 ? $"Target: {plan.TargetFps} FPS. Sensei does not know your graphics card, so he cannot estimate FPS."
                 : plan.HardwareLimited
-                    ? $"Target: {plan.TargetFps} FPS. Sensei's estimate: your PC reaches about {plan.MaxReachableFps} FPS in this game."
-                    : $"Target: {plan.TargetFps} FPS. Sensei's estimate: about {plan.EstimatedFps} FPS with this plan.";
+                    ? $"Target: {plan.TargetFps} FPS. Sensei's estimate if all changes are made: ~{plan.MaxReachableFps} FPS (the most your PC reaches in this game)."
+                    : $"Target: {plan.TargetFps} FPS. Sensei's estimate if all changes are made: ~{plan.EstimatedFps} FPS.";
         }
         Raise(nameof(CanContinue));
     }

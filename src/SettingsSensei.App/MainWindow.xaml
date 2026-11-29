@@ -360,13 +360,26 @@
                     <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,12" Margin="0,16,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <CheckBox Style="{StaticResource ThemedCheck}" IsChecked="{Binding UseCustom}" Content="Use my own target FPS:"/>
-                                <TextBox Style="{StaticResource SearchBox}" Width="110" Margin="12,0,0,0" Tag="for example 90"
+                                <CheckBox Style="{StaticResource ThemedCheck}" IsChecked="{Binding UseCustom}" Content="Use my own target FPS:"
+                                          VerticalAlignment="Center"/>
+                                <!-- Room for about 4 digits -->
+                                <TextBox Style="{StaticResource SearchBox}" Width="72" MaxLength="4" Margin="12,0,0,0" Tag=""
+                                         HorizontalContentAlignment="Center" VerticalAlignment="Center"
                                          Text="{Binding CustomText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding UseCustom}"/>
                             </StackPanel>
                             <TextBlock Text="{Binding CustomError}" Foreground="{StaticResource RedBrush}" FontSize="12" Margin="0,6,0,0"/>
-                            <CheckBox Style="{StaticResource ThemedCheck}" IsChecked="{Binding AllowBalanced}" Margin="0,4,0,0"
-                                      Content="Allow upscaling Balanced (more FPS, softer picture)"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <CheckBox Style="{StaticResource ThemedCheck}" IsChecked="{Binding AllowBalanced}" VerticalAlignment="Center"
+                                          Content="Allow upscaling Balanced"/>
+                                <!-- "?": what Balanced does, in plain words -->
+                                <Border Width="20" Height="20" CornerRadius="10" Margin="10,0,0,0" VerticalAlignment="Center"
+                                        Background="{StaticResource InputBrush}" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1"
+                                        Cursor="Help" ToolTipService.InitialShowDelay="150"
+                                        ToolTip="More FPS, softer picture. Upscaling Balanced lets the game draw a smaller picture and stretch it to your screen. You get about 15% more FPS than upscaling Quality, but edges and far details look a bit blurry. Sensei uses it only when your PC cannot reach the target without it.">
+                                    <TextBlock Text="?" FontSize="12" FontWeight="Bold" Foreground="{StaticResource GoldBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                                </Border>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
 
