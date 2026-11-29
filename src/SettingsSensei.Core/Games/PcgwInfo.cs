@@ -11,6 +11,9 @@ public sealed record PcgwInfo(string Title, IReadOnlyDictionary<string, string> 
 {
     public const string Site = "https://www.pcgamingwiki.com";
 
+    /// <summary>The Windows system requirements from the page, or null when it has none.</summary>
+    public SystemRequirements? Requirements { get; init; }
+
     public string PageUrl => $"{Site}/wiki/{Uri.EscapeDataString(Title.Replace(' ', '_'))}";
 
     private string? Value(string key) => Video.TryGetValue(key, out var v) ? v.Trim().ToLowerInvariant() : null;
@@ -41,7 +44,7 @@ public sealed record PcgwInfo(string Title, IReadOnlyDictionary<string, string> 
             foreach (Match m in Param.Matches(body))
                 values[m.Groups["key"].Value.Trim()] = m.Groups["value"].Value.Trim();
         }
-        return new PcgwInfo(title, values);
+        return new PcgwInfo(title, values) { Requirements = SystemRequirements.Parse(wikitext) };
     }
 
     /// <summary>A game estimate with the general FPS numbers and the features PCGamingWiki confirms.</summary>

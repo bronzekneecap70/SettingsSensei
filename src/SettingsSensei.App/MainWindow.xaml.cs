@@ -101,7 +101,7 @@ public partial class MainWindow : Window
         _step = step;
         if (_onAntiCheat) { _onAntiCheat = false; PlanTab.IsChecked = true; }
         AntiCheatPanel.Visibility = Visibility.Collapsed;
-        PathList.Opacity = 1;
+        PathList.Visibility = Visibility.Visible;
 
         HardwarePanel.Visibility = Vis(step == Step.Hardware);
         GamePanel.Visibility = Vis(step == Step.Game);
@@ -150,11 +150,7 @@ public partial class MainWindow : Window
                 break;
 
             case Step.Game when _games.Selected is { } game:
-                _selectedGame = game;
-                _gameData = game.Known is { } known ? GameConfigService.LoadData(known.Id) : null;
-                ReadGameFile();
-                _goal.Load(BasePlanInput(game));
-                ShowStep(Step.Goal);
+                OpenGoal(game);
                 break;
 
             case Step.Goal when _goal.CurrentInput() is { } chosen:
@@ -185,6 +181,56 @@ public partial class MainWindow : Window
                 _basePlan = plan;
                 _planInput = input;
                 ShowPlan();
+                ShowStep(Step.Plan);
+                break;
+        }
+    }
+
+    /// <summary>Loads the selected game and shows Pick a goal. A plan of another game is no longer valid.</summary>
+    private void OpenGoal(InstalledGame game)
+    {
+        if (!ReferenceEquals(game, _selectedGame)) { _basePlan = null; _planInput = null; }
+        _selectedGame = game;
+        _gameData = game.Known is { } known ? GameConfigService.LoadData(known.Id) : null;
+        ReadGameFile();
+        _goal.Load(BasePlanInput(game));
+        ShowStep(Step.Goal);
+    }
+
+    /// <summary>A step in "Your path" can be opened when everything before it is ready.</summary>
+    private bool CanGoTo(Step step) => step switch
+    {
+        Step.Hardware => true,
+        Step.Game => _hardware.CanContinue,
+        Step.Goal => _hardware.CanContinue && _games.Selected is not null,
+        Step.Plan => _hardware.CanContinue && (_step == Step.Goal ? _goal.CanContinue
+            : _basePlan is not null && ReferenceEquals(_games.Selected, _selectedGame)),
+        _ => false,
+    };
+
+    /// <summary>Click a step in "Your path" to go straight to it, without clicking Back many times.</summary>
+    private async void Step_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string tag } || !int.TryParse(tag, out var n)) return;
+        var target = (Step)n;
+        if (target == _step || ScanOverlay.Visibility == Visibility.Visible || !CanGoTo(target)) return;
+        switch (target)
+        {
+            case Step.Hardware:
+                ShowStep(Step.Hardware);
+                break;
+            case Step.Game:
+                ShowStep(Step.Game);
+                if (!_gamesScanned) await ScanGamesAsync();
+                break;
+            case Step.Goal when _games.Selected is { } game:
+                if (_step == Step.Plan && ReferenceEquals(game, _selectedGame)) ShowStep(Step.Goal);
+                else OpenGoal(game);
+                break;
+            case Step.Plan when _step == Step.Goal:
+                Continue_Click(sender, e); // builds the plan for the goal on screen (with Sensei's checks)
+                break;
+            case Step.Plan:
                 ShowStep(Step.Plan);
                 break;
         }
@@ -422,8 +468,24 @@ public partial class MainWindow : Window
         else await ScanGamesAsync();
     }
 
+    /// <summary>Steps in "Your path" that can be opened get a hand cursor and full color.</summary>
+    private void RefreshPathLinks()
+    {
+        var steps = new[] { Step1, Step2, Step3, Step4 };
+        for (var i = 0; i < steps.Length; i++)
+        {
+            var number = i + 1;
+            if (number == (int)_step) { steps[i].Cursor = Cursors.Arrow; steps[i].ToolTip = null; continue; }
+            var open = CanGoTo((Step)number);
+            steps[i].Cursor = open ? Cursors.Hand : Cursors.Arrow;
+            steps[i].ToolTip = open ? "Go to this step" : null;
+            steps[i].Opacity = open || number < (int)_step ? 1 : 0.45;
+        }
+    }
+
     private void RefreshFooter()
     {
+        RefreshPathLinks();
         if (_onAntiCheat) return;
         if (_step == Step.Hardware)
         {
@@ -608,7 +670,7 @@ public partial class MainWindow : Window
         foreach (var panel in new FrameworkElement[] { HardwarePanel, GamePanel, GoalPanel, PlanPanel })
             panel.Visibility = Visibility.Collapsed;
         AntiCheatPanel.Visibility = Visibility.Visible;
-        PathList.Opacity = 0.35;
+        PathList.Visibility = Visibility.Collapsed;
         BackButton.Visibility = RescanButton.Visibility = ContinueButton.Visibility = ApplyButton.Visibility = Visibility.Collapsed;
         StatusText.Text = "Report only. Sensei reads your Windows settings and changes nothing.";
         if (!_antiCheat.HasScan) RunAntiCheatScan();
