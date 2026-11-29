@@ -9,7 +9,7 @@ Free portable Windows program that tells you which in-game graphics settings to 
 - **New games:** Rainbow Six Siege X, Cyberpunk 2077, Crimson Desert, SMITE 2, SMITE, Starfield, Fallout 76, Fallout 3, Oblivion Remastered, Skyrim (2011), Morrowind, and every Call of Duty in the Call of Duty app (42 games).
 - **Meta** and **Highest quality** goals (not recommended), hover help for targets, and many fixes.
 
-Full list: [CHANGELOG.md](https://github.com/bronzekneecap70/SettingsSensei/blob/main/CHANGELOG.md)
+Full list: see CHANGELOG.md on the Code tab of this page.
 
 ### Download
 - **SettingsSensei.exe**: double-click it. No install. Put it in a folder of your choice (for example Documents) so Sensei can update himself.
