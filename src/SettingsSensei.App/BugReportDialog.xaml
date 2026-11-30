@@ -8,30 +8,30 @@
         ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
         FontFamily="{StaticResource UiFont}"
-        Foreground="{StaticResource TextBrush}"
+        Foreground="{DynamicResource TextBrush}"
         KeyDown="OnKeyDown">
 
     <Window.Resources>
         <Style x:Key="FieldBox" TargetType="TextBox">
-            <Setter Property="Background" Value="{StaticResource InputBrush}"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="CaretBrush" Value="{StaticResource TextBrush}"/>
-            <Setter Property="SelectionBrush" Value="{StaticResource PurpleBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource InputBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource PurpleBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="8,6"/>
             <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Style.Triggers>
                 <Trigger Property="IsKeyboardFocused" Value="True">
-                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
     </Window.Resources>
 
     <!-- Themed like every other dialog. Not animated. -->
-    <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource PurpleBrush}" BorderThickness="1"
+    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource PurpleBrush}" BorderThickness="1"
             CornerRadius="10" Margin="12">
         <Border.Effect>
             <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.55" Color="Black"/>
@@ -46,13 +46,13 @@
                 <!-- Master RAMen from his own pixel sprite: crisp at a whole-number scale -->
                 <c:PixelSprite Scale="1" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Margin="10,0,0,0" FontSize="13" FontWeight="SemiBold"
-                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Text="Settings Sensei"/>
+                           Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Text="Settings Sensei"/>
                 <Button Grid.Column="2" Style="{StaticResource GhostButton}" BorderThickness="0" Padding="8,2"
                         Content="✕" Click="OnCancel" ToolTip="Close"/>
             </Grid>
 
             <TextBlock Margin="18,12,18,0" FontSize="18" FontWeight="SemiBold" Text="Report a bug" TextWrapping="Wrap"/>
-            <TextBlock Margin="18,6,18,0" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+            <TextBlock Margin="18,6,18,0" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
                        Text="Tell us what went wrong. The report has no PC name, user name or files."/>
 
             <TextBlock Margin="18,16,18,6" FontSize="13" TextWrapping="Wrap" Text="What happened? What did you click before it?"/>
@@ -62,14 +62,14 @@
             <TextBlock Margin="18,14,18,6" FontSize="13" TextWrapping="Wrap" Text="Error code (if you got one, for example SS-4F1A)"/>
             <TextBox x:Name="CodeBox" Style="{StaticResource FieldBox}" Margin="18,0,18,0" MaxLength="16" Width="160"
                      HorizontalAlignment="Left" CharacterCasing="Upper"/>
-            <TextBlock x:Name="CodeHint" Margin="18,4,18,0" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+            <TextBlock x:Name="CodeHint" Margin="18,4,18,0" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
                        Visibility="Collapsed" Text="Sensei filled in the code of the last error."/>
 
             <CheckBox x:Name="HardwareBox" Margin="18,14,18,0" IsChecked="True" FontSize="12">
                 <TextBlock TextWrapping="Wrap" Text="Add the program version and my hardware (part names only)"/>
             </CheckBox>
 
-            <TextBlock x:Name="ErrorText" Margin="18,10,18,0" FontSize="12" Foreground="{StaticResource RedBrush}"
+            <TextBlock x:Name="ErrorText" Margin="18,10,18,0" FontSize="12" Foreground="{DynamicResource RedBrush}"
                        TextWrapping="Wrap" Visibility="Collapsed"/>
 
             <!-- Buttons go to a second line when the window is narrow -->

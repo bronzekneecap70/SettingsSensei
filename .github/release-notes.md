@@ -2,6 +2,11 @@
 
 Free portable Windows program that tells you which in-game graphics settings to change for more FPS or a better picture. It changes a game's settings only when you select lines and click **Apply selected changes**, and it saves a backup first.
 
+### New in 1.2.0
+- **Light mode.** Click **Theme** (top left): Same as Windows, Dark or Light. Same as Windows is the start setting.
+- **Vertical monitors.** In a window that is taller than it is wide, the sidebar moves to the top and each Game plan line shows as a card.
+- **Holiday costumes.** Near 8 holidays, Master RAMen dresses up (PC clock only). Turn it off with **Holiday costumes** (top left).
+
 ### New in 1.1.0
 - **Can I run it?** tab: check any game before you buy it. Search with auto-fill, green / yellow / red results, your own target, and a different PC's parts.
 - **Online / Offline** button. Every new download starts Offline.
@@ -24,4 +29,4 @@ Windows 10 or 11, 64-bit.
 The warning comes because Settings Sensei is a small free program without a paid certificate. Only download it from this page.
 
 ### Found a problem or have an idea?
-Use **Report a bug**, **Suggest a game** or **Suggest a feature** in the left sidebar of the program. They send only what you type.
+Use **Report a bug**, **Suggest a game** or **Suggest a feature** in the sidebar of the program. They send only what you type.

@@ -25,9 +25,13 @@ public partial class SenseiCorner : UserControl
         _bounce.Tick += (_, _) => { _up = !_up; Bob.Y = _up ? -6 : 0; };
         _pop.Tick += OnPopTick;
         _type.Tick += OnTypeTick;
-        Loaded += (_, _) => { if (Animate) _bounce.Start(); };
+        Loaded += (_, _) => { if (Animate) _bounce.Start(); PlaceTail(); };
+        Sprite.CostumeChanged += PlaceTail;
         Unloaded += (_, _) => { _bounce.Stop(); _pop.Stop(); _type.Stop(); };
     }
+
+    /// <summary>Keeps the bubble tail above Sensei's head when a costume adds pixels on his right side.</summary>
+    private void PlaceTail() => Tail.Margin = new Thickness(0, -3, 52 + Sprite.RightExtra * Sprite.Scale, 0);
 
     private static bool Animate => SystemParameters.ClientAreaAnimation;
 

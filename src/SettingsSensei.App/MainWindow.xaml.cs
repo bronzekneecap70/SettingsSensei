@@ -95,6 +95,11 @@ public partial class MainWindow : Window
         RefreshNetworkButton();
         ShowStep(Step.Hardware);
         SourceInitialized += (_, _) => UseDarkTitleBar();
+        Theme.Changed += OnThemeChanged;
+        RefreshThemeButton();
+        HolidayCostume.Changed += RefreshCostumeButton;
+        RefreshCostumeButton();
+        FitToScreen();
         Loaded += async (_, _) =>
         {
             await ScanHardwareAsync();
@@ -132,10 +137,11 @@ public partial class MainWindow : Window
             var number = i + 1;
             var active = number == (int)step;
             var done = number < (int)step;
-            stepBorders[i].Background = active ? (Brush)FindResource("CardBrush") : Brushes.Transparent;
+            if (active) stepBorders[i].SetResourceReference(Border.BackgroundProperty, "CardBrush");
+            else stepBorders[i].Background = Brushes.Transparent;
             stepBorders[i].BorderThickness = new Thickness(active ? 3 : 0, 0, 0, 0);
             stepBorders[i].Opacity = active || done ? 1 : 0.45;
-            stepTexts[i].Foreground = (Brush)FindResource(done ? "GreenBrush" : "TextBrush");
+            stepTexts[i].SetResourceReference(TextBlock.ForegroundProperty, done ? "GreenBrush" : "TextBrush");
         }
 
         Say(step switch
@@ -521,7 +527,7 @@ public partial class MainWindow : Window
     private void Say(string line)
     {
         if (_onCanRun && Bust.IsIn) Bust.Say(line, BustMood.Neutral);
-        else Sensei.Say($"“{_quotes.Next()}”\n\n{line}");
+        else Sensei.Say($"“{HolidayCostume.MaybeQuote(_random) ?? _quotes.Next()}”\n\n{line}");
     }
 
     private bool _hardwareScanned;
@@ -1096,9 +1102,9 @@ public partial class MainWindow : Window
                 ? ("No connection", "RedBrush", "RedTagBrush", "Windows has no internet connection. Sensei uses only his own game data. Click to set him Offline.")
                 : ("Online", "GreenBrush", "GreenTagBrush", "Sensei can use PCGamingWiki, check for updates and send reports. Click to set him Offline.");
         NetworkText.Text = text;
-        NetworkButton.Foreground = (Brush)FindResource(fg);
-        NetworkButton.BorderBrush = (Brush)FindResource(fg);
-        NetworkButton.Background = (Brush)FindResource(bg);
+        NetworkButton.SetResourceReference(Control.ForegroundProperty, fg);
+        NetworkButton.SetResourceReference(Control.BorderBrushProperty, fg);
+        NetworkButton.SetResourceReference(Control.BackgroundProperty, bg);
         NetworkButton.ToolTip = tip;
         _canRun.Online = Network.CanUse;
     }
@@ -1238,7 +1244,127 @@ public partial class MainWindow : Window
         if (_games.CanContinue) Continue_Click(sender, e);
     }
 
-    // ---------- Dark title bar (Windows 10 2004+ and Windows 11) ----------
+    // ---------- Tall window (vertical monitor) ----------
+
+    private bool? _tall;
+    private readonly Dictionary<FrameworkElement, Thickness> _sidebarMargins = new();
+
+    /// <summary>A window on a vertical monitor starts tall and uses most of the screen height.</summary>
+    private void FitToScreen()
+    {
+        var area = SystemParameters.WorkArea;
+        if (area.Height > area.Width)
+        {
+            Width = Math.Max(MinWidth, area.Width * 0.96);
+            Height = Math.Max(MinHeight, area.Height * 0.9);
+            return;
+        }
+        if (Width > area.Width) Width = Math.Max(MinWidth, area.Width * 0.96);
+        if (Height > area.Height) Height = Math.Max(MinHeight, area.Height * 0.92);
+    }
+
+    private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var tall = e.NewSize.Height > e.NewSize.Width;
+        if (tall == _tall) return;
+        _tall = tall;
+        UseTallLayout(tall);
+    }
+
+    /// <summary>
+    /// Tall window: the sidebar becomes a top bar (its parts side by side, they wrap) and the game plan shows
+    /// each line as a card instead of a wide table row. Wide window: the normal sidebar and table.
+    /// </summary>
+    private void UseTallLayout(bool tall)
+    {
+        FrameworkElement[] parts = { LogoBlock, TabList, PathList, SidebarFooter };
+        if (_sidebarMargins.Count == 0)
+            foreach (var p in parts) _sidebarMargins[p] = p.Margin;
+
+        SidebarDock.Children.Clear();
+        SidebarWrap.Children.Clear();
+        foreach (var p in parts)
+        {
+            if (tall)
+            {
+                p.Margin = new Thickness(0, 0, 28, 8);
+                SidebarWrap.Children.Add(p);
+            }
+            else
+            {
+                p.Margin = _sidebarMargins[p];
+                SidebarDock.Children.Add(p);
+            }
+        }
+        SidebarWrap.Visibility = tall ? Visibility.Visible : Visibility.Collapsed;
+        SidebarDock.Visibility = tall ? Visibility.Collapsed : Visibility.Visible;
+        TabList.Orientation = PathList.Orientation = tall ? Orientation.Horizontal : Orientation.Vertical;
+        foreach (var tab in new[] { PlanTab, CanRunTab, AntiCheatTab }) tab.Margin = tall ? new Thickness(0, 0, 6, 6) : new Thickness(0, 0, 0, 6);
+        foreach (var step in new[] { Step1, Step2, Step3, Step4 }) step.Margin = tall ? new Thickness(0, 0, 6, 6) : new Thickness(0, 0, 0, 6);
+        SidebarFooter.Width = tall ? 240 : double.NaN;
+        LogoBlock.Width = tall ? 220 : double.NaN;
+
+        Grid.SetRow(SidebarBorder, 0);
+        Grid.SetRowSpan(SidebarBorder, tall ? 1 : 2);
+        Grid.SetColumnSpan(SidebarBorder, tall ? 2 : 1);
+        SidebarBorder.BorderThickness = tall ? new Thickness(0, 0, 0, 1) : new Thickness(0, 0, 1, 0);
+
+        Grid.SetRow(MainGrid, tall ? 1 : 0);
+        Grid.SetRowSpan(MainGrid, tall ? 1 : 2);
+        Grid.SetColumn(MainGrid, tall ? 0 : 1);
+        Grid.SetColumnSpan(MainGrid, tall ? 2 : 1);
+
+        PlanHeader.Visibility = tall ? Visibility.Collapsed : Visibility.Visible;
+        PlanItems.ItemTemplate = (DataTemplate)FindResource(tall ? "PlanCardTemplate" : "PlanRowTemplate");
+    }
+
+    // ---------- Theme (light / dark) ----------
+
+    private void Theme_Click(object sender, RoutedEventArgs e)
+    {
+        Theme.Next();
+        Say(Theme.Choice switch
+        {
+            ThemeChoice.Light => "Light mode. Sensei can see every speck of dust on your settings now.",
+            ThemeChoice.Dark => "Dark mode. The dojo at night. Sensei approves.",
+            _ => "Sensei follows the Windows setting for light or dark apps. He only reads it.",
+        });
+    }
+
+    private void Costume_Click(object sender, RoutedEventArgs e)
+    {
+        HolidayCostume.Toggle();
+        RefreshCostumeButton();
+        Say(HolidayCostume.Enabled
+            ? "Holiday costumes are on. Near a holiday, Sensei dresses up. After it, he goes back to normal."
+            : "Holiday costumes are off. Sensei keeps his normal cloak all year.");
+    }
+
+    private void RefreshCostumeButton()
+    {
+        CostumeText.Text = "Holiday costumes: " + (HolidayCostume.Enabled ? "On" : "Off");
+        CostumeButton.ToolTip = "Near a holiday (7 days before to 1 day after), Sensei wears a costume: Halloween, Christmas, " +
+                                "New Year, Valentine's Day, St. Patrick's Day, Easter, 4th of July and Thanksgiving. " +
+                                "Sensei uses only your PC clock. Click to turn costumes on or off." +
+                                (HolidayCostume.Current != Core.Holiday.None ? $"\nNow: {HolidayCostume.Name(HolidayCostume.Current)}." : "");
+    }
+
+    private void OnThemeChanged()
+    {
+        UseDarkTitleBar();
+        RefreshThemeButton();
+        RefreshMonitorMap();
+    }
+
+    private void RefreshThemeButton()
+    {
+        ThemeIcon.Text = Theme.IsLight ? "☀" : "🌙";
+        ThemeText.Text = "Theme: " + Theme.ChoiceText;
+        ThemeButton.ToolTip = "Click to change the colors: Same as Windows, Dark or Light. " +
+                              "\"Same as Windows\" follows the Windows setting for light or dark apps. Sensei only reads it.";
+    }
+
+    // ---------- Title bar in the theme colors (Windows 10 2004+ and Windows 11) ----------
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
@@ -1248,13 +1374,12 @@ public partial class MainWindow : Window
         try
         {
             var hwnd = new WindowInteropHelper(this).Handle;
-            var on = 1;
+            var on = Theme.IsLight ? 0 : 1;
             // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE (19 on older Windows 10 builds).
             if (DwmSetWindowAttribute(hwnd, 20, ref on, sizeof(int)) != 0)
                 DwmSetWindowAttribute(hwnd, 19, ref on, sizeof(int));
             // Windows 11: title bar in the program's colors (COLORREF is 0x00BBGGRR). Ignored on Windows 10.
-            var caption = 0x001F1317; // #17131F
-            var text = 0x00F6E7ED;    // #EDE7F6
+            var (caption, text) = Theme.TitleBarColors;
             DwmSetWindowAttribute(hwnd, 35, ref caption, sizeof(int)); // DWMWA_CAPTION_COLOR
             DwmSetWindowAttribute(hwnd, 36, ref text, sizeof(int));    // DWMWA_TEXT_COLOR
         }

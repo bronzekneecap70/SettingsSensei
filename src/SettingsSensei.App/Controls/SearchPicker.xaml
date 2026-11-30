@@ -6,11 +6,11 @@
         <TextBox x:Name="Box" Style="{StaticResource SearchBox}"
                  TextChanged="Box_TextChanged" PreviewKeyDown="Box_PreviewKeyDown"
                  GotKeyboardFocus="Box_GotFocus" LostKeyboardFocus="Box_LostFocus"/>
-        <TextBlock Text="&#x25BE;" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"
+        <TextBlock Text="&#x25BE;" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"
                    Margin="0,0,10,0" IsHitTestVisible="False"/>
         <Popup x:Name="DropList" PlacementTarget="{Binding ElementName=Box}" Placement="Bottom" AllowsTransparency="True"
                StaysOpen="True" MinWidth="{Binding ActualWidth, ElementName=Box}">
-            <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
+            <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
                     CornerRadius="6" Margin="0,4,0,0" Padding="4">
                 <ListBox x:Name="List" Background="Transparent" BorderThickness="0" MaxHeight="300"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"

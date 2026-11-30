@@ -3,6 +3,13 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
+## 1.2.0 (2026-11-30)
+
+- New: light mode. Click Theme (top left) to choose Same as Windows, Dark or Light. Same as Windows is the start setting: Sensei follows the Windows light or dark setting for apps. He only reads that setting; he never changes it.
+- New: vertical monitors. When the window is taller than it is wide, the sidebar moves to the top and each Game plan line shows as a card. On a vertical monitor, Sensei starts tall to use the screen.
+- The window can now be narrower (720 pixels).
+- New: holiday costumes. Near Halloween, Christmas, New Year, Valentine's Day, St. Patrick's Day, Easter, 4th of July and Thanksgiving (7 days before to 1 day after), Master RAMen dresses up and has holiday phrases. Sensei uses only your PC clock. Click Holiday costumes (top left) to turn them off.
+
 ## 1.1.0 (2026-11-29)
 
 - New: the Online / Offline button (top left). Every new download starts Offline. Click it to go Online, and that copy of Sensei remembers your choice. When Offline, or without internet, he makes no connections and uses his own game data. The yes pop-ups for PCGamingWiki and the relay are gone.
