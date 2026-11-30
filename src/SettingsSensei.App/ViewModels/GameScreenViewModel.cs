@@ -41,6 +41,9 @@ public sealed class GameScreenViewModel : ObservableObject
         ApplyFilter();
     }
 
+    /// <summary>Draws the list again (for example when a "Settings changed" badge changes).</summary>
+    public void Refresh() => ApplyFilter();
+
     private void ApplyFilter()
     {
         var term = _search.Trim();
