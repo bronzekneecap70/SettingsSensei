@@ -23,6 +23,7 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandledException;
         ProgramUpdate.CleanUpAfterUpdate();
         Theme.Start(); // light or dark colors before the first window opens
+        HolidayCostume.Start(e.Args); // Sensei's holiday costume (PC clock only)
         base.OnStartup(e);
     }
 

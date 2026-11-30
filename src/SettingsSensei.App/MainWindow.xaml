@@ -305,6 +305,14 @@
                             <TextBlock x:Name="ThemeText" VerticalAlignment="Center" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Button>
+                    <!-- Holiday costumes: on by default. Uses only the PC clock. -->
+                    <Button x:Name="CostumeButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                            Click="Costume_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🎃" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="CostumeText" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <!-- Three tabs: they check three different things -->

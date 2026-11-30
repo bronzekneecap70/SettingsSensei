@@ -97,6 +97,8 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => UseDarkTitleBar();
         Theme.Changed += OnThemeChanged;
         RefreshThemeButton();
+        HolidayCostume.Changed += RefreshCostumeButton;
+        RefreshCostumeButton();
         FitToScreen();
         Loaded += async (_, _) =>
         {
@@ -525,7 +527,7 @@ public partial class MainWindow : Window
     private void Say(string line)
     {
         if (_onCanRun && Bust.IsIn) Bust.Say(line, BustMood.Neutral);
-        else Sensei.Say($"“{_quotes.Next()}”\n\n{line}");
+        else Sensei.Say($"“{HolidayCostume.MaybeQuote(_random) ?? _quotes.Next()}”\n\n{line}");
     }
 
     private bool _hardwareScanned;
@@ -1327,6 +1329,24 @@ public partial class MainWindow : Window
             ThemeChoice.Dark => "Dark mode. The dojo at night. Sensei approves.",
             _ => "Sensei follows the Windows setting for light or dark apps. He only reads it.",
         });
+    }
+
+    private void Costume_Click(object sender, RoutedEventArgs e)
+    {
+        HolidayCostume.Toggle();
+        RefreshCostumeButton();
+        Say(HolidayCostume.Enabled
+            ? "Holiday costumes are on. Near a holiday, Sensei dresses up. After it, he goes back to normal."
+            : "Holiday costumes are off. Sensei keeps his normal cloak all year.");
+    }
+
+    private void RefreshCostumeButton()
+    {
+        CostumeText.Text = "Holiday costumes: " + (HolidayCostume.Enabled ? "On" : "Off");
+        CostumeButton.ToolTip = "Near a holiday (7 days before to 1 day after), Sensei wears a costume: Halloween, Christmas, " +
+                                "New Year, Valentine's Day, St. Patrick's Day, Easter, 4th of July and Thanksgiving. " +
+                                "Sensei uses only your PC clock. Click to turn costumes on or off." +
+                                (HolidayCostume.Current != Core.Holiday.None ? $"\nNow: {HolidayCostume.Name(HolidayCostume.Current)}." : "");
     }
 
     private void OnThemeChanged()
