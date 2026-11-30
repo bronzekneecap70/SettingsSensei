@@ -16,7 +16,7 @@
     <Company>Settings Sensei</Company>
     <Description>Suggests in-game graphics settings. Changes them only when you tick and apply.</Description>
     <!-- "-beta" marks a test build: no Release is made. Remove it to publish the Release. -->
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
 
     <!-- Reproducible build without local paths or debug files in the .exe. -->
     <Deterministic>true</Deterministic>

@@ -22,6 +22,7 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnUnhandledException;
         ProgramUpdate.CleanUpAfterUpdate();
+        Theme.Start(); // light or dark colors before the first window opens
         base.OnStartup(e);
     }
 

@@ -75,6 +75,11 @@ A clear table shows what to change, what you gain, and in what order:
 - **In-game settings only.** No Windows tweaks, no BIOS, no driver or monitor changes. Not even as suggestions. The one exception is the anti-cheat check below, and it only reports.
 - **You decide.** Sensei changes a game's settings file only after you select lines and click **Apply**, only while the game is closed, and always with a backup first.
 
+## 🌗 Light, dark and vertical monitors
+
+- Click **Theme** (top left) to choose **Same as Windows**, **Dark** or **Light**. Same as Windows is the start setting. Sensei only reads the Windows setting; he never changes it.
+- On a vertical monitor (or any window that is taller than it is wide), the sidebar moves to the top and each Game plan line shows as a card.
+
 ---
 
 ## 🔎 Can I run it?

@@ -4,33 +4,33 @@
         xmlns:c="clr-namespace:SettingsSensei.App.Controls"
         xmlns:plan="clr-namespace:SettingsSensei.Core.Plan;assembly=SettingsSensei.Core"
         Title="Settings Sensei"
-        Width="1400" Height="860" MinWidth="960" MinHeight="640"
+        Width="1400" Height="860" MinWidth="720" MinHeight="640"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BgBrush}"
+        Background="{DynamicResource BgBrush}"
         Icon="pack://application:,,,/Assets/app.ico"
         FontFamily="{StaticResource UiFont}">
 
     <Window.Resources>
         <!-- Goal card: a radio button that looks like a card -->
         <Style x:Key="GoalCard" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Margin" Value="0,0,12,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bd" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}"
+                        <Border x:Name="Bd" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource LineBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="16,14">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource MutedBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource MutedBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource InputBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource InputBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -38,19 +38,229 @@
             </Setter>
         </Style>
 
+
+        <!-- Game plan line as a table row (normal wide window) -->
+        <DataTemplate x:Key="PlanRowTemplate">
+            <Border Background="{DynamicResource CardBrush}" CornerRadius="6" Padding="14,9" Margin="0,0,0,5"
+                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="30"/>
+                        <ColumnDefinition Width="1.3*"/>
+                        <ColumnDefinition Width="0.8*"/>
+                        <ColumnDefinition Width="1.4*"/>
+                        <ColumnDefinition Width="1.4*"/>
+                        <ColumnDefinition Width="0.7*"/>
+                        <ColumnDefinition Width="0.8*"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox x:Name="SelectBox" Grid.Column="0" VerticalAlignment="Top" Margin="0,2,0,0" Cursor="Hand"
+                              IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanApply}"
+                              ToolTip="{Binding SelectHelp}"/>
+                    <!-- "?" when Sensei cannot read or change the line: hover for the reason -->
+                    <Border x:Name="WhyIcon" Grid.Column="0" Width="20" Height="20" CornerRadius="10" VerticalAlignment="Top"
+                            HorizontalAlignment="Left" Margin="0,1,0,0" Background="{DynamicResource InputBrush}"
+                            BorderBrush="{DynamicResource GoldBrush}" BorderThickness="1" Cursor="Help"
+                            ToolTip="{Binding SelectHelp}" ToolTipService.InitialShowDelay="150" Visibility="Collapsed">
+                        <TextBlock Text="?" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource GoldBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                    </Border>
+                    <!-- Check mark when the line already has the suggested value -->
+                    <TextBlock x:Name="DoneIcon" Grid.Column="0" Text="&#x2714;" FontFamily="Segoe UI Symbol" FontSize="14"
+                               Foreground="{DynamicResource GreenBrush}" VerticalAlignment="Top" Margin="2,1,0,0" Cursor="Help"
+                               ToolTip="{Binding SelectHelp}" Visibility="Collapsed"/>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                        <TextBlock Text="{Binding Setting}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <Border x:Name="FlagTag" CornerRadius="8" Padding="7,1" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                Background="{DynamicResource GoldTagBrush}" Cursor="Help" ToolTip="{Binding FlagHelp}"
+                                ToolTipService.InitialShowDelay="200">
+                            <TextBlock Text="{Binding Flag}" FontSize="10" Foreground="{DynamicResource GoldBrush}"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="CurrentText" Grid.Column="2" Text="{Binding Current}" FontSize="12" Foreground="{DynamicResource PinkBrush}"
+                               TextWrapping="Wrap" Margin="0,0,8,0" ToolTip="{Binding CurrentHelp}"
+                               ToolTipService.InitialShowDelay="200" Cursor="Help" TextDecorations="Underline"/>
+                    <StackPanel Grid.Column="3" Margin="0,0,8,0">
+                        <TextBlock Text="{Binding Suggested}" FontSize="13" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="NoteText" Text="{Binding Note}" FontSize="11" Foreground="{DynamicResource MutedBrush}"
+                                   TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="4" Text="{Binding Gain}" FontSize="12" Foreground="{DynamicResource BlueBrush}" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                    <Border Grid.Column="5" x:Name="ImpactTag" CornerRadius="8" Padding="7,2" HorizontalAlignment="Left"
+                            VerticalAlignment="Top" Background="{DynamicResource InputBrush}" Cursor="Help"
+                            ToolTip="{Binding ImpactHelp}" ToolTipService.InitialShowDelay="200">
+                        <TextBlock x:Name="ImpactText" Text="{Binding ImpactText}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                    </Border>
+                    <TextBlock Grid.Column="6" Text="{Binding DependsOn}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
+                               TextWrapping="Wrap"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Flag}" Value="{x:Null}">
+                    <Setter TargetName="FlagTag" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Flag}" Value="META">
+                    <Setter TargetName="FlagTag" Property="Background" Value="{DynamicResource GreenTagBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Note}" Value="{x:Null}">
+                    <Setter TargetName="NoteText" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CurrentHelp}" Value="{x:Null}">
+                    <Setter TargetName="CurrentText" Property="Cursor" Value="Arrow"/>
+                    <Setter TargetName="CurrentText" Property="TextDecorations" Value="{x:Null}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CanApply}" Value="False">
+                    <Setter TargetName="SelectBox" Property="Visibility" Value="Hidden"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ShowWhy}" Value="True">
+                    <Setter TargetName="WhyIcon" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding AlreadySet}" Value="True">
+                    <Setter TargetName="DoneIcon" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.VeryHigh}">
+                    <Setter TargetName="ImpactTag" Property="Background" Value="{DynamicResource RedTagBrush}"/>
+                    <Setter TargetName="ImpactText" Property="Foreground" Value="{DynamicResource PinkBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.High}">
+                    <Setter TargetName="ImpactTag" Property="Background" Value="{DynamicResource GoldTagBrush}"/>
+                    <Setter TargetName="ImpactText" Property="Foreground" Value="{DynamicResource GoldBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.Low}">
+                    <Setter TargetName="ImpactTag" Property="Background" Value="{DynamicResource BlueTagBrush}"/>
+                    <Setter TargetName="ImpactText" Property="Foreground" Value="{DynamicResource BlueBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.Medium}">
+                    <Setter TargetName="ImpactTag" Property="Background" Value="{DynamicResource GreenTagBrush}"/>
+                    <Setter TargetName="ImpactText" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Game plan line as a card: used when the window is taller than it is wide (vertical monitor) -->
+        <DataTemplate x:Key="PlanCardTemplate">
+            <Border Background="{DynamicResource CardBrush}" CornerRadius="6" Padding="14,10" Margin="0,0,0,6"
+                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="30"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <CheckBox x:Name="SelectBox" Grid.Column="0" VerticalAlignment="Top" Margin="0,2,0,0" Cursor="Hand"
+                              IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanApply}"
+                              ToolTip="{Binding SelectHelp}"/>
+                    <!-- "?" when Sensei cannot read or change the line: hover for the reason -->
+                    <Border x:Name="WhyIcon" Grid.Column="0" Width="20" Height="20" CornerRadius="10" VerticalAlignment="Top"
+                            HorizontalAlignment="Left" Margin="0,1,0,0" Background="{DynamicResource InputBrush}"
+                            BorderBrush="{DynamicResource GoldBrush}" BorderThickness="1" Cursor="Help"
+                            ToolTip="{Binding SelectHelp}" ToolTipService.InitialShowDelay="150" Visibility="Collapsed">
+                        <TextBlock Text="?" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource GoldBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                    </Border>
+                    <!-- Check mark when the line already has the suggested value -->
+                    <TextBlock x:Name="DoneIcon" Grid.Column="0" Text="&#x2714;" FontFamily="Segoe UI Symbol" FontSize="14"
+                               Foreground="{DynamicResource GreenBrush}" VerticalAlignment="Top" Margin="2,1,0,0" Cursor="Help"
+                               ToolTip="{Binding SelectHelp}" Visibility="Collapsed"/>
+                    <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,8,8">
+                        <TextBlock Text="{Binding Setting}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <Border x:Name="FlagTag" CornerRadius="8" Padding="7,1" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                Background="{DynamicResource GoldTagBrush}" Cursor="Help" ToolTip="{Binding FlagHelp}"
+                                ToolTipService.InitialShowDelay="200">
+                            <TextBlock Text="{Binding Flag}" FontSize="10" Foreground="{DynamicResource GoldBrush}"/>
+                        </Border>
+                    </StackPanel>
+                    <Border Grid.Column="3" x:Name="ImpactTag" CornerRadius="8" Padding="7,2" HorizontalAlignment="Left"
+                            VerticalAlignment="Top" Background="{DynamicResource InputBrush}" Cursor="Help"
+                            ToolTip="{Binding ImpactHelp}" ToolTipService.InitialShowDelay="200">
+                        <TextBlock x:Name="ImpactText" Text="{Binding ImpactText}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                    </Border>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Current" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,0,12,0"/>
+                    <TextBlock x:Name="CurrentText" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Text="{Binding Current}" FontSize="12" Foreground="{DynamicResource PinkBrush}"
+                               TextWrapping="Wrap" Margin="0,0,8,0" ToolTip="{Binding CurrentHelp}"
+                               ToolTipService.InitialShowDelay="200" Cursor="Help" TextDecorations="Underline"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="Suggested" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,4,12,0"/>
+                    <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" Margin="0,4,0,0">
+                        <TextBlock Text="{Binding Suggested}" FontSize="13" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="NoteText" Text="{Binding Note}" FontSize="11" Foreground="{DynamicResource MutedBrush}"
+                                   TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="Expected gain" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,4,12,0"/>
+                    <TextBlock Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" Text="{Binding Gain}" FontSize="12" Foreground="{DynamicResource BlueBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="Depends on" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,4,12,0"/>
+                    <TextBlock Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="2" Margin="0,4,0,0" Text="{Binding DependsOn}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
+                               TextWrapping="Wrap"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Flag}" Value="{x:Null}">
+                            <Setter TargetName="FlagTag" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Flag}" Value="META">
+                            <Setter TargetName="FlagTag" Property="Background" Value="{DynamicResource GreenTagBrush}"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Note}" Value="{x:Null}">
+                            <Setter TargetName="NoteText" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding CurrentHelp}" Value="{x:Null}">
+                            <Setter TargetName="CurrentText" Property="Cursor" Value="Arrow"/>
+                            <Setter TargetName="CurrentText" Property="TextDecorations" Value="{x:Null}"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding CanApply}" Value="False">
+                            <Setter TargetName="SelectBox" Property="Visibility" Value="Hidden"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ShowWhy}" Value="True">
+                            <Setter TargetName="WhyIcon" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding AlreadySet}" Value="True">
+                            <Setter TargetName="DoneIcon" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.VeryHigh}">
+                            <Setter TargetName="ImpactTag" Property="Background" Value="{DynamicResource RedTagBrush}"/>
+                            <Setter TargetName="ImpactText" Property="Foreground" Value="{DynamicResource PinkBrush}"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.High}">
+                            <Setter TargetName="ImpactTag" Property="Background" Value="{DynamicResource GoldTagBrush}"/>
+                            <Setter TargetName="ImpactText" Property="Foreground" Value="{DynamicResource GoldBrush}"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.Low}">
+                            <Setter TargetName="ImpactTag" Property="Background" Value="{DynamicResource BlueTagBrush}"/>
+                            <Setter TargetName="ImpactText" Property="Foreground" Value="{DynamicResource BlueBrush}"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.Medium}">
+                            <Setter TargetName="ImpactTag" Property="Background" Value="{DynamicResource GreenTagBrush}"/>
+                            <Setter TargetName="ImpactText" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+        </DataTemplate>
     </Window.Resources>
 
-    <Grid>
+    <Grid x:Name="RootGrid" SizeChanged="Root_SizeChanged">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="250"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
+        <!-- Two rows: used only when the window is taller than it is wide (the sidebar becomes a top bar) -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
         <!-- ================= Sidebar ================= -->
-        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
-            <DockPanel Margin="20,24,20,20" LastChildFill="False">
+        <Border x:Name="SidebarBorder" Grid.Column="0" Grid.RowSpan="2" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+          <Grid>
+            <!-- Top bar layout (tall window): the same parts as the sidebar, side by side -->
+            <WrapPanel x:Name="SidebarWrap" Margin="20,14,20,10" Visibility="Collapsed"/>
+            <DockPanel x:Name="SidebarDock" Margin="20,24,20,20" LastChildFill="False">
                 <!-- Logo: Master RAMen drawn from his own pixel sprite (crisp at a whole-number scale), name on two lines -->
-                <StackPanel DockPanel.Dock="Top">
+                <StackPanel x:Name="LogoBlock" DockPanel.Dock="Top">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -60,10 +270,10 @@
                         <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" TextWrapping="NoWrap"/>
                             <TextBlock Text="Sensei" FontSize="20" FontWeight="SemiBold" TextWrapping="NoWrap"
-                                       Foreground="{StaticResource PinkBrush}" Margin="0,-2,0,0"/>
+                                       Foreground="{DynamicResource PinkBrush}" Margin="0,-2,0,0"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="The sensei suggests. You decide." FontSize="11" Foreground="{StaticResource BlueBrush}"
+                    <TextBlock Text="The sensei suggests. You decide." FontSize="11" Foreground="{DynamicResource BlueBrush}"
                                TextWrapping="Wrap" Margin="0,10,0,0"/>
                     <!-- Network switch: green Online (default), pastel red Offline or No connection -->
                     <Button x:Name="NetworkButton" Margin="0,12,0,0" HorizontalAlignment="Left" Cursor="Hand"
@@ -87,10 +297,18 @@
                         <TextBlock x:Name="NetworkText" FontSize="12" Padding="0,0,2,0"
                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </Button>
+                    <!-- Theme: Same as Windows (start), Dark, Light. Sensei only reads the Windows setting. -->
+                    <Button x:Name="ThemeButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                            Click="Theme_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="ThemeIcon" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ThemeText" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <!-- Three tabs: they check three different things -->
-                <StackPanel DockPanel.Dock="Top" Margin="0,28,0,0">
+                <StackPanel x:Name="TabList" DockPanel.Dock="Top" Margin="0,28,0,0">
                     <RadioButton x:Name="PlanTab" Style="{StaticResource TabButton}" GroupName="Tabs" IsChecked="True"
                                  Margin="0,0,0,6" Checked="Tab_Checked"
                                  ToolTip="Sensei checks your hardware and makes a settings plan for one game.">
@@ -109,27 +327,27 @@
                 </StackPanel>
 
                 <StackPanel x:Name="PathList" DockPanel.Dock="Top" Margin="0,28,0,0">
-                    <TextBlock Text="YOUR PATH" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,10"/>
+                    <TextBlock Text="YOUR PATH" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,10"/>
 
-                    <Border x:Name="Step1" Tag="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{StaticResource AccentBrush}"
+                    <Border x:Name="Step1" Tag="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{DynamicResource AccentBrush}"
                             Background="Transparent" MouseLeftButtonUp="Step_Click">
                         <TextBlock x:Name="StepText1" FontSize="14" Text="1   Your hardware"/>
                     </Border>
-                    <Border x:Name="Step2" Tag="2" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{StaticResource AccentBrush}"
+                    <Border x:Name="Step2" Tag="2" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{DynamicResource AccentBrush}"
                             Background="Transparent" MouseLeftButtonUp="Step_Click">
                         <TextBlock x:Name="StepText2" FontSize="14" Text="2   Pick a game"/>
                     </Border>
-                    <Border x:Name="Step3" Tag="3" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{StaticResource AccentBrush}"
+                    <Border x:Name="Step3" Tag="3" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{DynamicResource AccentBrush}"
                             Background="Transparent" MouseLeftButtonUp="Step_Click">
                         <TextBlock x:Name="StepText3" FontSize="14" Text="3   Pick a goal"/>
                     </Border>
-                    <Border x:Name="Step4" Tag="4" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{StaticResource AccentBrush}"
+                    <Border x:Name="Step4" Tag="4" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{DynamicResource AccentBrush}"
                             Background="Transparent" MouseLeftButtonUp="Step_Click">
                         <TextBlock x:Name="StepText4" FontSize="14" Text="4   Your game plan"/>
                     </Border>
                 </StackPanel>
 
-                <StackPanel DockPanel.Dock="Bottom">
+                <StackPanel x:Name="SidebarFooter" DockPanel.Dock="Bottom">
                     <!-- Report a bug: on every page -->
                     <Button x:Name="BugButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,0,0,14"
                             Click="ReportBug_Click" ToolTip="Tell us what went wrong">
@@ -146,15 +364,16 @@
                             <TextBlock Text="Check for updates" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                    <TextBlock x:Name="FooterNote" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                Text="Sensei only changes in-game settings that you select and apply. He saves a backup first."/>
-                    <TextBlock x:Name="VersionText" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="VersionText" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0"/>
                 </StackPanel>
             </DockPanel>
+          </Grid>
         </Border>
 
         <!-- ================= Main area ================= -->
-        <Grid Grid.Column="1" SizeChanged="Main_SizeChanged">
+        <Grid x:Name="MainGrid" Grid.Column="1" Grid.RowSpan="2" SizeChanged="Main_SizeChanged">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
@@ -170,16 +389,16 @@
             <ScrollViewer x:Name="HardwarePanel" Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="32,24,16,8">
                 <StackPanel>
                     <TextBlock Text="Your hardware" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
-                    <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,16"
+                    <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,16"
                                Text="Check what the scan found. Is a line wrong or missing? Click Change and select the correct part."/>
 
                     <!-- Other monitors -->
-                    <Border x:Name="MonitorPanel" Visibility="Collapsed" Background="{StaticResource CardBrush}" CornerRadius="8"
+                    <Border x:Name="MonitorPanel" Visibility="Collapsed" Background="{DynamicResource CardBrush}" CornerRadius="8"
                             Padding="16,12" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="More than one monitor found. Which one do you play on?" FontSize="13"/>
                             <TextBlock Text="Arranged like Windows display settings. Not sure which is which? Click Identify."
-                                       FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                                       FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,10"/>
                             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                                 <c:MonitorMap x:Name="MonitorMap" HorizontalAlignment="Left"/>
                             </ScrollViewer>
@@ -189,8 +408,8 @@
                     <ItemsControl x:Name="RowList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border x:Name="Card" Background="{StaticResource CardBrush}" CornerRadius="8" Padding="18,12" Margin="0,0,0,10"
-                                        BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                                <Border x:Name="Card" Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="18,12" Margin="0,0,0,10"
+                                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
                                     <StackPanel>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -199,13 +418,13 @@
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="{StaticResource MutedBrush}"
+                                            <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="{DynamicResource MutedBrush}"
                                                        FontSize="13" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="15" FontWeight="SemiBold"
                                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
                                             <Border Grid.Column="2" x:Name="Tag" CornerRadius="10" Padding="10,3" Margin="0,0,12,0"
-                                                    VerticalAlignment="Center" Background="{StaticResource GreenTagBrush}">
-                                                <TextBlock x:Name="TagText" Text="{Binding SourceText}" FontSize="11" Foreground="{StaticResource GreenBrush}"/>
+                                                    VerticalAlignment="Center" Background="{DynamicResource GreenTagBrush}">
+                                                <TextBlock x:Name="TagText" Text="{Binding SourceText}" FontSize="11" Foreground="{DynamicResource GreenBrush}"/>
                                             </Border>
                                             <Button Grid.Column="3" Style="{StaticResource GhostButton}" Content="Change" Click="Change_Click"/>
                                         </Grid>
@@ -228,24 +447,24 @@
                                                             Visibility="{Binding IsUserValue, Converter={StaticResource BoolToVis}}"/>
                                                 </StackPanel>
                                             </Grid>
-                                            <TextBlock Text="{Binding Error}" Foreground="{StaticResource RedBrush}" FontSize="12" Margin="2,6,0,0"/>
-                                            <TextBlock Text="Select from the list or type your own value." Foreground="{StaticResource MutedBrush}"
+                                            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource RedBrush}" FontSize="12" Margin="2,6,0,0"/>
+                                            <TextBlock Text="Select from the list or type your own value." Foreground="{DynamicResource MutedBrush}"
                                                        FontSize="11" Margin="2,2,0,0"/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding IsUserValue}" Value="True">
-                                        <Setter TargetName="Tag" Property="Background" Value="{StaticResource GoldTagBrush}"/>
-                                        <Setter TargetName="TagText" Property="Foreground" Value="{StaticResource GoldBrush}"/>
+                                        <Setter TargetName="Tag" Property="Background" Value="{DynamicResource GoldTagBrush}"/>
+                                        <Setter TargetName="TagText" Property="Foreground" Value="{DynamicResource GoldBrush}"/>
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding IsMissing}" Value="True">
-                                        <Setter TargetName="Tag" Property="Background" Value="{StaticResource RedTagBrush}"/>
-                                        <Setter TargetName="TagText" Property="Foreground" Value="{StaticResource RedBrush}"/>
-                                        <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource RedBrush}"/>
+                                        <Setter TargetName="Tag" Property="Background" Value="{DynamicResource RedTagBrush}"/>
+                                        <Setter TargetName="TagText" Property="Foreground" Value="{DynamicResource RedBrush}"/>
+                                        <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource RedBrush}"/>
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding IsEditing}" Value="True">
-                                        <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                        <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
@@ -263,7 +482,7 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0" Text="Pick a game" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
-                <TextBlock Grid.Row="1" Foreground="{StaticResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"
+                <TextBlock Grid.Row="1" Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"
                            Text="These are the games installed on this PC. Select the one you want to tune. Games with full support get exact advice."/>
                 <Grid Grid.Row="2" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
@@ -273,7 +492,7 @@
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name="GameSearch" Style="{StaticResource SearchBox}" Tag="Search your games..."
                              Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Grid.Column="1" Text="{Binding Summary}" Foreground="{StaticResource MutedBrush}" FontSize="12"
+                    <TextBlock Grid.Column="1" Text="{Binding Summary}" Foreground="{DynamicResource MutedBrush}" FontSize="12"
                                VerticalAlignment="Center" Margin="16,0,0,0" TextWrapping="Wrap" MaxWidth="320"/>
                 </Grid>
                 <ListBox x:Name="GameList" Grid.Row="3" Background="Transparent" BorderThickness="0"
@@ -290,16 +509,16 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding LauncherName}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding LauncherName}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
-                                <Border x:Name="Badge" Grid.Column="1" CornerRadius="10" Padding="10,3" VerticalAlignment="Center" Background="{StaticResource GoldTagBrush}">
-                                    <TextBlock x:Name="BadgeText" Text="General tips" FontSize="11" Foreground="{StaticResource GoldBrush}"/>
+                                <Border x:Name="Badge" Grid.Column="1" CornerRadius="10" Padding="10,3" VerticalAlignment="Center" Background="{DynamicResource GoldTagBrush}">
+                                    <TextBlock x:Name="BadgeText" Text="General tips" FontSize="11" Foreground="{DynamicResource GoldBrush}"/>
                                 </Border>
                             </Grid>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding IsSupported}" Value="True">
-                                    <Setter TargetName="Badge" Property="Background" Value="{StaticResource GreenTagBrush}"/>
-                                    <Setter TargetName="BadgeText" Property="Foreground" Value="{StaticResource GreenBrush}"/>
+                                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource GreenTagBrush}"/>
+                                    <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource GreenBrush}"/>
                                     <Setter TargetName="BadgeText" Property="Text" Value="Full support"/>
                                 </DataTrigger>
                             </DataTemplate.Triggers>
@@ -312,7 +531,7 @@
             <ScrollViewer x:Name="GoalPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                 <StackPanel>
                     <TextBlock Text="Pick a goal" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
-                    <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,16">
+                    <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,16">
                         <Run Text="What do you want from "/><Run Text="{Binding GameName, Mode=OneWay}"/><Run Text="? The goal decides every suggestion."/>
                     </TextBlock>
 
@@ -323,8 +542,8 @@
                                 <TextBlock Text="&#x26A1;" FontFamily="Segoe UI Emoji" FontSize="22"/>
                                 <TextBlock Text="Frame rate" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,4"/>
                                 <TextBlock Text="Highest FPS and lowest input lag. Pro settings that help you see enemies. No frame generation."
-                                           FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding FrameRateTarget}" FontSize="12" Foreground="{StaticResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding FrameRateTarget}" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource GoalCard}" GroupName="Goal" IsChecked="{Binding IsMiddle}"
@@ -333,8 +552,8 @@
                                 <TextBlock Text="&#x2696;" FontFamily="Segoe UI Emoji" FontSize="22"/>
                                 <TextBlock Text="Middle" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,4"/>
                                 <TextBlock Text="A balance of smooth gameplay and a good-looking picture."
-                                           FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding MiddleTarget}" FontSize="12" Foreground="{StaticResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding MiddleTarget}" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource GoalCard}" GroupName="Goal" IsChecked="{Binding IsQuality}"
@@ -343,14 +562,14 @@
                                 <TextBlock Text="&#x1F3A8;" FontFamily="Segoe UI Emoji" FontSize="22"/>
                                 <TextBlock Text="Quality" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,4"/>
                                 <TextBlock Text="The best picture at 120 FPS or more (or your monitor's refresh rate if it is lower)."
-                                           FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding QualityTarget}" FontSize="12" Foreground="{StaticResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding QualityTarget}" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </RadioButton>
                     </UniformGrid>
 
                     <!-- Two presets that Sensei does not recommend: fixed settings, no FPS target -->
-                    <TextBlock Text="Other presets (not recommended)" FontSize="13" Foreground="{StaticResource BlueBrush}"
+                    <TextBlock Text="Other presets (not recommended)" FontSize="13" Foreground="{DynamicResource BlueBrush}"
                                Margin="2,18,0,8" TextWrapping="Wrap"/>
                     <UniformGrid Columns="2" Margin="0,0,-12,0">
                         <RadioButton Style="{StaticResource GoalCard}" GroupName="Goal" IsChecked="{Binding IsMeta}"
@@ -359,8 +578,8 @@
                                 <TextBlock Text="&#x1F3AF;" FontFamily="Segoe UI Emoji" FontSize="18"/>
                                 <TextBlock Text="Meta" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,4"/>
                                 <TextBlock Text="Only the pro settings that help you see enemies, whatever your FPS."
-                                           FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding MetaTarget}" FontSize="12" Foreground="{StaticResource GoldBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding MetaTarget}" FontSize="12" Foreground="{DynamicResource GoldBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource GoalCard}" GroupName="Goal" IsChecked="{Binding IsHighest}"
@@ -369,22 +588,22 @@
                                 <TextBlock Text="&#x1F48E;" FontFamily="Segoe UI Emoji" FontSize="18"/>
                                 <TextBlock Text="Highest quality" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,4"/>
                                 <TextBlock Text="Every setting at its maximum, whatever your FPS."
-                                           FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding HighestTarget}" FontSize="12" Foreground="{StaticResource GoldBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding HighestTarget}" FontSize="12" Foreground="{DynamicResource GoldBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </RadioButton>
                     </UniformGrid>
 
                     <!-- Sensei's warning when Meta or Highest quality is selected -->
                     <Border Visibility="{Binding IsFixedGoal, Converter={StaticResource BoolToVis}}"
-                            Background="{StaticResource GoldTagBrush}" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1"
+                            Background="{DynamicResource GoldTagBrush}" BorderBrush="{DynamicResource GoldBrush}" BorderThickness="1"
                             CornerRadius="8" Padding="14,10" Margin="0,12,0,0">
-                        <TextBlock FontSize="13" Foreground="{StaticResource GoldBrush}" TextWrapping="Wrap">
+                        <TextBlock FontSize="13" Foreground="{DynamicResource GoldBrush}" TextWrapping="Wrap">
                             <Run Text="&#x26A0;" FontFamily="Segoe UI Emoji"/><Run Text="  "/><Run Text="{Binding FixedWarning, Mode=OneWay}"/>
                         </TextBlock>
                     </Border>
 
-                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,12" Margin="0,16,0,0">
+                    <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="16,12" Margin="0,16,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <CheckBox Style="{StaticResource ThemedCheck}" IsChecked="{Binding UseCustom}" Content="Use my own target FPS:"
@@ -394,16 +613,16 @@
                                          HorizontalContentAlignment="Center" VerticalAlignment="Center"
                                          Text="{Binding CustomText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding UseCustom}"/>
                             </StackPanel>
-                            <TextBlock Text="{Binding CustomError}" Foreground="{StaticResource RedBrush}" FontSize="12" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding CustomError}" Foreground="{DynamicResource RedBrush}" FontSize="12" Margin="0,6,0,0"/>
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                 <CheckBox Style="{StaticResource ThemedCheck}" IsChecked="{Binding AllowBalanced}" VerticalAlignment="Center"
                                           Content="Allow upscaling Balanced"/>
                                 <!-- "?": what Balanced does, in plain words -->
                                 <Border Width="20" Height="20" CornerRadius="10" Margin="10,0,0,0" VerticalAlignment="Center"
-                                        Background="{StaticResource InputBrush}" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1"
+                                        Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource GoldBrush}" BorderThickness="1"
                                         Cursor="Help" ToolTipService.InitialShowDelay="150"
                                         ToolTip="More FPS, softer picture. Upscaling Balanced lets the game draw a smaller picture and stretch it to your screen. You get about 15% more FPS than upscaling Quality, but edges and far details look a bit blurry. Sensei uses it only when your PC cannot reach the target without it.">
-                                    <TextBlock Text="?" FontSize="12" FontWeight="Bold" Foreground="{StaticResource GoldBrush}"
+                                    <TextBlock Text="?" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource GoldBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
                                 </Border>
                             </StackPanel>
@@ -412,7 +631,7 @@
 
                     <TextBlock Text="{Binding EstimateText}" FontSize="14" Margin="2,16,0,0" TextWrapping="Wrap"/>
                     <TextBlock Text="FPS numbers are a general estimate until Sensei has test data for this game."
-                               FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="2,4,0,0" TextWrapping="Wrap"/>
+                               FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="2,4,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
             </ScrollViewer>
 
@@ -420,25 +639,25 @@
             <ScrollViewer x:Name="PlanPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                 <StackPanel>
                     <TextBlock Text="Your game plan" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
-                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource AccentBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource AccentBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8"/>
 
                     <!-- Notice for games whose files Sensei will not change, with the reason -->
                     <Border Visibility="{Binding HasDisclaimer, Converter={StaticResource BoolToVis}}"
-                            Background="{StaticResource GoldTagBrush}" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1"
+                            Background="{DynamicResource GoldTagBrush}" BorderBrush="{DynamicResource GoldBrush}" BorderThickness="1"
                             CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource GoldBrush}" TextWrapping="Wrap" Margin="0,0,0,4">
+                            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}" TextWrapping="Wrap" Margin="0,0,0,4">
                                 <Run Text="&#x26A0;" FontFamily="Segoe UI Emoji"/><Run Text="  "/><Run Text="{Binding DisclaimerTitle, Mode=OneWay}"/>
                             </TextBlock>
-                            <TextBlock Text="{Binding Disclaimer}" FontSize="12" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Disclaimer}" FontSize="12" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
 
                     <!-- What to expect: FPS, input lag and the picture, in plain words -->
-                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,12" Margin="0,0,0,10"
-                            BorderBrush="{StaticResource PurpleBrush}" BorderThickness="1">
+                    <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="16,12" Margin="0,0,0,10"
+                            BorderBrush="{DynamicResource PurpleBrush}" BorderThickness="1">
                         <StackPanel>
-                            <TextBlock Text="What to expect" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="What to expect" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,6"/>
                             <ItemsControl ItemsSource="{Binding Expectations}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -459,20 +678,20 @@
                     <ItemsControl ItemsSource="{Binding Notes}" Margin="0,0,0,10">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding StringFormat='• {0}'}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                <TextBlock Text="{Binding StringFormat='• {0}'}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                                            TextWrapping="Wrap" Margin="0,0,0,2"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
                     <!-- Plan bar. Apply selected changes is in the footer, next to Back. Sensei changes only the selected lines, after a confirmation, with a backup -->
-                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+                    <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding FileStatus}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                            <TextBlock Text="{Binding FileStatus}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                                        TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
                             <WrapPanel Grid.Column="1" HorizontalAlignment="Right" MaxWidth="560">
                                 <Button Style="{StaticResource PrimaryButton}" Content="Get PCGamingWiki tips" Margin="8,2,0,2"
@@ -490,7 +709,7 @@
                     </Border>
 
                     <!-- Table header -->
-                    <Grid Margin="14,0,14,6">
+                    <Grid x:Name="PlanHeader" Margin="14,0,14,6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="30"/>
                             <ColumnDefinition Width="1.3*"/>
@@ -500,113 +719,15 @@
                             <ColumnDefinition Width="0.7*"/>
                             <ColumnDefinition Width="0.8*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="1" Text="Setting" FontSize="11" Foreground="{StaticResource TextBrush}"/>
-                        <TextBlock Grid.Column="2" Text="Current" FontSize="11" Foreground="{StaticResource TextBrush}"/>
-                        <TextBlock Grid.Column="3" Text="Suggested" FontSize="11" Foreground="{StaticResource TextBrush}"/>
-                        <TextBlock Grid.Column="4" Text="Expected gain" FontSize="11" Foreground="{StaticResource TextBrush}"/>
-                        <TextBlock Grid.Column="5" Text="Impact" FontSize="11" Foreground="{StaticResource TextBrush}"/>
-                        <TextBlock Grid.Column="6" Text="Depends on" FontSize="11" Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Grid.Column="1" Text="Setting" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock Grid.Column="2" Text="Current" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock Grid.Column="3" Text="Suggested" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock Grid.Column="4" Text="Expected gain" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock Grid.Column="5" Text="Impact" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock Grid.Column="6" Text="Depends on" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
                     </Grid>
 
-                    <ItemsControl ItemsSource="{Binding Items}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="{StaticResource CardBrush}" CornerRadius="6" Padding="14,9" Margin="0,0,0,5"
-                                        BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="30"/>
-                                            <ColumnDefinition Width="1.3*"/>
-                                            <ColumnDefinition Width="0.8*"/>
-                                            <ColumnDefinition Width="1.4*"/>
-                                            <ColumnDefinition Width="1.4*"/>
-                                            <ColumnDefinition Width="0.7*"/>
-                                            <ColumnDefinition Width="0.8*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <CheckBox x:Name="SelectBox" Grid.Column="0" VerticalAlignment="Top" Margin="0,2,0,0" Cursor="Hand"
-                                                  IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanApply}"
-                                                  ToolTip="{Binding SelectHelp}"/>
-                                        <!-- "?" when Sensei cannot read or change the line: hover for the reason -->
-                                        <Border x:Name="WhyIcon" Grid.Column="0" Width="20" Height="20" CornerRadius="10" VerticalAlignment="Top"
-                                                HorizontalAlignment="Left" Margin="0,1,0,0" Background="{StaticResource InputBrush}"
-                                                BorderBrush="{StaticResource GoldBrush}" BorderThickness="1" Cursor="Help"
-                                                ToolTip="{Binding SelectHelp}" ToolTipService.InitialShowDelay="150" Visibility="Collapsed">
-                                            <TextBlock Text="?" FontSize="12" FontWeight="Bold" Foreground="{StaticResource GoldBrush}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
-                                        </Border>
-                                        <!-- Check mark when the line already has the suggested value -->
-                                        <TextBlock x:Name="DoneIcon" Grid.Column="0" Text="&#x2714;" FontFamily="Segoe UI Symbol" FontSize="14"
-                                                   Foreground="{StaticResource GreenBrush}" VerticalAlignment="Top" Margin="2,1,0,0" Cursor="Help"
-                                                   ToolTip="{Binding SelectHelp}" Visibility="Collapsed"/>
-                                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                            <TextBlock Text="{Binding Setting}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                            <Border x:Name="FlagTag" CornerRadius="8" Padding="7,1" Margin="0,4,0,0" HorizontalAlignment="Left"
-                                                    Background="{StaticResource GoldTagBrush}" Cursor="Help" ToolTip="{Binding FlagHelp}"
-                                                    ToolTipService.InitialShowDelay="200">
-                                                <TextBlock Text="{Binding Flag}" FontSize="10" Foreground="{StaticResource GoldBrush}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock x:Name="CurrentText" Grid.Column="2" Text="{Binding Current}" FontSize="12" Foreground="{StaticResource PinkBrush}"
-                                                   TextWrapping="Wrap" Margin="0,0,8,0" ToolTip="{Binding CurrentHelp}"
-                                                   ToolTipService.InitialShowDelay="200" Cursor="Help" TextDecorations="Underline"/>
-                                        <StackPanel Grid.Column="3" Margin="0,0,8,0">
-                                            <TextBlock Text="{Binding Suggested}" FontSize="13" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap"/>
-                                            <TextBlock x:Name="NoteText" Text="{Binding Note}" FontSize="11" Foreground="{StaticResource MutedBrush}"
-                                                       TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="4" Text="{Binding Gain}" FontSize="12" Foreground="{StaticResource BlueBrush}" TextWrapping="Wrap" Margin="0,0,8,0"/>
-                                        <Border Grid.Column="5" x:Name="ImpactTag" CornerRadius="8" Padding="7,2" HorizontalAlignment="Left"
-                                                VerticalAlignment="Top" Background="{StaticResource InputBrush}" Cursor="Help"
-                                                ToolTip="{Binding ImpactHelp}" ToolTipService.InitialShowDelay="200">
-                                            <TextBlock x:Name="ImpactText" Text="{Binding ImpactText}" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
-                                        </Border>
-                                        <TextBlock Grid.Column="6" Text="{Binding DependsOn}" FontSize="12" Foreground="{StaticResource MutedBrush}"
-                                                   TextWrapping="Wrap"/>
-                                    </Grid>
-                                </Border>
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding Flag}" Value="{x:Null}">
-                                        <Setter TargetName="FlagTag" Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Flag}" Value="META">
-                                        <Setter TargetName="FlagTag" Property="Background" Value="{StaticResource GreenTagBrush}"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Note}" Value="{x:Null}">
-                                        <Setter TargetName="NoteText" Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding CurrentHelp}" Value="{x:Null}">
-                                        <Setter TargetName="CurrentText" Property="Cursor" Value="Arrow"/>
-                                        <Setter TargetName="CurrentText" Property="TextDecorations" Value="{x:Null}"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding CanApply}" Value="False">
-                                        <Setter TargetName="SelectBox" Property="Visibility" Value="Hidden"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding ShowWhy}" Value="True">
-                                        <Setter TargetName="WhyIcon" Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding AlreadySet}" Value="True">
-                                        <Setter TargetName="DoneIcon" Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.VeryHigh}">
-                                        <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource RedTagBrush}"/>
-                                        <Setter TargetName="ImpactText" Property="Foreground" Value="{StaticResource PinkBrush}"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.High}">
-                                        <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource GoldTagBrush}"/>
-                                        <Setter TargetName="ImpactText" Property="Foreground" Value="{StaticResource GoldBrush}"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.Low}">
-                                        <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource BlueTagBrush}"/>
-                                        <Setter TargetName="ImpactText" Property="Foreground" Value="{StaticResource BlueBrush}"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Impact}" Value="{x:Static plan:Impact.Medium}">
-                                        <Setter TargetName="ImpactTag" Property="Background" Value="{StaticResource GreenTagBrush}"/>
-                                        <Setter TargetName="ImpactText" Property="Foreground" Value="{StaticResource AccentBrush}"/>
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <ItemsControl x:Name="PlanItems" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource PlanRowTemplate}"/>
                 </StackPanel>
             </ScrollViewer>
 
@@ -623,7 +744,7 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Text="Can I run it?" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2" TextWrapping="Wrap"/>
-                <TextBlock Grid.Row="1" Text="{Binding Intro}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                <TextBlock Grid.Row="1" Text="{Binding Intro}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                 <!-- Sub-tabs: this PC, or another PC -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
@@ -639,7 +760,7 @@
 
                 <!-- Hardware: detected (summary) or changed (editor) -->
                 <StackPanel Grid.Row="3" Margin="0,0,0,12">
-                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,10"
+                    <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="16,10"
                             Visibility="{Binding UseThisPc, Converter={StaticResource BoolToVis}}">
                         <ItemsControl ItemsSource="{Binding DetectedLines}">
                             <ItemsControl.ItemsPanel>
@@ -647,13 +768,13 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding}" FontSize="12" Foreground="{StaticResource BlueBrush}" Margin="0,2,22,2"/>
+                                    <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource BlueBrush}" Margin="0,2,22,2"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </Border>
 
-                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="16,12"
+                    <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="16,12"
                             Visibility="{Binding UseOtherPc, Converter={StaticResource BoolToVis}}">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -668,11 +789,11 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Graphics card" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,4"/>
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Processor" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="10,0,0,4"/>
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Memory" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="10,0,0,4"/>
-                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Resolution" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="10,0,0,4"/>
-                            <TextBlock Grid.Row="0" Grid.Column="4" Text="Refresh rate" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="10,0,0,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Graphics card" FontSize="11" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Processor" FontSize="11" Foreground="{DynamicResource BlueBrush}" Margin="10,0,0,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Memory" FontSize="11" Foreground="{DynamicResource BlueBrush}" Margin="10,0,0,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Resolution" FontSize="11" Foreground="{DynamicResource BlueBrush}" Margin="10,0,0,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="4" Text="Refresh rate" FontSize="11" Foreground="{DynamicResource BlueBrush}" Margin="10,0,0,4"/>
                             <c:SearchPicker Grid.Row="1" Grid.Column="0" Options="{Binding GpuOptions}" Text="{Binding OtherGpu}" Placeholder="Type to search, for example 1080"/>
                             <c:SearchPicker Grid.Row="1" Grid.Column="1" Margin="10,0,0,0" Options="{Binding CpuOptions}" Text="{Binding OtherCpu}" Placeholder="Type to search, for example 7800X3D"/>
                             <c:SearchPicker Grid.Row="1" Grid.Column="2" Margin="10,0,0,0" Options="{Binding RamOptions}" Text="{Binding OtherRam}" Placeholder="16 GB"/>
@@ -693,8 +814,8 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Saved PCs" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,4"/>
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="Name this PC (optional)" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="10,0,0,4"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Saved PCs" FontSize="11" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,4"/>
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="Name this PC (optional)" FontSize="11" Foreground="{DynamicResource BlueBrush}" Margin="10,0,0,4"/>
                                 <ComboBox Grid.Row="1" Grid.Column="0" IsEditable="True" IsReadOnly="True" TextSearch.TextPath="Name" DisplayMemberPath="Name"
                                           ItemsSource="{Binding Setups}" SelectedItem="{Binding SelectedSetup}" IsEnabled="{Binding HasSetups}"/>
                                 <TextBox Grid.Row="1" Grid.Column="1" Margin="10,0,0,0" Style="{StaticResource SearchBox}" Tag="Alex's PC" MaxLength="40"
@@ -705,7 +826,7 @@
                                         ToolTip="Deletes the selected saved PC."/>
                                 <Button Grid.Row="1" Grid.Column="4" Style="{StaticResource GhostButton}" Content="Use the scan" Margin="8,0,0,0" Click="ResetSetup_Click"
                                         ToolTip="Puts every part back to what Sensei found on this PC."/>
-                                <TextBlock x:Name="SetupStatus" Grid.Row="1" Grid.Column="5" FontSize="11" Foreground="{StaticResource BlueBrush}"
+                                <TextBlock x:Name="SetupStatus" Grid.Row="1" Grid.Column="5" FontSize="11" Foreground="{DynamicResource BlueBrush}"
                                            VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
                             </Grid>
                         </Grid>
@@ -730,7 +851,7 @@
                     <Popup x:Name="SuggestPopup" Grid.Column="0" PlacementTarget="{Binding ElementName=CanRunSearch}" Placement="Bottom"
                            IsOpen="{Binding ShowSuggestions}" StaysOpen="True" AllowsTransparency="True"
                            Width="{Binding ActualWidth, ElementName=CanRunSearch}">
-                        <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
+                        <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
                                 CornerRadius="6" Margin="0,4,0,0" Padding="4">
                             <ListBox x:Name="SuggestList" ItemsSource="{Binding Suggestions}" Background="Transparent" BorderThickness="0"
                                      MaxHeight="360" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -744,18 +865,18 @@
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Title}" FontSize="14" TextWrapping="Wrap"/>
-                                                <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                                             </StackPanel>
                                             <Border x:Name="Tag" Grid.Column="1" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center"
-                                                    Background="{StaticResource BlueTagBrush}">
-                                                <TextBlock x:Name="TagText" Text="PCGamingWiki" FontSize="10" Foreground="{StaticResource BlueBrush}"/>
+                                                    Background="{DynamicResource BlueTagBrush}">
+                                                <TextBlock x:Name="TagText" Text="PCGamingWiki" FontSize="10" Foreground="{DynamicResource BlueBrush}"/>
                                             </Border>
                                         </Grid>
                                         <DataTemplate.Triggers>
                                             <DataTrigger Binding="{Binding InSensei}" Value="True">
-                                                <Setter TargetName="Tag" Property="Background" Value="{StaticResource GreenTagBrush}"/>
+                                                <Setter TargetName="Tag" Property="Background" Value="{DynamicResource GreenTagBrush}"/>
                                                 <Setter TargetName="TagText" Property="Text" Value="Sensei's game"/>
-                                                <Setter TargetName="TagText" Property="Foreground" Value="{StaticResource GreenBrush}"/>
+                                                <Setter TargetName="TagText" Property="Foreground" Value="{DynamicResource GreenBrush}"/>
                                             </DataTrigger>
                                         </DataTemplate.Triggers>
                                     </DataTemplate>
@@ -766,23 +887,23 @@
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0"
                                 ToolTip="Leave it empty to use the targets of Frame rate, Middle and Quality. Type a number to use your own target for every goal.">
-                        <TextBlock Text="Make your own target" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Make your own target" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox Style="{StaticResource SearchBox}" Width="72" MaxLength="4" HorizontalContentAlignment="Center"
                                  Text="{Binding CustomTargetText, UpdateSourceTrigger=PropertyChanged}"/>
-                        <TextBlock Text="FPS" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                        <TextBlock Text="FPS" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                     </StackPanel>
 
-                    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding SearchHint}" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="2,6,0,0"/>
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding SearchHint}" FontSize="11" Foreground="{DynamicResource BlueBrush}" Margin="2,6,0,0"/>
                 </Grid>
 
                 <!-- The answer. The bottom space is for Sensei. -->
                 <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto">
-                    <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
                             x:Name="CanRunResultCard" CornerRadius="8" Padding="18,14" Margin="0,4,0,250" VerticalAlignment="Top"
                             Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Text="{Binding Headline}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding Source}" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="0,4,0,10" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Source}" FontSize="11" Foreground="{DynamicResource BlueBrush}" Margin="0,4,0,10" TextWrapping="Wrap"/>
                             <ItemsControl ItemsSource="{Binding GoalRows}" Margin="0,0,0,6">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
@@ -790,12 +911,12 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border x:Name="Box" CornerRadius="8" Padding="12,8" Margin="0,0,10,0" BorderThickness="1"
-                                                Background="{StaticResource InputBrush}" BorderBrush="{StaticResource LineBrush}"
+                                                Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource LineBrush}"
                                                 ToolTip="{Binding Hover}" ToolTipService.InitialShowDelay="250" ToolTipService.ShowDuration="20000">
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                                                <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                                                 <TextBlock x:Name="Fps" Text="{Binding Fps}" FontSize="22" FontWeight="SemiBold"/>
-                                                <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}">
+                                                <TextBlock FontSize="11" Foreground="{DynamicResource MutedBrush}">
                                                     <Run Text="Target "/><Run Text="{Binding Target, Mode=OneWay}"/>
                                                 </TextBlock>
                                                 <TextBlock x:Name="Meaning" Text="{Binding Meaning}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
@@ -803,32 +924,32 @@
                                         </Border>
                                         <DataTemplate.Triggers>
                                             <DataTrigger Binding="{Binding ColorName}" Value="Green">
-                                                <Setter TargetName="Box" Property="Background" Value="{StaticResource GreenTagBrush}"/>
-                                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource GreenBrush}"/>
-                                                <Setter TargetName="Fps" Property="Foreground" Value="{StaticResource GreenBrush}"/>
-                                                <Setter TargetName="Meaning" Property="Foreground" Value="{StaticResource GreenBrush}"/>
+                                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource GreenTagBrush}"/>
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource GreenBrush}"/>
+                                                <Setter TargetName="Fps" Property="Foreground" Value="{DynamicResource GreenBrush}"/>
+                                                <Setter TargetName="Meaning" Property="Foreground" Value="{DynamicResource GreenBrush}"/>
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding ColorName}" Value="Yellow">
-                                                <Setter TargetName="Box" Property="Background" Value="{StaticResource GoldTagBrush}"/>
-                                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource GoldBrush}"/>
-                                                <Setter TargetName="Fps" Property="Foreground" Value="{StaticResource GoldBrush}"/>
-                                                <Setter TargetName="Meaning" Property="Foreground" Value="{StaticResource GoldBrush}"/>
+                                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource GoldTagBrush}"/>
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource GoldBrush}"/>
+                                                <Setter TargetName="Fps" Property="Foreground" Value="{DynamicResource GoldBrush}"/>
+                                                <Setter TargetName="Meaning" Property="Foreground" Value="{DynamicResource GoldBrush}"/>
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding ColorName}" Value="Red">
-                                                <Setter TargetName="Box" Property="Background" Value="{StaticResource RedTagBrush}"/>
-                                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource RedBrush}"/>
-                                                <Setter TargetName="Fps" Property="Foreground" Value="{StaticResource RedBrush}"/>
-                                                <Setter TargetName="Meaning" Property="Foreground" Value="{StaticResource RedBrush}"/>
+                                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource RedTagBrush}"/>
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource RedBrush}"/>
+                                                <Setter TargetName="Fps" Property="Foreground" Value="{DynamicResource RedBrush}"/>
+                                                <Setter TargetName="Meaning" Property="Foreground" Value="{DynamicResource RedBrush}"/>
                                             </DataTrigger>
                                         </DataTemplate.Triggers>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="{Binding TargetNote}" FontSize="11" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding TargetNote}" FontSize="11" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,8" TextWrapping="Wrap"/>
                             <ItemsControl ItemsSource="{Binding Lines}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding StringFormat='• {0}'}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                        <TextBlock Text="{Binding StringFormat='• {0}'}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                                                    TextWrapping="Wrap" Margin="0,0,0,2"/>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -848,10 +969,10 @@
             <ScrollViewer x:Name="AntiCheatPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                 <StackPanel>
                     <TextBlock Text="Anti-cheat check" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding Intro}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                    <TextBlock Text="{Binding Intro}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                     <!-- What Sensei read on this PC -->
-                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="18,14" Margin="0,0,0,14">
+                    <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="18,14" Margin="0,0,0,14">
                         <StackPanel>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
@@ -877,7 +998,7 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding Icon}" FontFamily="Segoe UI Emoji" FontSize="14"/>
                                             <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="13" TextWrapping="Wrap" Margin="0,0,10,0"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding Detail}" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Detail}" FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -889,8 +1010,8 @@
                     <ItemsControl ItemsSource="{Binding Cards}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="18,14" Margin="0,0,0,12"
-                                        BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                                <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="18,14" Margin="0,0,0,12"
+                                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
                                     <StackPanel>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -900,8 +1021,8 @@
                                             <TextBlock Text="{Binding Icon}" FontFamily="Segoe UI Emoji" FontSize="20" VerticalAlignment="Top"/>
                                             <StackPanel Grid.Column="1">
                                                 <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                                <TextBlock Text="{Binding Games}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
-                                                <TextBlock Text="{Binding Verdict}" FontSize="13" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                <TextBlock Text="{Binding Games}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Verdict}" FontSize="13" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                             </StackPanel>
                                         </Grid>
                                         <ItemsControl ItemsSource="{Binding Groups}" Margin="34,8,0,0">
@@ -910,9 +1031,9 @@
                                                     <StackPanel Margin="0,4,0,4">
                                                         <WrapPanel>
                                                             <TextBlock Text="{Binding Icon}" FontFamily="Segoe UI Emoji" FontSize="12" Margin="0,0,6,0"/>
-                                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PurpleBrush}" TextWrapping="Wrap"/>
+                                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PurpleBrush}" TextWrapping="Wrap"/>
                                                             <TextBlock Margin="10,0,0,0" FontSize="12" Visibility="{Binding HasUrl, Converter={StaticResource BoolToVis}}">
-                                                                <Hyperlink NavigateUri="{Binding Url}" RequestNavigate="Link_RequestNavigate" Foreground="{StaticResource AccentBrush}">
+                                                                <Hyperlink NavigateUri="{Binding Url}" RequestNavigate="Link_RequestNavigate" Foreground="{DynamicResource AccentBrush}">
                                                                     <Run Text="Official page"/>
                                                                 </Hyperlink>
                                                             </TextBlock>
@@ -929,8 +1050,8 @@
                                                                         <TextBlock Text="{Binding Icon}" FontFamily="Segoe UI Emoji" FontSize="12"/>
                                                                         <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="12" TextWrapping="Wrap" Margin="0,0,10,0"/>
                                                                         <StackPanel Grid.Column="2">
-                                                                            <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
-                                                                            <TextBlock x:Name="NoteLine" Text="{Binding Note}" FontSize="11" Foreground="{StaticResource GoldBrush}" TextWrapping="Wrap"/>
+                                                                            <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                                                                            <TextBlock x:Name="NoteLine" Text="{Binding Note}" FontSize="11" Foreground="{DynamicResource GoldBrush}" TextWrapping="Wrap"/>
                                                                         </StackPanel>
                                                                     </Grid>
                                                                     <DataTemplate.Triggers>
@@ -946,7 +1067,7 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                         <TextBlock Margin="34,8,0,0" FontSize="12">
-                                            <Hyperlink NavigateUri="{Binding HelpUrl}" RequestNavigate="Link_RequestNavigate" Foreground="{StaticResource AccentBrush}">
+                                            <Hyperlink NavigateUri="{Binding HelpUrl}" RequestNavigate="Link_RequestNavigate" Foreground="{DynamicResource AccentBrush}">
                                                 <Run Text="Official help page"/>
                                             </Hyperlink>
                                         </TextBlock>
@@ -956,13 +1077,13 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="2,0,0,8"
+                    <TextBlock FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="2,0,0,8"
                                Text="&#x2705; meets the requirement   &#x274C; does not meet it   &#x1F50D; check manually. To change a setting, follow the official help page. Sensei does not change Windows or BIOS settings."/>
                 </StackPanel>
             </ScrollViewer>
 
             <!-- Footer -->
-            <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+            <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0"
                     Padding="32,14">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -970,7 +1091,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="StatusText" Grid.Column="0" VerticalAlignment="Center" FontSize="13"
-                               Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                               Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <Button x:Name="BackButton" Style="{StaticResource GhostButton}" Content="‹  Back" Click="Back_Click" Margin="0,0,10,0" Visibility="Collapsed"/>
                         <!-- Plan step: Apply selected changes, to the right of Back (data context: the plan) -->
@@ -984,11 +1105,11 @@
             </Border>
 
             <!-- Scanning overlay -->
-            <Border x:Name="ScanOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#E617131F" Visibility="Collapsed">
+            <Border x:Name="ScanOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="{DynamicResource OverlayBrush}" Visibility="Collapsed">
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                     <TextBlock x:Name="OverlayTitle" Text="Scanning your hardware..." FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                     <TextBlock x:Name="OverlayText" Text="Sensei is reading the spec sheet. Nothing is changed." FontSize="13"
-                               Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                               Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                 </StackPanel>
             </Border>
         </Grid>
