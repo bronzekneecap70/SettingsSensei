@@ -31,7 +31,25 @@ PAL = {
     "C": (224, 120, 140),   # eyes: coral
     "d": (70, 96, 104),     # dim visor dots
     "B": (158, 196, 230),   # sparkle (baby blue)
+    # holiday costumes
+    "x": (214, 52, 52),     # red
+    "X": (150, 30, 50),     # cape red
+    "n": (40, 20, 40),      # cape dark
+    "P": (230, 70, 110),    # heart pink
+    "q": (58, 160, 80),     # green
+    "Q": (30, 110, 55),     # dark green
+    "b": (50, 90, 200),     # flag blue
+    "o": (240, 130, 40),    # autumn orange
+    "z": (40, 34, 40),      # pilgrim hat
+    "Z": (20, 16, 20),      # hat band
+    "f": (244, 170, 190),   # inner ear pink
+    "y": (250, 210, 70),    # party yellow
+    "m": (240, 90, 140),    # party pink
 }
+
+# Holiday costume drawn by frame() ("" = normal). See make_holiday_art.py for the full-body costumes.
+COSTUME = ""
+HOLIDAYS = ["halloween", "christmas", "newyear", "valentine", "stpatrick", "easter", "july4", "thanksgiving"]
 
 
 class Canvas:
@@ -180,6 +198,79 @@ def outline(c: Canvas):
     c.g = out
 
 
+def heart(c, cx, cy, col="P"):
+    """5 x 4 pixel heart, top-left at (cx, cy)."""
+    for x, y in ((0, 0), (1, 0), (3, 0), (4, 0)):
+        c.p(cx + x, cy + y, col)
+    c.r(cx, cy + 1, cx + 4, cy + 1, col); c.r(cx + 1, cy + 2, cx + 3, cy + 2, col); c.p(cx + 2, cy + 3, col)
+
+
+def shamrock(c, cx, cy):
+    for x, y in ((-2, 0), (2, 0), (0, -2)):
+        c.r(cx + x - 1, cy + y - 1, cx + x, cy + y, "q")
+    c.p(cx, cy + 1, "Q"); c.p(cx, cy + 2, "Q")
+
+
+def top_hat(c, dx, dy, body, band, buckle="G"):
+    """Covers the top-knot: crown rows 0-6, brim rows 7-8."""
+    c.r(17 + dx, 0 + dy, 30 + dx, 6 + dy, body)
+    c.r(14 + dx, 7 + dy, 33 + dx, 8 + dy, body)
+    c.r(17 + dx, 4 + dy, 30 + dx, 5 + dy, band)
+    c.r(22 + dx, 3 + dy, 25 + dx, 6 + dy, buckle); c.r(23 + dx, 4 + dy, 24 + dx, 5 + dy, band)
+
+
+def costume(c, dx, dy, pose, drop):
+    """Holiday layer over the head and chest. Hats replace the top-knot so they fit in the frame."""
+    h = COSTUME
+    o = lambda x, y, col: c.p(x + dx, y + dy, col)
+    rr = lambda x0, y0, x1, y1, col: c.r(x0 + dx, y0 + dy, x1 + dx, y1 + dy, col)
+    clear_knot = lambda: rr(21, 0, 26, 6, ".")
+    if h == "halloween":   # vampire collar beside the head, fangs
+        for i, y in enumerate(range(14, 30)):
+            w = min(5, 1 + i // 3)
+            c.r(13 - w, y + drop, 13, y + drop, "X"); c.p(13 - w, y + drop, "n")
+            c.r(34, y + drop, 34 + w, y + drop, "X"); c.p(34 + w, y + drop, "n")
+        o(22, 22, "W"); o(25, 22, "W")
+    elif h == "christmas":  # Santa hat leaning right, white fur band and pom-pom
+        clear_knot()
+        for y in range(0, 8):
+            x0 = 18 + (8 - y) // 2
+            x1 = 29 + (8 - y)
+            rr(x0, y, min(x1, 36), y, "x")
+        rr(15, 6, 32, 8, "W"); rr(15, 8, 32, 8, "w")
+        rr(36, 0, 39, 3, "W"); o(39, 3, "w")
+        if pose == "staff":   # candy-cane stripes on the RAM stick
+            for y in range(1, 31, 4):
+                c.r(41, y, 42, y + 1, "x")
+    elif h == "newyear":    # striped party hat on the top-knot
+        clear_knot()
+        for y in range(1, 9):
+            half = (y * 7) // 8
+            rr(24 - half, y, 23 + half, y, "b" if y % 3 else ("y" if y % 2 else "m"))
+        rr(22, 0, 25, 0, "y")
+    elif h == "valentine":  # heart pin on the cloak and a heart tip on the RAM stick
+        heart(c, 8, 33 + drop)
+        if pose == "staff":
+            c.r(40, 0, 43, 2, "."); heart(c, 39, 0)
+        o(17, 9, "P"); o(30, 9, "P")
+    elif h == "stpatrick":  # green top hat, shamrock pin
+        clear_knot(); top_hat(c, dx, dy, "Q", "q")
+        shamrock(c, 10, 34 + drop)
+    elif h == "easter":     # bunny ears instead of the top-knot
+        clear_knot()
+        for x in (18, 27):
+            rr(x, 0, x + 3, 8, "W"); rr(x + 1, 1, x + 2, 7, "f"); rr(x + 3, 1, x + 3, 8, "w")
+    elif h == "july4":      # flag pin on the cloak
+        c.r(8, 32 + drop, 16, 37 + drop, "W")
+        for y in range(32, 38, 2):
+            c.r(8, y + drop, 16, y + drop, "x")
+        c.r(8, 32 + drop, 11, 34 + drop, "b"); c.p(9, 33 + drop, "W")
+    elif h == "thanksgiving":  # pilgrim hat, autumn leaf pin
+        clear_knot(); top_hat(c, dx, dy, "z", "Z")
+        for x, y in ((9, 34), (10, 34), (11, 35), (9, 35), (10, 35), (10, 36), (11, 33)):
+            c.p(x, y + drop, "o")
+
+
 def frame(dx=0, dy=0, eyes="open", eye_color="V", mouth="closed", pose=None, tilt=0, think=None,
           drop=0, sparkle=None, tear=None):
     c = Canvas()
@@ -187,6 +278,8 @@ def frame(dx=0, dy=0, eyes="open", eye_color="V", mouth="closed", pose=None, til
     head(c, dx, dy, eyes, eye_color, mouth, think)
     if pose:
         arm(c, pose, tilt)
+    if COSTUME:
+        costume(c, dx, dy, pose, drop)
     outline(c)
     if sparkle is not None:
         sparkles(c, sparkle)
@@ -218,7 +311,8 @@ def smoke(step: int):
     return ["".join(row) for row in c.g]
 
 
-FRAMES = {
+def build_frames():
+  return {
     # neutral
     "idle": frame(),
     "blink": frame(eyes="blink"),
@@ -245,7 +339,14 @@ FRAMES = {
     # red: low shoulders, head shakes slowly, sad eyes
     "sad0": frame(dx=-1, dy=2, eyes="sad", eye_color="C", mouth="open", drop=1, tear=0),
     "sad1": frame(dx=1, dy=2, eyes="sad", eye_color="C", mouth="closed", drop=1, tear=2),
-}
+  }
+
+
+FRAMES = build_frames()
+# Holiday versions of every frame except the smoke puff: "christmas:idle", "christmas:talk", ...
+for COSTUME in HOLIDAYS:
+    FRAMES.update({f"{COSTUME}:{k}": v for k, v in build_frames().items() if not k.startswith("smoke")})
+COSTUME = ""
 
 
 def to_image(rows):

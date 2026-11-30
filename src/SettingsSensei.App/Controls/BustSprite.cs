@@ -1,10 +1,15 @@
 using System.Windows;
 using System.Windows.Media;
 using SettingsSensei.App.Art;
+using SettingsSensei.App.Services;
+using SettingsSensei.Core;
 
 namespace SettingsSensei.App.Controls;
 
-/// <summary>Draws one frame of Master RAMen's chest-up pixel art at a whole-number scale (crisp pixels).</summary>
+/// <summary>
+/// Draws one frame of Master RAMen's chest-up pixel art at a whole-number scale (crisp pixels).
+/// Near a holiday he wears the same costume as in his corner (see <see cref="HolidayCostume"/>).
+/// </summary>
 public sealed class BustSprite : FrameworkElement
 {
     public static readonly DependencyProperty ScaleProperty = DependencyProperty.Register(
@@ -25,16 +30,30 @@ public sealed class BustSprite : FrameworkElement
     {
         SnapsToDevicePixels = true;
         RenderOptions.SetEdgeMode(this, EdgeMode.Aliased);
+        Loaded += (_, _) => HolidayCostume.Changed += InvalidateVisual;
+        Unloaded += (_, _) => HolidayCostume.Changed -= InvalidateVisual;
     }
+
+    private static string? Prefix(Holiday holiday) => holiday switch
+    {
+        Holiday.None => null,
+        Holiday.NewYear => "newyear",
+        Holiday.StPatrick => "stpatrick",
+        Holiday.July4 => "july4",
+        _ => holiday.ToString().ToLowerInvariant(),
+    };
 
     protected override Size MeasureOverride(Size available) =>
         new(SenseiBustArt.Width * Scale, SenseiBustArt.Height * Scale);
 
     protected override void OnRender(DrawingContext dc)
     {
-        if (!SenseiBustArt.Frames.TryGetValue(Frame ?? "idle", out var rows)) rows = SenseiBustArt.Frames["idle"];
-        if (!Cache.TryGetValue(Frame ?? "idle", out var layers))
-            Cache[Frame ?? "idle"] = layers = Build(rows);
+        var key = Frame ?? "idle";
+        if (!SenseiBustArt.Frames.ContainsKey(key)) key = "idle";
+        if (Prefix(HolidayCostume.Current) is { } prefix && SenseiBustArt.Frames.ContainsKey($"{prefix}:{key}"))
+            key = $"{prefix}:{key}";   // the smoke puff has no costume
+        if (!Cache.TryGetValue(key, out var layers))
+            Cache[key] = layers = Build(SenseiBustArt.Frames[key]);
         dc.PushTransform(new ScaleTransform(Scale, Scale));
         foreach (var (c, geometry) in layers)
             dc.DrawGeometry(Brushes[c], null, geometry);
