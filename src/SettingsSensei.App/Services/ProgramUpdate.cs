@@ -16,6 +16,12 @@ public sealed class UpdateException(string message, Exception? inner = null) : E
 public static class ProgramUpdate
 {
     public const string OldSuffix = ".old";
+
+    /// <summary>The new version gets this argument, so it can say that the update worked.</summary>
+    public const string UpdatedArgument = "--updated";
+
+    /// <summary>True when this copy was started by an update.</summary>
+    public static bool JustUpdated { get; set; }
     private const string TempSuffix = ".update";
 
     /// <summary>The page with the newest release, opened through the relay.</summary>
@@ -80,7 +86,7 @@ public static class ProgramUpdate
                                       "or download the new version.", ex);
         }
 
-        Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = dir });
+        Process.Start(new ProcessStartInfo(exe, UpdatedArgument) { UseShellExecute = true, WorkingDirectory = dir });
     }
 
     private static async Task DownloadAsync(string temp, ProgramRelease release, IProgress<double>? progress, CancellationToken cancel)
@@ -139,6 +145,7 @@ public static class ProgramUpdate
         if (Environment.ProcessPath is not { } exe) return;
         _ = Task.Run(async () =>
         {
+            await CloseOldCopyAsync(exe + OldSuffix);
             for (var i = 0; i < 10 && (File.Exists(exe + OldSuffix) || File.Exists(exe + TempSuffix)); i++)
             {
                 TryDelete(exe + OldSuffix);
@@ -146,5 +153,33 @@ public static class ProgramUpdate
                 await Task.Delay(1000);
             }
         });
+    }
+
+    /// <summary>
+    /// After an update the old version may still be open (it runs from the renamed .old file). The new version
+    /// closes it: first politely, then (after 4 seconds) for sure. The old copy has nothing open to save then.
+    /// </summary>
+    private static async Task CloseOldCopyAsync(string oldExe)
+    {
+        if (!File.Exists(oldExe)) return;
+        var me = Environment.ProcessId;
+        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Environment.ProcessPath!)))
+        {
+            using (p)
+            {
+                try
+                {
+                    if (p.Id == me || !string.Equals(p.MainModule?.FileName, oldExe, StringComparison.OrdinalIgnoreCase)) continue;
+                    Log.Info("update", "Closing the old version");
+                    p.CloseMainWindow();
+                    if (!p.WaitForExit(4000)) p.Kill();
+                    await p.WaitForExitAsync();
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+                {
+                    Log.Warn("update", "Could not close the old version: " + ex.Message);
+                }
+            }
+        }
     }
 }

@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "1.5.1",
+      "date": "2026-12-01",
+      "changes": [
+        "Fix: after Update now, the old Sensei window closes by itself. The new version also closes an old version that is still open, and says that the update is installed."
+      ]
+    },
+    {
       "version": "1.5.0",
       "date": "2026-12-01",
       "changes": [
