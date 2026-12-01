@@ -449,9 +449,13 @@
 
             <ScrollViewer x:Name="HardwarePanel" Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="32,24,16,8">
                 <StackPanel>
-                    <TextBlock Text="Your hardware" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
+                        <TextBlock Text="Your hardware" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <ContentControl Style="{StaticResource InfoMark}" Margin="10,6,0,0"
+                                        ToolTip="Sensei reads your parts from Windows. Nothing is changed and nothing is sent. Is a line wrong or missing? Click Change and select the correct part. Sensei remembers your choice."/>
+                    </StackPanel>
                     <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,16"
-                               Text="Check what the scan found. Is a line wrong or missing? Click Change and select the correct part."/>
+                               Text="Is something wrong? Click Change."/>
 
                     <!-- Other monitors -->
                     <Border x:Name="MonitorPanel" Visibility="Collapsed" Background="{DynamicResource CardBrush}" CornerRadius="8"
@@ -543,9 +547,13 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Text="Pick a game" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,8,0,2">
+                    <TextBlock Text="Pick a game" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <ContentControl Style="{StaticResource InfoMark}" Margin="10,6,0,0"
+                                    ToolTip="These are the games installed on this PC (Steam, Epic, Battle.net, Riot, EA, Ubisoft and more). Games with full support get exact advice and Apply. Other games get general tips."/>
+                </StackPanel>
                 <TextBlock Grid.Row="1" Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"
-                           Text="These are the games installed on this PC. Select the one you want to tune. Games with full support get exact advice."/>
+                           Text="Select the game you want to tune."/>
                 <Grid Grid.Row="2" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -635,7 +643,7 @@
                             <StackPanel>
                                 <TextBlock Text="&#x26A1;" FontFamily="Segoe UI Emoji" FontSize="22"/>
                                 <TextBlock Text="Frame rate" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,4"/>
-                                <TextBlock Text="Highest FPS and lowest input lag. Pro settings that help you see enemies. No frame generation."
+                                <TextBlock Text="Highest FPS and lowest input lag."
                                            FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                                 <TextBlock Text="{Binding FrameRateTarget}" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
@@ -655,7 +663,7 @@
                             <StackPanel>
                                 <TextBlock Text="&#x1F3A8;" FontFamily="Segoe UI Emoji" FontSize="22"/>
                                 <TextBlock Text="Quality" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,4"/>
-                                <TextBlock Text="The best picture at 120 FPS or more (or your monitor's refresh rate if it is lower)."
+                                <TextBlock Text="The best picture that stays smooth."
                                            FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                                 <TextBlock Text="{Binding QualityTarget}" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
@@ -837,8 +845,11 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="Can I run it?" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2" TextWrapping="Wrap"/>
-                <TextBlock Grid.Row="1" Text="{Binding Intro}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,8,0,2">
+                    <TextBlock Text="Can I run it?" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <ContentControl Style="{StaticResource InfoMark}" Margin="10,6,0,0" ToolTip="{Binding IntroDetails}"/>
+                </StackPanel>
+                <TextBlock Grid.Row="1" Text="{Binding Intro}" FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                 <!-- Sub-tabs: this PC, or another PC -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
@@ -1062,8 +1073,11 @@
             <!-- ================= Anti-cheat tab (report only) ================= -->
             <ScrollViewer x:Name="AntiCheatPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                 <StackPanel>
-                    <TextBlock Text="Anti-cheat check" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding Intro}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
+                        <TextBlock Text="Anti-cheat check" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <ContentControl Style="{StaticResource InfoMark}" Margin="10,6,0,0" ToolTip="{Binding IntroDetails}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Intro}" FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                     <!-- What Sensei read on this PC -->
                     <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="18,14" Margin="0,0,0,14">
@@ -1172,16 +1186,21 @@
                     </ItemsControl>
 
                     <TextBlock FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="2,0,0,8"
-                               Text="&#x2705; meets the requirement   &#x274C; does not meet it   &#x1F50D; check manually. To change a setting, follow the official help page. Sensei does not change Windows or BIOS settings."/>
+                               Text="&#x2705; meets it   &#x274C; does not meet it   &#x1F50D; check manually"
+                               ToolTip="To change a setting, follow the official help page. Sensei does not change Windows or BIOS settings."/>
                 </StackPanel>
             </ScrollViewer>
 
             <!-- ================= FPS check: real FPS before and after the changes (reads the Windows frame log only) ================= -->
             <ScrollViewer x:Name="FpsPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                 <StackPanel>
-                    <TextBlock Text="FPS check" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2" TextWrapping="Wrap"/>
-                    <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"
-                               Text="Measure your real FPS before and after your changes. Sensei listens to the Windows frame log, the same log that FPS tools use. He never reads game memory, adds no overlay, and sends nothing. Windows lets only an admin read this log, so Sensei asks first."/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
+                        <TextBlock Text="FPS check" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <ContentControl Style="{StaticResource InfoMark}" Margin="10,6,0,0"
+                                        ToolTip="Sensei listens to the Windows frame log, the same log that FPS tools use. He never reads game memory, adds no overlay, and sends nothing. Windows lets only an admin read this log, so Sensei explains this first and then Windows asks you. Some Vulkan or OpenGL games do not write to this log."/>
+                    </StackPanel>
+                    <TextBlock FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"
+                               Text="Measure your real FPS before and after your changes."/>
 
                     <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="18,14" Margin="0,0,0,14">
                         <StackPanel>
@@ -1198,9 +1217,13 @@
                                              ToolTip="Measure again after you applied the game plan. Sensei then shows the difference."/>
                             </WrapPanel>
 
-                            <TextBlock Text="3. Start, play, Stop" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}" Margin="0,14,0,6"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,6">
+                                <TextBlock Text="3. Start, play, Stop" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}"/>
+                                <ContentControl Style="{StaticResource InfoMark}"
+                                                ToolTip="Start opens the game (Steam and Epic; start other games yourself). Play the same place for about the same time in both runs (1 to 3 minutes is good). Then leave the game window and click Stop. Pauses of more than 1 second (loading, alt-tab) are not counted."/>
+                            </StackPanel>
                             <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8"
-                                       Text="Start opens the game. Play the same place for about the same time in both runs (1 to 3 minutes is good). Then leave the game window and click Stop. Pauses of more than 1 second (loading, alt-tab) are not counted."/>
+                                       Text="Play 1 to 3 minutes, then click Stop."/>
                             <WrapPanel>
                                 <Button x:Name="FpsStartButton" Style="{StaticResource PrimaryButton}" Content="Start" MinWidth="140" Click="FpsStart_Click" Margin="0,0,10,4"/>
                                 <Button x:Name="FpsClearButton" Style="{StaticResource GhostButton}" Content="Clear results" Click="FpsClear_Click" Margin="0,0,10,4"

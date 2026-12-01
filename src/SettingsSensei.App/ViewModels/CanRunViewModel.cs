@@ -43,9 +43,11 @@ public sealed class CanRunViewModel : ObservableObject
         foreach (var s in PcSetups.Load()) Setups.Add(s);
     }
 
-    public string Intro =>
-        "Check how well a PC runs a game before you buy it. Type a game and click it in the list (or press Enter). " +
-        "Sensei's own games run offline. Other games come from PCGamingWiki when Sensei is Online.";
+    public string Intro => "Check how well a PC runs a game before you buy it.";
+
+    public string IntroDetails =>
+        "Type a game and click it in the list (or press Enter). Sensei's own games run offline. " +
+        "Other games come from PCGamingWiki when Sensei is Online. It is an estimate, not a promise.";
 
     // ---------- Search and auto-fill ----------
 

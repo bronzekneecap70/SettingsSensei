@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   screenshots:
@@ -49,3 +49,16 @@ jobs:
         with:
           name: screenshots
           path: shots/
+
+      # The newest screenshots also go to the "layout-shots" branch (one commit, replaced on every run),
+      # so they can be read without downloading the artifact.
+      - name: Save to the layout-shots branch
+        shell: pwsh
+        run: |
+          Set-Location shots
+          git init -q -b layout-shots
+          git config user.name "Settings Sensei"
+          git config user.email "362491531+bronzekneecap70@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Layout screenshots"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-shots

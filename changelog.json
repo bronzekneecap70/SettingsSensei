@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "version": "1.5.0",
+      "date": "2026-12-01",
+      "changes": [
+        "New: FPS check tab. Measure your real FPS before and after your changes: pick the game, click Start (Sensei opens Steam and Epic games), play 1 to 3 minutes, leave the game window and click Stop. Sensei shows the average FPS, the 1% low and the change in percent. He only listens to the Windows frame log (admin rights, with an explanation first). He never reads game memory and adds no overlay.",
+        "New: logs. Sensei writes one small log file per day (what he did and every error) and deletes it after 7 days. The log has no user name and no PC name, and it stays on your PC. Click the gear, then Open logs folder. Report a bug can add the last log lines when you select the box, and you can read them first.",
+        "Cleaner look: the name Settings Sensei fills the top left. Each page has one short line; point at the (i) mark next to the title for the details.",
+        "Layout fixes for a normal window, full screen and vertical monitors.",
+        "Sensei now always opens in the middle of your main monitor."
+      ]
+    },
+    {
       "version": "1.4.0",
       "date": "2026-12-01",
       "changes": [
