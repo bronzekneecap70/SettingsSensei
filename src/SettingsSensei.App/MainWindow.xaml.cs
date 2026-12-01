@@ -105,6 +105,13 @@ public partial class MainWindow : Window
         FitToScreen();
         Loaded += async (_, _) =>
         {
+            if (ScreenshotFolder is { } shots)
+            {
+                await ScanHardwareAsync();
+                await ScanGamesAsync();
+                await TakeScreenshotsAsync(shots);
+                return;
+            }
             await ScanHardwareAsync();
             await CheckWatchedGamesAsync(sayIt: true);
             await QuietUpdateCheckAsync();
@@ -1590,7 +1597,10 @@ public partial class MainWindow : Window
     private bool? _tall;
     private readonly Dictionary<FrameworkElement, Thickness> _sidebarMargins = new();
 
-    /// <summary>A window on a vertical monitor starts tall and uses most of the screen height.</summary>
+    /// <summary>
+    /// Sensei always opens on the main (primary) monitor, in the middle of it. On a vertical monitor the window
+    /// starts tall and uses most of the screen height. (SystemParameters.WorkArea is the primary monitor.)
+    /// </summary>
     private void FitToScreen()
     {
         var area = SystemParameters.WorkArea;
@@ -1598,10 +1608,14 @@ public partial class MainWindow : Window
         {
             Width = Math.Max(MinWidth, area.Width * 0.96);
             Height = Math.Max(MinHeight, area.Height * 0.9);
-            return;
         }
-        if (Width > area.Width) Width = Math.Max(MinWidth, area.Width * 0.96);
-        if (Height > area.Height) Height = Math.Max(MinHeight, area.Height * 0.92);
+        else
+        {
+            if (Width > area.Width) Width = Math.Max(MinWidth, area.Width * 0.96);
+            if (Height > area.Height) Height = Math.Max(MinHeight, area.Height * 0.92);
+        }
+        Left = area.Left + Math.Max(0, (area.Width - Width) / 2);
+        Top = area.Top + Math.Max(0, (area.Height - Height) / 2);
     }
 
     private void Root_SizeChanged(object sender, SizeChangedEventArgs e)

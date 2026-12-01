@@ -6,7 +6,7 @@
         xmlns:plan="clr-namespace:SettingsSensei.Core.Plan;assembly=SettingsSensei.Core"
         Title="Settings Sensei"
         Width="1400" Height="860" MinWidth="720" MinHeight="640"
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="Manual"
         Background="{DynamicResource BgBrush}"
         Icon="pack://application:,,,/Assets/app.ico"
         FontFamily="{StaticResource UiFont}">

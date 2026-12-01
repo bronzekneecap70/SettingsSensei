@@ -30,6 +30,9 @@ public partial class App : Application
             return;
         }
 
+        // Layout check for test builds (build machine only): screenshots of every page, then close.
+        if (e.Args.Length == 2 && e.Args[0] == "--screenshots") global::SettingsSensei.App.MainWindow.ScreenshotFolder = Path.GetFullPath(e.Args[1]);
+
         DispatcherUnhandledException += OnUnhandledException;
         Log.CleanUpOldFiles();
         Log.Info("app", $"Start, version {AppInfo.Version}, {Environment.OSVersion.VersionString}, " +
