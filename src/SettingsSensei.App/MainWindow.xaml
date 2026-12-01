@@ -259,7 +259,18 @@
         <Border x:Name="SidebarBorder" Grid.Column="0" Grid.RowSpan="2" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
           <Grid>
             <!-- Top bar layout (tall window): the same parts as the sidebar, side by side -->
-            <WrapPanel x:Name="SidebarWrap" Margin="20,14,20,10" Visibility="Collapsed"/>
+            <!-- Tall window: name and Online/gear on the left; tabs, path and version on the right -->
+            <Grid x:Name="SidebarWrap" Margin="20,14,20,12" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+            </Grid>
             <DockPanel x:Name="SidebarDock" Margin="20,24,20,20" LastChildFill="False">
                 <!-- Logo: the program name only (Master RAMen lives in the corner). It fills the sidebar width. -->
                 <StackPanel x:Name="LogoBlock" DockPanel.Dock="Top">
@@ -404,7 +415,7 @@
                 </StackPanel>
 
                 <StackPanel x:Name="PathList" DockPanel.Dock="Top" Margin="0,28,0,0">
-                    <TextBlock Text="YOUR PATH" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,10"/>
+                    <TextBlock x:Name="PathLabel" Text="YOUR PATH" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,10"/>
 
                     <Border x:Name="Step1" Tag="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{DynamicResource AccentBrush}"
                             Background="Transparent" MouseLeftButtonUp="Step_Click">

@@ -77,15 +77,17 @@ public partial class MainWindow
         UpdateLayout();
         FrameworkElement element = RootGrid;
         var size = new Rect(0, 0, element.ActualWidth, element.ActualHeight);
+        // RenderTargetBitmap draws each part at its real size (a VisualBrush would stretch it to its content bounds).
+        var page = Render(element, size.Width, size.Height);
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
             dc.DrawRectangle(Background, null, size);
-            dc.DrawRectangle(new VisualBrush(element), null, size);
-            if (SettingsMenu.IsOpen && SettingsMenu.Child is FrameworkElement menu)
+            dc.DrawImage(page, size);
+            if (SettingsMenu.IsOpen && SettingsMenu.Child is FrameworkElement menu && menu.ActualWidth > 0)
             {
                 var at = GearButton.TranslatePoint(new Point(0, GearButton.ActualHeight + SettingsMenu.VerticalOffset), element);
-                dc.DrawRectangle(new VisualBrush(menu), null, new Rect(at, new Size(menu.ActualWidth, menu.ActualHeight)));
+                dc.DrawImage(Render(menu, menu.ActualWidth, menu.ActualHeight), new Rect(at, new Size(menu.ActualWidth, menu.ActualHeight)));
             }
         }
         WritePng(Render(visual, size.Width, size.Height), path);

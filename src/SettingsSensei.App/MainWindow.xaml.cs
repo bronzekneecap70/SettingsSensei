@@ -1049,9 +1049,9 @@ public partial class MainWindow : Window
     private async Task LeaveCanRunAsync()
     {
         _canRun.ShowSuggestions = false;
-        if (!Bust.IsIn) return;
-        await Bust.LeaveAsync();
-        if (!_onCanRun) await Sensei.PuffInAsync();
+        if (Bust.IsIn) await Bust.LeaveAsync();
+        // Always bring the corner Sensei back, also when the tab changed while he was still falling.
+        if (!_onCanRun && !Sensei.IsIn) await Sensei.PuffInAsync();
     }
 
     private string Pick(string[] lines) => lines[_random.Next(lines.Length)];
@@ -1638,26 +1638,33 @@ public partial class MainWindow : Window
 
         SidebarDock.Children.Clear();
         SidebarWrap.Children.Clear();
-        foreach (var p in parts)
+        if (tall)
         {
-            if (tall)
-            {
-                p.Margin = new Thickness(0, 0, 28, 8);
-                SidebarWrap.Children.Add(p);
-            }
-            else
+            // Left: name, Online and gear. Right: tabs, then the path, then the version.
+            Place(LogoBlock, 0, 0, 3, new Thickness(0, 0, 28, 0));
+            Place(TabList, 0, 1, 1, new Thickness(0, 0, 0, 6));
+            Place(PathList, 1, 1, 1, new Thickness(0, 0, 0, 4));
+            Place(SidebarFooter, 2, 1, 1, new Thickness(2, 0, 0, 0));
+        }
+        else
+        {
+            foreach (var p in parts)
             {
                 p.Margin = _sidebarMargins[p];
+                p.VerticalAlignment = VerticalAlignment.Stretch;
+                p.HorizontalAlignment = HorizontalAlignment.Stretch;
                 SidebarDock.Children.Add(p);
             }
         }
+        FooterNote.Visibility = tall ? Visibility.Collapsed : Visibility.Visible;
+        PathLabel.VerticalAlignment = tall ? VerticalAlignment.Center : VerticalAlignment.Top;
+        PathLabel.Margin = tall ? new Thickness(0, 0, 12, 6) : new Thickness(0, 0, 0, 10);
         SidebarWrap.Visibility = tall ? Visibility.Visible : Visibility.Collapsed;
         SidebarDock.Visibility = tall ? Visibility.Collapsed : Visibility.Visible;
         TabList.Orientation = PathList.Orientation = tall ? Orientation.Horizontal : Orientation.Vertical;
         foreach (var tab in new[] { PlanTab, CanRunTab, AntiCheatTab, FpsTab }) tab.Margin = tall ? new Thickness(0, 0, 6, 6) : new Thickness(0, 0, 0, 6);
         foreach (var step in new[] { Step1, Step2, Step3, Step4 }) step.Margin = tall ? new Thickness(0, 0, 6, 6) : new Thickness(0, 0, 0, 6);
-        SidebarFooter.Width = tall ? 240 : double.NaN;
-        LogoBlock.Width = tall ? 220 : double.NaN;
+        LogoBlock.Width = tall ? 200 : double.NaN;
 
         Grid.SetRow(SidebarBorder, 0);
         Grid.SetRowSpan(SidebarBorder, tall ? 1 : 2);
@@ -1671,6 +1678,17 @@ public partial class MainWindow : Window
 
         PlanHeader.Visibility = tall ? Visibility.Collapsed : Visibility.Visible;
         PlanItems.ItemTemplate = (DataTemplate)FindResource(tall ? "PlanCardTemplate" : "PlanRowTemplate");
+    }
+
+    private void Place(FrameworkElement part, int row, int column, int rowSpan, Thickness margin)
+    {
+        part.Margin = margin;
+        part.VerticalAlignment = VerticalAlignment.Top;
+        part.HorizontalAlignment = HorizontalAlignment.Left;
+        Grid.SetRow(part, row);
+        Grid.SetColumn(part, column);
+        Grid.SetRowSpan(part, rowSpan);
+        SidebarWrap.Children.Add(part);
     }
 
     // ---------- Theme (light / dark) ----------
