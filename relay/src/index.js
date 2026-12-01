@@ -13,6 +13,11 @@
 //   GET  /cc/data/<path>.json                     -> temperature data files (read from its code repository)
 //   POST /cc/report, /cc/idea                     -> a bug report or a feature request becomes a private GitHub issue
 //
+// Other Pixel Posse programs use one shared route each:
+//   POST /app/<name>/report, /app/<name>/idea     -> an issue in the private inbox "<owner>/<name>-inbox"
+//   <owner> is the owner of GITHUB_REPO. No new secret per program: the token decides which inboxes are open
+//   (give it Issues read/write on "<name>-inbox"). The request must have the header "X-Pixel-Posse: <name>".
+//
 // Secrets (set in the Cloudflare dashboard, never in this file):
 //   GITHUB_TOKEN  fine-grained token: Contents read on the code repository, Issues read/write on the inbox
 //   GITHUB_REPO   "owner/name" of the code repository (game data is read from its data/ folder)
@@ -52,6 +57,8 @@ export default {
       if (request.method === "GET" && url.pathname.startsWith("/cc/data/")) return await ccData(url, env, ctx);
       if (request.method === "POST" && url.pathname === "/cc/report") return await ccPost(request, env, "report");
       if (request.method === "POST" && url.pathname === "/cc/idea") return await ccPost(request, env, "idea");
+      const app = url.pathname.match(APP_ROUTE);
+      if (request.method === "POST" && app) return await appPost(request, env, app[1], app[2]);
       if (request.method === "GET" && url.pathname === "/") return text("Settings Sensei relay. Nothing to see here.", 200);
       return text("Not found.", 404);
     } catch {
@@ -269,6 +276,41 @@ async function ccPost(request, env, kind) {
   const content = "```text\n" + message.replace(/```/g, "'''") + "\n```\nCowboy Cooling version: " + (version || "unknown");
 
   const repo = await privateInbox(env, env.CC_ISSUE_REPO);
+  if (!repo) return text("The mailbox is closed. Try again later.", 503);
+
+  const created = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+    method: "POST",
+    headers: { ...github(env, "application/vnd.github+json"), "Content-Type": "application/json" },
+    body: JSON.stringify({ title: noMentions(title), body: noMentions(content) }),
+  });
+  if (!created.ok) return text("The mailbox did not answer. Try again later.", 502);
+  return text("Thank you. It arrived.", 201);
+}
+
+// ---------- Other Pixel Posse programs ----------
+
+const APP_ROUTE = /^\/app\/([a-z][a-z0-9-]{1,38}[a-z0-9])\/(report|idea)$/;
+
+async function appPost(request, env, name, kind) {
+  if (request.headers.get("X-Pixel-Posse") !== name) return text("Not found.", 404);
+  if (tooMany(request.headers.get("CF-Connecting-IP") || "")) return text("Too many messages. Wait a minute.", 429);
+
+  const length = Number(request.headers.get("Content-Length") || "0");
+  if (length > MAX_REPORT * 4) return text("Too long.", 413);
+
+  let body;
+  try { body = await request.json(); } catch { return text("Bad request.", 400); }
+
+  const subject = oneLine(clean(body.title, MAX_NAME));
+  const message = clean(body.text, MAX_REPORT);
+  if (subject.length < 3 || message.length < 10) return text("Bad request.", 400);
+  const version = oneLine(clean(body.version, 20));
+  const title = `${kind === "report" ? "Bug report" : "Feature request"}: ${subject}`;
+  const content = "```text\n" + message.replace(/```/g, "'''") + "\n```\nVersion: " + (version || "unknown");
+
+  const owner = String(env.GITHUB_REPO || "").split("/")[0];
+  if (!owner) return text("The mailbox is closed. Try again later.", 503);
+  const repo = await privateInbox(env, `${owner}/${name}-inbox`);
   if (!repo) return text("The mailbox is closed. Try again later.", 503);
 
   const created = await fetch(`https://api.github.com/repos/${repo}/issues`, {

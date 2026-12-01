@@ -9,6 +9,7 @@ The program never talks to the owner's accounts directly, so nothing in the prog
 | `POST /report` | Makes an issue in the private inbox repository from a bug report. |
 | `POST /suggest` | Makes an issue in the private inbox repository from a game suggestion. |
 | `POST /idea` | Makes an issue in the private inbox repository from a feature idea. |
+| `POST /app/<name>/report`, `POST /app/<name>/idea` | Other Pixel Posse programs: makes an issue in the private repository `<owner>/<name>-inbox`. |
 
 Reports, suggestions and ideas go only to a repository that GitHub says is **private**. If the inbox is
 not private, the relay refuses them ("Sensei's mailbox is closed"), so they never become public. The code
@@ -40,6 +41,13 @@ It accepts at most 5 messages per minute from one address.
    Open `<address>/data/manifest.json`: it shows the data version.
 6. Give the relay address to Claude. It goes into `src/SettingsSensei.App/Services/Relay.cs` (`BaseUrl`).
    Until then, Send copies the report, and Suggest and Check for updates say that the relay is not open.
+
+## Add a new program
+
+A new program needs no new secret. Make a private repository `<name>-inbox`, then edit the
+GitHub token (step 2): add `<name>-inbox` under Repository access. The program posts to
+`/app/<name>/report` and `/app/<name>/idea` with the header `X-Pixel-Posse: <name>` and the
+JSON fields `title`, `text` and `version`.
 
 ## New game data
 
