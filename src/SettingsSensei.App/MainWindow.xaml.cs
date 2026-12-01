@@ -1050,7 +1050,7 @@ public partial class MainWindow : Window
     {
         _canRun.ShowSuggestions = false;
         if (Bust.IsIn) await Bust.LeaveAsync();
-        // Always bring the corner Sensei back, also when the tab changed while he was still falling.
+        // The corner Sensei always comes back, also when the tab changed while he was still falling.
         if (!_onCanRun && !Sensei.IsIn) await Sensei.PuffInAsync();
     }
 
