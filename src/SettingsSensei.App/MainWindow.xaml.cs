@@ -1013,7 +1013,7 @@ public partial class MainWindow : Window
         Deactivated += (_, _) => _canRun.ShowSuggestions = false;
         BustStage.SizeChanged += (_, e) =>
         {
-            Bust.FitTo(e.NewSize.Height);
+            Bust.FitTo(e.NewSize.Height, e.NewSize.Width);
             CanRunResultCard.Margin = new Thickness(0, 4, 0, Bust.StandingHeight + 16);
         };
         LocationChanged += (_, _) => _canRun.ShowSuggestions = false;

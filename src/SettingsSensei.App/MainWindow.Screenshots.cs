@@ -55,6 +55,9 @@ public partial class MainWindow
                     show();
                     await Task.Delay(2500); // layout, pop-in and typewriter text
                     Save(Path.Combine(folder, $"{sizeName}-{theme.ToString().ToLowerInvariant()}-{page}.png"));
+                    if (page == "hardware")
+                        Log.Info("shots", $"{sizeName}: bar {SidebarBorder.ActualHeight:0} wrap {SidebarWrap.ActualHeight:0} logo {LogoBlock.ActualHeight:0} " +
+                                          $"tabs {TabList.ActualHeight:0} path {PathList.ActualHeight:0} footer {SidebarFooter.ActualHeight:0} main {MainGrid.ActualWidth:0}x{MainGrid.ActualHeight:0}");
                 }
                 // The gear menu open, on the first page.
                 PlanTab.IsChecked = true;
