@@ -277,44 +277,103 @@
                     </Grid>
                     <TextBlock Text="The sensei suggests. You decide." FontSize="11" Foreground="{DynamicResource BlueBrush}"
                                TextWrapping="Wrap" Margin="0,10,0,0"/>
-                    <!-- Network switch: green Online (default), pastel red Offline or No connection -->
-                    <Button x:Name="NetworkButton" Margin="0,12,0,0" HorizontalAlignment="Left" Cursor="Hand"
-                            Click="Network_Click" Focusable="True">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border x:Name="Pill" CornerRadius="12" Padding="12,4" BorderThickness="1"
-                                        Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                    <!-- Online/Offline switch and the Settings gear, side by side -->
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <!-- Network switch: green Online (default), pastel red Offline or No connection -->
+                        <Button x:Name="NetworkButton" VerticalAlignment="Center" Cursor="Hand"
+                                Click="Network_Click" Focusable="True">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Pill" CornerRadius="12" Padding="12,4" BorderThickness="1"
+                                            Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="9" Height="9" Fill="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Pill" Property="Opacity" Value="0.85"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <TextBlock x:Name="NetworkText" FontSize="12" Padding="0,0,2,0"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </Button>
+                        <!-- Settings menu: a pixel gear. Theme, Holiday costumes, updates, suggestions and bug reports live in it. -->
+                        <Button x:Name="GearButton" Margin="8,0,0,0" VerticalAlignment="Center" Cursor="Hand" Click="Gear_Click"
+                                ToolTip="Settings: theme, holiday costumes, check for updates, suggest a feature or a game, and report a bug."
+                                ToolTipService.InitialShowDelay="250" AutomationProperties.Name="Settings">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Box" CornerRadius="12" Padding="7,5" BorderThickness="1"
+                                            Background="Transparent" BorderBrush="{DynamicResource LineBrush}">
+                                        <Grid>
+                                            <Path x:Name="Gear" Width="16" Height="16" Stretch="Uniform" SnapsToDevicePixels="True"
+                                                  Fill="{DynamicResource PinkBrush}"
+                                                  Data="M4,0h1v1h-1z M5,0h1v1h-1z M6,0h1v1h-1z M1,1h1v1h-1z M2,1h1v1h-1z M4,1h1v1h-1z M5,1h1v1h-1z M6,1h1v1h-1z M8,1h1v1h-1z M9,1h1v1h-1z M1,2h1v1h-1z M2,2h1v1h-1z M3,2h1v1h-1z M4,2h1v1h-1z M5,2h1v1h-1z M6,2h1v1h-1z M7,2h1v1h-1z M8,2h1v1h-1z M9,2h1v1h-1z M2,3h1v1h-1z M3,3h1v1h-1z M4,3h1v1h-1z M6,3h1v1h-1z M7,3h1v1h-1z M8,3h1v1h-1z M0,4h1v1h-1z M1,4h1v1h-1z M2,4h1v1h-1z M3,4h1v1h-1z M7,4h1v1h-1z M8,4h1v1h-1z M9,4h1v1h-1z M10,4h1v1h-1z M0,5h1v1h-1z M1,5h1v1h-1z M2,5h1v1h-1z M8,5h1v1h-1z M9,5h1v1h-1z M10,5h1v1h-1z M0,6h1v1h-1z M1,6h1v1h-1z M2,6h1v1h-1z M3,6h1v1h-1z M7,6h1v1h-1z M8,6h1v1h-1z M9,6h1v1h-1z M10,6h1v1h-1z M2,7h1v1h-1z M3,7h1v1h-1z M4,7h1v1h-1z M6,7h1v1h-1z M7,7h1v1h-1z M8,7h1v1h-1z M1,8h1v1h-1z M2,8h1v1h-1z M3,8h1v1h-1z M4,8h1v1h-1z M5,8h1v1h-1z M6,8h1v1h-1z M7,8h1v1h-1z M8,8h1v1h-1z M9,8h1v1h-1z M1,9h1v1h-1z M2,9h1v1h-1z M4,9h1v1h-1z M5,9h1v1h-1z M6,9h1v1h-1z M8,9h1v1h-1z M9,9h1v1h-1z M4,10h1v1h-1z M5,10h1v1h-1z M6,10h1v1h-1z"/>
+                                            <Ellipse x:Name="UpdateDot" Width="7" Height="7" Fill="{DynamicResource GreenBrush}"
+                                                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-5,0"
+                                                     Visibility="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <Button.Tag>
+                                <Visibility>Collapsed</Visibility>
+                            </Button.Tag>
+                        </Button>
+                    </StackPanel>
+                    <Popup x:Name="SettingsMenu" PlacementTarget="{Binding ElementName=GearButton}" Placement="Bottom"
+                           VerticalOffset="6" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                        <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                                CornerRadius="8" Padding="10" MinWidth="230" MaxWidth="320">
+                            <StackPanel x:Name="MenuList">
+                                <TextBlock Text="SETTINGS" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}" Margin="4,0,0,8"/>
+                                <!-- Theme: Same as Windows (start), Dark, Light. Sensei only reads the Windows setting. -->
+                                <Button x:Name="ThemeButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,4"
+                                        Click="Theme_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <Ellipse Width="9" Height="9" Fill="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <ContentPresenter VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="ThemeIcon" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="ThemeText" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Pill" Property="Opacity" Value="0.85"/>
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                        <TextBlock x:Name="NetworkText" FontSize="12" Padding="0,0,2,0"
-                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                    </Button>
-                    <!-- Theme: Same as Windows (start), Dark, Light. Sensei only reads the Windows setting. -->
-                    <Button x:Name="ThemeButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                            Click="Theme_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="ThemeIcon" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="ThemeText" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                        </StackPanel>
-                    </Button>
-                    <!-- Holiday costumes: on by default. Uses only the PC clock. -->
-                    <Button x:Name="CostumeButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,4,0,0"
-                            Click="Costume_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="🎃" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="CostumeText" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                        </StackPanel>
-                    </Button>
+                                </Button>
+                                <!-- Holiday costumes: on by default. Uses only the PC clock. -->
+                                <Button x:Name="CostumeButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,4"
+                                        Click="Costume_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🎃" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="CostumeText" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Button>
+                                <!-- Check for updates: newer game data through Sensei's relay, only after a yes -->
+                                <Button x:Name="UpdateButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,4"
+                                        Click="CheckUpdates_Click" ToolTip="Ask Sensei's relay for newer game data. Sensei asks before he goes online.">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#x1F504;" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Check for updates" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <!-- Report a bug: on every page -->
+                                <Button x:Name="BugButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,4"
+                                        Click="ReportBug_Click" ToolTip="Tell us what went wrong">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#x1F41B;" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Report a bug" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
                 </StackPanel>
 
                 <!-- Three tabs: they check three different things -->
@@ -358,22 +417,6 @@
                 </StackPanel>
 
                 <StackPanel x:Name="SidebarFooter" DockPanel.Dock="Bottom">
-                    <!-- Report a bug: on every page -->
-                    <Button x:Name="BugButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,0,0,14"
-                            Click="ReportBug_Click" ToolTip="Tell us what went wrong">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#x1F41B;" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Report a bug" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <!-- Check for updates: newer game data through Sensei's relay, only after a yes -->
-                    <Button x:Name="UpdateButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,0,0,14"
-                            Click="CheckUpdates_Click" ToolTip="Ask Sensei's relay for newer game data. Sensei asks before he goes online.">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#x1F504;" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Check for updates" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
                     <TextBlock x:Name="FooterNote" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                Text="Sensei only changes in-game settings that you select and apply. He saves a backup first."/>
                     <TextBlock x:Name="VersionText" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0"/>
