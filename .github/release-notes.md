@@ -2,13 +2,16 @@
 
 Free portable Windows program that tells you which in-game graphics settings to change for more FPS or a better picture. It changes a game's settings only when you select lines and click **Apply selected changes**, and it saves a backup first.
 
+### New in 1.4.0
+- **Settings menu.** Click the **gear** next to Online (top left) for Theme, Holiday costumes, Check for updates, Suggest a feature, Suggest a game and Report a bug. A green dot on the gear means an update is ready.
+
 ### New in 1.3.0
 - **Game update watch.** After you click Apply, Sensei remembers what he changed. When a game update or the game menu changes one of those lines, Sensei tells you at start and offers **Apply again** (game closed, every change listed, backup first).
 
 ### New in 1.2.0
-- **Light mode.** Click **Theme** (top left): Same as Windows, Dark or Light. Same as Windows is the start setting.
+- **Light mode.** Click the **gear**, then **Theme**: Same as Windows, Dark or Light. Same as Windows is the start setting.
 - **Vertical monitors.** In a window that is taller than it is wide, the sidebar moves to the top and each Game plan line shows as a card.
-- **Holiday costumes.** Near 8 holidays, Master RAMen dresses up (PC clock only). Turn it off with **Holiday costumes** (top left).
+- **Holiday costumes.** Near 8 holidays, Master RAMen dresses up (PC clock only). Turn it off with the **gear**, then **Holiday costumes**.
 
 ### New in 1.1.0
 - **Can I run it?** tab: check any game before you buy it. Search with auto-fill, green / yellow / red results, your own target, and a different PC's parts.
