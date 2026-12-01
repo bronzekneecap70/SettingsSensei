@@ -1,7 +1,5 @@
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SettingsSensei.App.Services;
@@ -28,11 +26,13 @@ public partial class MainWindow
     {
         Directory.CreateDirectory(folder);
         Network.SetEnabled(false);
-        // Windows does not let a window grow bigger than the screen: lift that limit for this run only.
-        if (PresentationSource.FromVisual(this) is HwndSource source) source.AddHook(AllowBigWindow);
-        WindowState = WindowState.Normal;
-        Left = 0;
-        Top = 0;
+        // Windows does not let a window grow bigger than the screen of the build machine. So the page is moved
+        // into a Canvas (no size limit, no clip) and gets the test size itself. Resources stay the window's.
+        var root = RootGrid;
+        Content = null;
+        var canvas = new System.Windows.Controls.Canvas();
+        canvas.Children.Add(root);
+        Content = canvas;
 
         var pages = new (string Name, Action Show)[]
         {
@@ -48,8 +48,8 @@ public partial class MainWindow
             Theme.Set(theme);
             foreach (var (sizeName, w, h) in ShotSizes)
             {
-                Width = w;
-                Height = h;
+                root.Width = w;
+                root.Height = h;
                 foreach (var (page, show) in pages)
                 {
                     show();
@@ -69,31 +69,26 @@ public partial class MainWindow
         Application.Current.Shutdown(0);
     }
 
-    private void Save(string path)
-    {
-        UpdateLayout();
-        var element = (FrameworkElement)Content;
-        WritePng(Render(element, element.ActualWidth, element.ActualHeight), path);
-    }
+    private void Save(string path) => SaveMenu(path);
 
-    /// <summary>The window with the open gear menu drawn on top (a popup is its own window).</summary>
+    /// <summary>The page on the window background, with the gear menu drawn on top when it is open (a popup is its own window).</summary>
     private void SaveMenu(string path)
     {
         UpdateLayout();
-        var element = (FrameworkElement)Content;
+        FrameworkElement element = RootGrid;
+        var size = new Rect(0, 0, element.ActualWidth, element.ActualHeight);
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
-            dc.DrawRectangle(new VisualBrush(element), null, new Rect(0, 0, element.ActualWidth, element.ActualHeight));
-            if (SettingsMenu.Child is FrameworkElement menu && menu.IsVisible)
+            dc.DrawRectangle(Background, null, size);
+            dc.DrawRectangle(new VisualBrush(element), null, size);
+            if (SettingsMenu.IsOpen && SettingsMenu.Child is FrameworkElement menu)
             {
                 var at = GearButton.TranslatePoint(new Point(0, GearButton.ActualHeight + SettingsMenu.VerticalOffset), element);
                 dc.DrawRectangle(new VisualBrush(menu), null, new Rect(at, new Size(menu.ActualWidth, menu.ActualHeight)));
             }
         }
-        var bitmap = new RenderTargetBitmap((int)element.ActualWidth, (int)element.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(visual);
-        WritePng(bitmap, path);
+        WritePng(Render(visual, size.Width, size.Height), path);
     }
 
     private static RenderTargetBitmap Render(Visual visual, double width, double height)
@@ -109,22 +104,5 @@ public partial class MainWindow
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using var file = File.Create(path);
         encoder.Save(file);
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MinMaxInfo
-    {
-        public int ReservedX, ReservedY, MaxSizeX, MaxSizeY, MaxPositionX, MaxPositionY, MinTrackX, MinTrackY, MaxTrackX, MaxTrackY;
-    }
-
-    private static IntPtr AllowBigWindow(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-    {
-        const int WM_GETMINMAXINFO = 0x0024;
-        if (msg != WM_GETMINMAXINFO) return IntPtr.Zero;
-        var info = Marshal.PtrToStructure<MinMaxInfo>(lParam);
-        info.MaxTrackX = info.MaxTrackY = 4000;
-        Marshal.StructureToPtr(info, lParam, false);
-        handled = true;
-        return IntPtr.Zero;
     }
 }
