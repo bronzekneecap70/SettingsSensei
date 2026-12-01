@@ -265,11 +265,7 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
+                <StackPanel x:Name="SidebarRight" Grid.Column="1" VerticalAlignment="Top"/>
             </Grid>
             <DockPanel x:Name="SidebarDock" Margin="20,24,20,20" LastChildFill="False">
                 <!-- Logo: the program name only (Master RAMen lives in the corner). It fills the sidebar width. -->

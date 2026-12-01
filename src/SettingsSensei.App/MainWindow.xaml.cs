@@ -1638,13 +1638,15 @@ public partial class MainWindow : Window
 
         SidebarDock.Children.Clear();
         SidebarWrap.Children.Clear();
+        SidebarRight.Children.Clear();
+        SidebarWrap.Children.Add(SidebarRight);
         if (tall)
         {
             // Left: name, Online and gear. Right: tabs, then the path, then the version.
-            Place(LogoBlock, 0, 0, 3, new Thickness(0, 0, 28, 0));
-            Place(TabList, 0, 1, 1, new Thickness(0, 0, 0, 6));
-            Place(PathList, 1, 1, 1, new Thickness(0, 0, 0, 4));
-            Place(SidebarFooter, 2, 1, 1, new Thickness(2, 0, 0, 0));
+            Place(LogoBlock, SidebarWrap, new Thickness(0, 0, 28, 0));
+            Place(TabList, SidebarRight, new Thickness(0, 0, 0, 6));
+            Place(PathList, SidebarRight, new Thickness(0, 0, 0, 4));
+            Place(SidebarFooter, SidebarRight, new Thickness(2, 0, 0, 0));
         }
         else
         {
@@ -1680,15 +1682,12 @@ public partial class MainWindow : Window
         PlanItems.ItemTemplate = (DataTemplate)FindResource(tall ? "PlanCardTemplate" : "PlanRowTemplate");
     }
 
-    private void Place(FrameworkElement part, int row, int column, int rowSpan, Thickness margin)
+    private static void Place(FrameworkElement part, Panel into, Thickness margin)
     {
         part.Margin = margin;
         part.VerticalAlignment = VerticalAlignment.Top;
         part.HorizontalAlignment = HorizontalAlignment.Left;
-        Grid.SetRow(part, row);
-        Grid.SetColumn(part, column);
-        Grid.SetRowSpan(part, rowSpan);
-        SidebarWrap.Children.Add(part);
+        into.Children.Add(part);
     }
 
     // ---------- Theme (light / dark) ----------
