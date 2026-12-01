@@ -20,6 +20,16 @@ public partial class App : Application
             return;
         }
 
+        // The FPS check copy (started with admin rights by the FPS check tab): listen to the frame log, write, close.
+        if (e.Args.Length == 5 && e.Args[0] == Fps.FpsCapture.Argument && int.TryParse(e.Args[4], out var parent))
+        {
+            StartupUri = null;
+            try { Fps.FpsCapture.RunCaptureCopy(e.Args[1], e.Args[2], e.Args[3], parent); }
+            catch { /* the normal copy shows "no result" */ }
+            Shutdown(0);
+            return;
+        }
+
         DispatcherUnhandledException += OnUnhandledException;
         ProgramUpdate.CleanUpAfterUpdate();
         Theme.Start(); // light or dark colors before the first window opens
