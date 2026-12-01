@@ -1213,11 +1213,13 @@ public partial class MainWindow : Window
             if (await ProgramUpdate.CheckAsync() is { } program && ProgramUpdate.IsNewer(program))
             {
                 StyleSidebarButton(UpdateButton, "\u2B06", $"Update ready ({program.Version})");
-                Say($"A new Sensei is ready: version {program.Version}. Click Update ready when you want it. Sensei downloads nothing without your yes.");
+                GearButton.Tag = Visibility.Visible; // green dot on the gear
+                Say($"A new Sensei is ready: version {program.Version}. Click the gear, then Update ready, when you want it. Sensei downloads nothing without your yes.");
             }
             else if (await DataUpdate.CheckAsync() is not null)
             {
                 StyleSidebarButton(UpdateButton, "\u2B06", "New game data ready");
+                GearButton.Tag = Visibility.Visible;
             }
         }
         catch (Exception ex) when (ex is RelayException or UpdateException or IOException) { _quietCheckDone = false; }
@@ -1253,9 +1255,16 @@ public partial class MainWindow : Window
         if (UpdateButton.Parent is not Panel sidebar) return;
         StyleSidebarButton(BugButton, "\U0001F41B", "Report a bug");
         StyleSidebarButton(UpdateButton, "\U0001F504", "Check for updates");
+        // Settings menu order: Theme, Holiday costumes, Check for updates, Suggest a feature, Suggest a game, Report a bug.
         var at = sidebar.Children.IndexOf(UpdateButton);
-        sidebar.Children.Insert(at, SidebarButton("\U0001F4A1", "Suggest a feature", "Tell Sensei how he can get better", SuggestFeature_Click));
-        sidebar.Children.Insert(at, SidebarButton("\U0001F3AE", "Suggest a game", "Tell Sensei which game he should learn next", SuggestAnyGame_Click));
+        sidebar.Children.Insert(at + 1, SidebarButton("\U0001F4A1", "Suggest a feature", "Tell Sensei how he can get better", SuggestFeature_Click));
+        sidebar.Children.Insert(at + 2, SidebarButton("\U0001F3AE", "Suggest a game", "Tell Sensei which game he should learn next", SuggestAnyGame_Click));
+        // A click on an item closes the menu. Theme and Holiday costumes stay open, so the user sees the change and can click again.
+        SettingsMenu.Closed += (_, _) => _menuClosedAt = DateTime.UtcNow;
+        MenuList.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((_, e) =>
+        {
+            if (e.OriginalSource != ThemeButton && e.OriginalSource != CostumeButton) SettingsMenu.IsOpen = false;
+        }), handledEventsToo: true);
     }
 
     private Button SidebarButton(string icon, string text, string tip, RoutedEventHandler click)
@@ -1287,7 +1296,7 @@ public partial class MainWindow : Window
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         button.Padding = new Thickness(12, 7, 12, 7);
-        button.Margin = new Thickness(0, 0, 0, 10);
+        button.Margin = new Thickness(0, 0, 0, 4);
     }
 
     // ---------- Report a bug (every page) ----------
@@ -1411,6 +1420,16 @@ public partial class MainWindow : Window
     }
 
     // ---------- Theme (light / dark) ----------
+
+    /// <summary>The gear next to Online: opens or closes the Settings menu.</summary>
+    private void Gear_Click(object sender, RoutedEventArgs e)
+    {
+        // A click on the gear while the menu is open first closes the menu (click outside it). Do not open it again then.
+        if ((DateTime.UtcNow - _menuClosedAt).TotalMilliseconds < 300) return;
+        SettingsMenu.IsOpen = !SettingsMenu.IsOpen;
+    }
+
+    private DateTime _menuClosedAt = DateTime.MinValue;
 
     private void Theme_Click(object sender, RoutedEventArgs e)
     {

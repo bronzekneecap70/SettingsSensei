@@ -3,6 +3,11 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
+## 1.4.0 (2026-12-01)
+
+- New: the Settings menu. Click the gear next to Online (top left). Theme, Holiday costumes, Check for updates, Suggest a feature, Suggest a game and Report a bug are now in this menu. The sidebar shows only the tabs and Your path.
+- When a new version or new game data is ready, the gear shows a small green dot.
+
 ## 1.3.0 (2026-11-30)
 
 - New: Game update watch. After you click Apply, Sensei remembers the lines he changed (on this PC only). Each time he starts, he reads those settings files again. When a game update, cloud saves or a change in the game menu gave a line another value, Sensei tells you, and the game shows a red Settings changed badge in Pick a game.

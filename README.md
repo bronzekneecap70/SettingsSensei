@@ -77,13 +77,13 @@ A clear table shows what to change, what you gain, and in what order:
 
 ## 🌗 Light, dark and vertical monitors
 
-- Click **Theme** (top left) to choose **Same as Windows**, **Dark** or **Light**. Same as Windows is the start setting. Sensei only reads the Windows setting; he never changes it.
+- Click the **gear** (top left, next to Online), then **Theme**, to choose **Same as Windows**, **Dark** or **Light**. Same as Windows is the start setting. Sensei only reads the Windows setting; he never changes it.
 - On a vertical monitor (or any window that is taller than it is wide), the sidebar moves to the top and each Game plan line shows as a card.
 
 ## 🎃 Holiday costumes
 
 - Near Halloween, Christmas, New Year, Valentine's Day, St. Patrick's Day, Easter, 4th of July and Thanksgiving, Master RAMen wears a costume and has holiday phrases. It starts 7 days before the holiday and stops 1 day after it.
-- Sensei uses only your PC clock. Click **Holiday costumes** (top left) to turn them off.
+- Sensei uses only your PC clock. Click the **gear** (top left), then **Holiday costumes**, to turn them off.
 
 ---
 
@@ -125,8 +125,8 @@ Sensei knows **42 games**, including Counter-Strike 2, Rainbow Six Siege X, Cybe
 
 **Your game is not on the list?**
 - When Sensei is Online, he can look up public info about the game on [PCGamingWiki](https://www.pcgamingwiki.com) and give general tips (marked *"General estimate"*).
-- Click **Suggest a game** in the sidebar. The most-requested games get added first.
-- Have an idea for Sensei? Click **Suggest a feature**.
+- Click the **gear** (top left), then **Suggest a game**. The most-requested games get added first.
+- Have an idea for Sensei? Click the **gear**, then **Suggest a feature**.
 
 ---
 
@@ -158,7 +158,7 @@ The request relay does not store IP addresses or anything else about you.
 1. Open the [**Releases**](../../releases/latest) page and download **`SettingsSensei.exe`**.
 2. Double-click it. You do not need to install anything.
 
-**What's new?** See the [change log](CHANGELOG.md). Sensei can also update himself: click **Check for updates** in the sidebar, then **Update now**.
+**What's new?** See the [change log](CHANGELOG.md). Sensei can also update himself: click the **gear** (top left), then **Check for updates**, then **Update now**.
 
 **Requirements:** Windows 10 or 11 (64-bit).
 
