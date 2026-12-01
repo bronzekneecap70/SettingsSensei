@@ -78,7 +78,7 @@ A clear table shows what to change, what you gain, and in what order:
 ## 🌗 Light, dark and vertical monitors
 
 - Click the **gear** (top left, next to Online), then **Theme**, to choose **Same as Windows**, **Dark** or **Light**. Same as Windows is the start setting. Sensei only reads the Windows setting; he never changes it.
-- On a vertical monitor (or any window that is taller than it is wide), the sidebar moves to the top and each Game plan line shows as a card.
+- On a vertical monitor (or any window that is taller than it is wide), the sidebar moves to the top and each Game Plan line shows as a card.
 
 ## 🎃 Holiday costumes
 
@@ -87,25 +87,25 @@ A clear table shows what to change, what you gain, and in what order:
 
 ---
 
-## 🔎 Can I run it?
+## 🔎 Can I Run It?
 
 Check how well a PC runs a game **before you buy it**.
 
 - Type a game in the search box. The list shows the release year and the publisher. Sensei's own games run at once, offline. When Sensei is Online, any other game comes from PCGamingWiki.
 - Each goal shows a color: 🟢 **green** reaches the target, 🟡 **yellow** is 60 FPS or more but under the target, 🔴 **red** is under 60 FPS. Hover over a goal to see which target Sensei uses and why.
 - **Make your own target** is optional. Leave it empty to use Sensei's targets.
-- **Change detected hardware** checks a different PC, for example a friend's. Type any part of a name (such as *1080*) and pick from the list. Parts you do not change use your scan. Naming and saving that PC is optional, and it stays on your computer.
+- **Change Detected Hardware** checks a different PC, for example a friend's. Type any part of a name (such as *1080*) and pick from the list. Parts you do not change use your scan. Naming and saving that PC is optional, and it stays on your computer.
 - Master RAMen peeks up in the middle of the tab and reacts to the result.
 
 It is an estimate, not a promise.
 
 ---
 
-## ⏱️ FPS check
+## ⏱️ FPS Check
 
 Measure your **real** FPS before and after your changes.
 
-1. Open the **FPS check** tab and pick the game.
+1. Open the **FPS Check** tab and pick the game.
 2. Select **Before my changes** and click **Start**. Sensei opens the game (Steam and Epic games; start other games yourself).
 3. Play for 1 to 3 minutes, leave the game window, and click **Stop**.
 4. Apply your game plan, select **After my changes**, and do the same again in the same place.
@@ -116,9 +116,9 @@ Sensei shows the **average FPS**, the **1% low** (the slowest 1% of frames: it s
 
 ---
 
-## 🛡️ Anti-cheat check
+## 🛡️ Anti-Cheat Check
 
-Some anti-cheats (for example FACEIT, Riot Vanguard, Call of Duty Ricochet and EA Javelin) only let you play when certain Windows security features are on, like **TPM 2.0**, **Secure Boot** or **VBS**. The **Anti-cheat** tab checks your PC against each anti-cheat's current requirements and shows:
+Some anti-cheats (for example FACEIT, Riot Vanguard, Call of Duty Ricochet and EA Javelin) only let you play when certain Windows security features are on, like **TPM 2.0**, **Secure Boot** or **VBS**. The **Anti-Cheat Check** tab checks your PC against each anti-cheat's current requirements and shows:
 
 - ✅ Meets the requirement
 - ❌ Does not meet it, with a link to the official help page of that anti-cheat
@@ -159,7 +159,7 @@ Short version: **the sensei keeps no secrets, because it collects none.**
 | Feature | What is sent |
 |---|---|
 | Check for updates | Nothing. It asks Sensei's relay for the newest version number, game data and change log. With **Update now**, it downloads the new SettingsSensei.exe and checks it before use. |
-| PCGamingWiki lookup and auto-fill (Can I run it?) | Only the game name or the text you type. |
+| PCGamingWiki lookup and auto-fill (Can I Run It?) | Only the game name or the text you type. |
 | Suggest a game | Only what you type: the game name, launcher, where to buy it and your note, plus the program version. |
 | Suggest a feature | Only what you type: the name and description of your idea, plus the program version. |
 | Report a bug | Only what you type, the error code, and (if you select the boxes) the program version, your part names and the last lines of Sensei's log. |

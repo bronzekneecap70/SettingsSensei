@@ -50,7 +50,7 @@ public static class CanRunLines
 
     public static readonly string[] Unknown =
     {
-        "Sensei does not know your graphics card, so he cannot count the frames. Check Change detected hardware.",
+        "Sensei does not know your graphics card, so he cannot count the frames. Check Change Detected Hardware.",
         "No graphics card, no frames. Tell Sensei your hardware first.",
     };
 

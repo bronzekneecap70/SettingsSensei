@@ -588,7 +588,7 @@ public partial class MainWindow : Window
         if (_fpsGame is not { } game) return;
 
         // Sensei explains first, so the Windows admin prompt is not a surprise.
-        if (!SenseiDialog.Show(this, "FPS check: Windows asks for admin rights.",
+        if (!SenseiDialog.Show(this, "FPS Check: Windows asks for admin rights.",
                 "Windows lets only an admin read the frame log. For the test, Sensei starts a second, hidden copy of himself with admin rights.\n\n" +
                 "• It only listens to the frame log. It does not read game memory, adds no overlay, and changes nothing.\n" +
                 "• It stops when you click Stop, when you close Sensei, or after 30 minutes.\n" +
@@ -624,7 +624,7 @@ public partial class MainWindow : Window
         {
             Log.Warn("fps", "Start failed: " + ex.Message);
             FpsStatus.Text = "";
-            SenseiDialog.Show(this, "The FPS check could not start.", ex.Message + "\n\nNothing was changed.");
+            SenseiDialog.Show(this, "The FPS Check could not start.", ex.Message + "\n\nNothing was changed.");
         }
         finally { RefreshFps(); }
     }
@@ -707,7 +707,7 @@ public partial class MainWindow : Window
         if (!sayIt || alerts.Count == 0) return;
         Say(alerts.Count == 1
             ? $"Sensei sees that {alerts[0].Game.GameName} forgot {alerts[0].Changed.Count} of your settings. A game update can do this. Look in Pick a game, young one."
-            : $"Sensei sees changed settings in {alerts.Count} games. A game update can do this. Look in Pick a game, young one.");
+            : $"Sensei sees changed settings in {alerts.Count} games. A game update can do this. Look in Pick a Game, young one.");
     }
 
     private void WatchApplyAgain_Click(object sender, RoutedEventArgs e)
@@ -1555,12 +1555,12 @@ public partial class MainWindow : Window
 
     private BugReport.Input ReportFacts(bool withHardware)
     {
-        var page = _onAntiCheat ? "Anti-cheat check" : _onCanRun ? "Can I run it?" : _onFps ? "FPS check" : _step switch
+        var page = _onAntiCheat ? "Anti-Cheat Check" : _onCanRun ? "Can I Run It?" : _onFps ? "FPS Check" : _step switch
         {
-            Step.Game => "Pick a game",
-            Step.Goal => "Pick a goal",
-            Step.Plan => "Your game plan",
-            _ => "Your hardware",
+            Step.Game => "Pick a Game",
+            Step.Goal => "Pick a Goal",
+            Step.Plan => "Your Game Plan",
+            _ => "Your Hardware",
         };
         var version = AppInfo.Version;
         var windows = $"Windows {Environment.OSVersion.Version}";
@@ -1623,6 +1623,7 @@ public partial class MainWindow : Window
 
     private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
     {
+        Sensei.FitTo(e.NewSize.Height);
         var tall = e.NewSize.Height > e.NewSize.Width;
         if (tall == _tall) return;
         _tall = tall;
