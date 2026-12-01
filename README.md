@@ -162,9 +162,11 @@ Short version: **the sensei keeps no secrets, because it collects none.**
 | PCGamingWiki lookup and auto-fill (Can I run it?) | Only the game name or the text you type. |
 | Suggest a game | Only what you type: the game name, launcher, where to buy it and your note, plus the program version. |
 | Suggest a feature | Only what you type: the name and description of your idea, plus the program version. |
-| Report a bug | Only what you type, the error code, and (if you select the box) the program version and your part names. |
+| Report a bug | Only what you type, the error code, and (if you select the boxes) the program version, your part names and the last lines of Sensei's log. |
 
 The request relay does not store IP addresses or anything else about you.
+
+**Logs:** Sensei writes one small log file per day (what he did and every error) and deletes it after 7 days. The log has no user name and no PC name, and it stays on your PC. Click the **gear**, then **Open logs folder**, to read it.
 
 ---
 

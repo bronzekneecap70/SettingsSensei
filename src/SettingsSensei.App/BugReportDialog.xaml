@@ -68,6 +68,15 @@
             <CheckBox x:Name="HardwareBox" Margin="18,14,18,0" IsChecked="True" FontSize="12">
                 <TextBlock TextWrapping="Wrap" Text="Add the program version and my hardware (part names only)"/>
             </CheckBox>
+            <WrapPanel x:Name="LogRow" Margin="18,8,18,0">
+                <CheckBox x:Name="LogBox" IsChecked="False" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"
+                          ToolTip="Adds the newest lines of Sensei's log (what he did and the errors). The log has no user name or PC name. Click See the log lines to read them first.">
+                    <TextBlock TextWrapping="Wrap" Text="Add the last log lines"/>
+                </CheckBox>
+                <TextBlock VerticalAlignment="Center" FontSize="12">
+                    <Hyperlink Click="OnSeeLog">See the log lines</Hyperlink>
+                </TextBlock>
+            </WrapPanel>
 
             <TextBlock x:Name="ErrorText" Margin="18,10,18,0" FontSize="12" Foreground="{DynamicResource RedBrush}"
                        TextWrapping="Wrap" Visibility="Collapsed"/>

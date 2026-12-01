@@ -31,6 +31,10 @@ public partial class App : Application
         }
 
         DispatcherUnhandledException += OnUnhandledException;
+        Log.CleanUpOldFiles();
+        Log.Info("app", $"Start, version {AppInfo.Version}, {Environment.OSVersion.VersionString}, " +
+                        $"{(Environment.Is64BitProcess ? "64" : "32")}-bit");
+        Exit += (_, args) => Log.Info("app", $"Close, code {args.ApplicationExitCode}");
         ProgramUpdate.CleanUpAfterUpdate();
         Theme.Start(); // light or dark colors before the first window opens
         HolidayCostume.Start(e.Args); // Sensei's holiday costume (PC clock only)
@@ -51,6 +55,8 @@ public partial class App : Application
         var code = ErrorCode.From(root.GetType().Name, root.TargetSite?.Name);
         LastErrorCode = code;
         var logPath = WriteErrorLog(e.Exception, code);
+        Log.Warn("app", $"Error {code}{(fatal ? " at start, program closes" : "")}");
+        Log.Error("app", e.Exception);
         var message = "Error code: " + code + "\n\n" +
                       root.GetType().Name + ": " + root.Message +
                       (logPath is null ? "" : "\n\nDetails were saved to:\n" + logPath) +
@@ -92,7 +98,7 @@ public partial class App : Application
         {
             Directory.CreateDirectory(AppData.Folder);
             var path = Path.Combine(AppData.Folder, "error.log");
-            File.WriteAllText(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}\nError code: {code}\n{ex}\n");
+            File.WriteAllText(path, Log.Clean($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}\nError code: {code}\n{ex}\n"));
             return path;
         }
         catch (IOException) { return null; }

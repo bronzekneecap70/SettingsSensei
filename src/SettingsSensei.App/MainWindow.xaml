@@ -366,6 +366,14 @@
                                         <TextBlock Text="Report a bug" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
+                                <!-- Logs: Sensei's own daily log files (kept 7 days, no personal data) -->
+                                <Button x:Name="LogsButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,4"
+                                        Click="OpenLogs_Click" ToolTip="Open the folder with Sensei's log files. A log lists what Sensei did and every error, for 7 days. It has no user name or PC name, and it stays on this PC.">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#x1F4DC;" FontFamily="Segoe UI Emoji" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Open logs folder" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </Border>
                     </Popup>

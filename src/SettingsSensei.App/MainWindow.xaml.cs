@@ -117,6 +117,7 @@ public partial class MainWindow : Window
 
     private void ShowStep(Step step)
     {
+        if (step != _step || !IsLoaded) Log.Info("page", step.ToString());
         _step = step;
         if (_onAntiCheat || _onCanRun || _onFps) { _onAntiCheat = false; _onCanRun = false; _onFps = false; PlanTab.IsChecked = true; }
         AntiCheatPanel.Visibility = Visibility.Collapsed;
@@ -418,6 +419,7 @@ public partial class MainWindow : Window
         try
         {
             var backup = GameConfigService.Apply(_configPath, config, GameSettingsAdapter.Changes(selected));
+            Log.Info("apply", $"{_gameData?.Id}: {selected.Count} line(s) changed, backup made");
             _fileValues = GameConfigService.Read(_configPath, config);
             if (_gameData is { } applied)
                 GameWatch.Remember(applied.Id, game, _configPath, selected
@@ -433,6 +435,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("apply", $"{_gameData?.Id}: not changed, {ex.GetType().Name}: {ex.Message}");
             SenseiDialog.Show(this, "Sensei could not change the file.",
                 $"{ex.Message}\n\nYour settings file was not changed.");
         }
@@ -459,6 +462,7 @@ public partial class MainWindow : Window
         try
         {
             GameConfigService.Restore(_configPath, backup);
+            Log.Info("restore", $"{_gameData?.Id}: backup put back");
             _fileValues = GameConfigService.Read(_configPath, config);
             if (_gameData is { } restored) GameWatch.Forget(restored.Id); // the old file is back on purpose
             _ = CheckWatchedGamesAsync(sayIt: false);
@@ -471,6 +475,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("restore", $"{_gameData?.Id}: not restored, {ex.GetType().Name}: {ex.Message}");
             SenseiDialog.Show(this, "Sensei could not restore the file.", ex.Message);
         }
     }
@@ -587,6 +592,7 @@ public partial class MainWindow : Window
         try
         {
             var capture = await FpsCapture.StartAsync();
+            Log.Info("fps", capture is null ? "Start: no admin rights (user said No or helper did not answer)" : "Start: frame log listening");
             if (capture is null)
             {
                 FpsStatus.Text = "";
@@ -606,6 +612,7 @@ public partial class MainWindow : Window
         }
         catch (InvalidOperationException ex)
         {
+            Log.Warn("fps", "Start failed: " + ex.Message);
             FpsStatus.Text = "";
             SenseiDialog.Show(this, "The FPS check could not start.", ex.Message + "\n\nNothing was changed.");
         }
@@ -624,6 +631,9 @@ public partial class MainWindow : Window
 
         var game = _fpsGame;
         FpsStatus.Text = "";
+        Log.Info("fps", result is null
+            ? "Stop: no answer from the frame log"
+            : $"Stop: {result.Processes.Count} process(es) seen{(result.Error is { } err ? ", error: " + err : "")}");
         if (game is null) { RefreshFps(); return; }
         if (result is null || result.Error is { } error && result.Processes.Count == 0)
         {
@@ -645,6 +655,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        Log.Info("fps", $"{(_fpsRunAfter ? "After" : "Before")} run: {stats.AverageFps:0.#} avg, {stats.OnePercentLowFps:0.#} 1% low, {picked.FrameTimesMs.Count} frames");
         FpsStore.Results.Save(game.DisplayName, _fpsRunAfter, new FpsRun(DateTime.Now, picked.Name, stats));
         FpsStore.Save();
         if (!_fpsRunAfter) { FpsAfter.IsChecked = true; } // the next run is the After run
@@ -681,6 +692,7 @@ public partial class MainWindow : Window
         try { alerts = await Task.Run(GameWatch.Check); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }
         WatchList.ItemsSource = alerts;
+        if (alerts.Count > 0) Log.Info("watch", $"Changed settings in: {string.Join(", ", alerts.Select(a => a.Game.GameId))}");
         _games.Refresh(); // redraws the "Settings changed" badges
         if (!sayIt || alerts.Count == 0) return;
         Say(alerts.Count == 1
@@ -721,6 +733,7 @@ public partial class MainWindow : Window
             foreach (var line in lines)
                 foreach (var (k, v) in line.FileValues) values[k] = v;
             var backup = GameConfigService.Apply(watched.FilePath, config, values);
+            Log.Info("watch", $"{watched.GameId}: applied again, {lines.Count} line(s)");
             GameWatch.Remember(watched.GameId, game, watched.FilePath, lines);
             if (string.Equals(_configPath, watched.FilePath, StringComparison.OrdinalIgnoreCase))
             {
@@ -736,6 +749,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("watch", $"{watched.GameId}: not changed, {ex.GetType().Name}: {ex.Message}");
             SenseiDialog.Show(this, "Sensei could not change the file.", $"{ex.Message}\n\nYour settings file was not changed.");
         }
     }
@@ -853,6 +867,7 @@ public partial class MainWindow : Window
             });
             _hardware.LoadScan(profile, monitors);
             _hardwareScanned = true;
+            Log.Info("scan", $"Hardware scan done, {monitors.Count} monitor(s)");
 
             _monitors = monitors;
             RefreshMonitorMap();
@@ -875,6 +890,7 @@ public partial class MainWindow : Window
             var games = await Task.Run(() => WindowsGameScanner.Scan(_gameIndex));
             _games.Load(games);
             _gamesScanned = true;
+            Log.Info("scan", $"Game scan done, {games.Count} game(s) found");
         }
         finally
         {
@@ -1243,6 +1259,7 @@ public partial class MainWindow : Window
     {
         if (!IsLoaded && sender == PlanTab) return;
         if (sender != CanRunTab) _ = LeaveCanRunAsync();
+        if (sender is FrameworkElement { Name: { Length: > 0 } tab }) Log.Info("page", tab);
         if (sender == AntiCheatTab) ShowAntiCheat();
         else if (sender == CanRunTab) ShowCanRun();
         else if (sender == FpsTab) ShowFps();
@@ -1302,6 +1319,7 @@ public partial class MainWindow : Window
         try
         {
             var deep = await WindowsSecurityScanner.RunDeepCheckAsync();
+            Log.Info("anticheat", deep is null ? "Deep check: no admin rights" : "Deep check done");
             if (deep is null)
             {
                 DeepButton.IsEnabled = true;
@@ -1364,19 +1382,35 @@ public partial class MainWindow : Window
                     "Download", "Not now"))
                 return;
             await DataUpdate.DownloadAsync(remote);
+            Log.Info("update", $"Game data {remote.Version} downloaded");
             Say("New scrolls arrived, young one. Close Sensei and start him again to use them.");
             SenseiDialog.Show(this, "Update downloaded.",
                 $"Sensei saved data {remote.Version}. Close Settings Sensei and start it again to use it.");
         }
         catch (RelayException ex)
         {
+            Log.Warn("update", "Check failed: " + ex.Message);
             SenseiDialog.Show(this, "No update this time.", ex.Message);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("update", $"Save failed, {ex.GetType().Name}: {ex.Message}");
             SenseiDialog.Show(this, "Sensei could not save the update.", ex.Message + "\n\nYour current data still works.");
         }
         finally { UpdateButton.IsEnabled = true; }
+    }
+
+    private void OpenLogs_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Directory.CreateDirectory(Log.Folder);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{Log.Folder}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            SenseiDialog.Show(this, "Sensei could not open the folder.", $"The logs are here:\n{Log.Folder}");
+        }
     }
 
     // ---------- Network switch (Online is the default) ----------
@@ -1384,6 +1418,7 @@ public partial class MainWindow : Window
     private void Network_Click(object sender, RoutedEventArgs e)
     {
         Network.SetEnabled(!Network.Enabled);
+        Log.Info("network", Network.Enabled ? "Set Online" : "Set Offline");
         Say(Network.Enabled
             ? (Network.Connected ? "Sensei is Online. He can ask PCGamingWiki and check for updates." : "Sensei wants to go online, but there is no connection. He uses his own scrolls for now.")
             : "Sensei is Offline. He makes no connections and uses only his own game data.");
@@ -1416,6 +1451,7 @@ public partial class MainWindow : Window
         {
             if (await ProgramUpdate.CheckAsync() is { } program && ProgramUpdate.IsNewer(program))
             {
+                Log.Info("update", $"Program {program.Version} is ready");
                 StyleSidebarButton(UpdateButton, "\u2B06", $"Update ready ({program.Version})");
                 GearButton.Tag = Visibility.Visible; // green dot on the gear
                 Say($"A new Sensei is ready: version {program.Version}. Click the gear, then Update ready, when you want it. Sensei downloads nothing without your yes.");
