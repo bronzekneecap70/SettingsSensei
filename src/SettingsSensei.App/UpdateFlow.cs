@@ -61,7 +61,8 @@ public static class UpdateFlow
             window.Show();
             await ProgramUpdate.InstallAsync(release, new Progress<double>(p => bar.Value = p * 100));
             window.Close();
-            SenseiDialog.Show(owner, "Update installed.", $"Sensei {release.Version} starts now. This window closes.");
+            // The new version is already starting. Close this one at once (no question that keeps it open).
+            Log.Info("update", $"Program {release.Version} installed, this copy closes");
             Application.Current.Shutdown();
             return true;
         }

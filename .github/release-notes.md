@@ -2,6 +2,9 @@
 
 Free portable Windows program that tells you which in-game graphics settings to change for more FPS or a better picture. It changes a game's settings only when you select lines and click **Apply selected changes**, and it saves a backup first.
 
+### New in 1.5.1
+- **Fix:** after an update, the old Sensei window now closes by itself.
+
 ### New in 1.5.0
 - **FPS check.** Measure your real FPS before and after your changes: **Start** opens the game, play 1 to 3 minutes, then **Stop**. You get the average FPS, the 1% low and the change in percent. Sensei only listens to the Windows frame log.
 - **Logs.** One small log per day, kept 7 days, no personal data, only on your PC. **Gear**, then **Open logs folder**.

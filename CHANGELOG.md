@@ -3,6 +3,10 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
+## 1.5.1 (2026-12-01)
+
+- Fix: after Update now, the old Sensei window closes by itself. The new version also closes an old version that is still open, and says that the update is installed.
+
 ## 1.5.0 (2026-12-01)
 
 - New: FPS check tab. Measure your real FPS before and after your changes: pick the game, click Start (Sensei opens Steam and Epic games), play 1 to 3 minutes, leave the game window and click Stop. Sensei shows the average FPS, the 1% low and the change in percent. He only listens to the Windows frame log (admin rights, with an explanation first). He never reads game memory and adds no overlay.

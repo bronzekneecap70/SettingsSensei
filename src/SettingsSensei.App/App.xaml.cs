@@ -38,6 +38,7 @@ public partial class App : Application
         Log.Info("app", $"Start, version {AppInfo.Version}, {Environment.OSVersion.VersionString}, " +
                         $"{(Environment.Is64BitProcess ? "64" : "32")}-bit");
         Exit += (_, args) => Log.Info("app", $"Close, code {args.ApplicationExitCode}");
+        ProgramUpdate.JustUpdated = e.Args.Contains(ProgramUpdate.UpdatedArgument);
         ProgramUpdate.CleanUpAfterUpdate();
         Theme.Start(); // light or dark colors before the first window opens
         HolidayCostume.Start(e.Args); // Sensei's holiday costume (PC clock only)
