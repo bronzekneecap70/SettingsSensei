@@ -21,6 +21,7 @@ public partial class BugReportDialog : Window
             CodeBox.Text = code;
             CodeHint.Visibility = Visibility.Visible;
         }
+        if (ReadLogTail() is null) LogRow.Visibility = Visibility.Collapsed;
         Loaded += (_, _) => DescriptionBox.Focus();
     }
 
@@ -44,7 +45,27 @@ public partial class BugReportDialog : Window
         return new BugReport(DescriptionBox.Text, CodeBox.Text, f.Page, f.Version, f.Windows)
         {
             Hardware = f.Hardware,
+            LogTail = LogBox.IsChecked == true ? ReadLogTail() : null,
         }.ToText();
+    }
+
+    /// <summary>The newest lines of today's (or the last) log file, already cut to fit the report.</summary>
+    private static string? ReadLogTail()
+    {
+        try
+        {
+            if (Services.Log.Newest() is not { } file) return null;
+            using var stream = new System.IO.FileStream(file, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite);
+            using var reader = new System.IO.StreamReader(stream);
+            var text = reader.ReadToEnd();
+            return string.IsNullOrWhiteSpace(text) ? null : BugReport.Tail(Services.Log.Clean(text));
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    private void OnSeeLog(object sender, RoutedEventArgs e)
+    {
+        SenseiDialog.Show(this, "The last log lines", ReadLogTail() ?? "The log is empty.");
     }
 
     private bool CopyToClipboard(string text)

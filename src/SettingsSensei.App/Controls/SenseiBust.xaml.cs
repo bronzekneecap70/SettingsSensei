@@ -54,9 +54,10 @@ public partial class SenseiBust : UserControl
     public double StandingHeight => SpriteHeight;
 
     /// <summary>Sizes Sensei to about half of the tab's height, at a whole-number scale (crisp pixels).</summary>
-    public void FitTo(double tabHeight)
+    public void FitTo(double tabHeight, double tabWidth = double.PositiveInfinity)
     {
-        var scale = Math.Max(4, Math.Floor(tabHeight * 0.5 / SenseiBustArt.Height));
+        // Half the tab height, but never more than a third of its width (a tall window would make him huge).
+        var scale = Math.Max(4, Math.Floor(Math.Min(tabHeight * 0.5 / SenseiBustArt.Height, tabWidth * 0.33 / SenseiBustArt.Width)));
         if (scale == Sprite.Scale) return;
         Sprite.Scale = Smoke.Scale = scale;
         var px = scale >= 10 ? 3.0 : 2.0;

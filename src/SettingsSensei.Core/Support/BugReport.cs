@@ -27,7 +27,23 @@ public sealed record BugReport(string Description, string? ErrorCode, string Pag
     /// <summary>Hardware lines (part names and numbers only), or null when the user unticks the box.</summary>
     public IReadOnlyList<string>? Hardware { get; init; }
 
+    /// <summary>The last lines of Sensei's own log, or null when the user unticks the box.</summary>
+    public string? LogTail { get; init; }
+
     public const int MaxDescriptionLength = 2000;
+
+    /// <summary>The relay takes 6000 characters: the log part keeps the newest 3000.</summary>
+    public const int MaxLogLength = 3000;
+
+    /// <summary>The newest whole lines of a log text that fit in <paramref name="max"/> characters.</summary>
+    public static string Tail(string log, int max = MaxLogLength)
+    {
+        log = log.TrimEnd();
+        if (log.Length <= max) return log;
+        var cut = log[^max..];
+        var firstBreak = cut.IndexOf('\n');
+        return firstBreak >= 0 && firstBreak < cut.Length - 1 ? cut[(firstBreak + 1)..] : cut;
+    }
 
     /// <summary>The facts the program adds to a report (the user's text is added separately).</summary>
     public sealed record Input(string Page, string Version, string Windows, IReadOnlyList<string>? Hardware);
@@ -55,6 +71,12 @@ public sealed record BugReport(string Description, string? ErrorCode, string Pag
         sb.AppendLine();
         sb.AppendLine("What happened:");
         sb.AppendLine(description.Length == 0 ? "(no description)" : description);
+        if (!string.IsNullOrWhiteSpace(LogTail))
+        {
+            sb.AppendLine();
+            sb.AppendLine("Last log lines:");
+            sb.AppendLine(Tail(LogTail));
+        }
         return sb.ToString();
     }
 }

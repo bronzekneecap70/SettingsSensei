@@ -101,6 +101,21 @@ It is an estimate, not a promise.
 
 ---
 
+## ⏱️ FPS check
+
+Measure your **real** FPS before and after your changes.
+
+1. Open the **FPS check** tab and pick the game.
+2. Select **Before my changes** and click **Start**. Sensei opens the game (Steam and Epic games; start other games yourself).
+3. Play for 1 to 3 minutes, leave the game window, and click **Stop**.
+4. Apply your game plan, select **After my changes**, and do the same again in the same place.
+
+Sensei shows the **average FPS**, the **1% low** (the slowest 1% of frames: it shows stutter) and the change in percent. The results stay on your PC.
+
+**How it works:** Windows writes a note in its frame log for every frame a game shows. Sensei only listens to this log, the same way FPS tools such as PresentMon do. He never reads game memory and adds no overlay. Windows lets only an admin read this log, so Sensei explains this first and then Windows asks you. Some games that use Vulkan or OpenGL do not write to this log.
+
+---
+
 ## 🛡️ Anti-cheat check
 
 Some anti-cheats (for example FACEIT, Riot Vanguard, Call of Duty Ricochet and EA Javelin) only let you play when certain Windows security features are on, like **TPM 2.0**, **Secure Boot** or **VBS**. The **Anti-cheat** tab checks your PC against each anti-cheat's current requirements and shows:
@@ -147,9 +162,11 @@ Short version: **the sensei keeps no secrets, because it collects none.**
 | PCGamingWiki lookup and auto-fill (Can I run it?) | Only the game name or the text you type. |
 | Suggest a game | Only what you type: the game name, launcher, where to buy it and your note, plus the program version. |
 | Suggest a feature | Only what you type: the name and description of your idea, plus the program version. |
-| Report a bug | Only what you type, the error code, and (if you select the box) the program version and your part names. |
+| Report a bug | Only what you type, the error code, and (if you select the boxes) the program version, your part names and the last lines of Sensei's log. |
 
 The request relay does not store IP addresses or anything else about you.
+
+**Logs:** Sensei writes one small log file per day (what he did and every error) and deletes it after 7 days. The log has no user name and no PC name, and it stays on your PC. Click the **gear**, then **Open logs folder**, to read it.
 
 ---
 

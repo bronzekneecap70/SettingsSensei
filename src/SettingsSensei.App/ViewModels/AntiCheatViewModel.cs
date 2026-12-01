@@ -31,7 +31,9 @@ public sealed class AntiCheatViewModel : ObservableObject
 
     public AntiCheatViewModel(AntiCheatFile data) => _data = data;
 
-    public string Intro =>
+    public string Intro => "Does this PC meet each anti-cheat's Windows requirements?";
+
+    public string IntroDetails =>
         "Sensei reads your Windows security settings and compares them with the official requirements of each anti-cheat. " +
         "He only reports. He changes nothing in Windows or the BIOS. Each anti-cheat has a link to its official help page. " +
         $"Requirements checked on {_data.Checked}.";

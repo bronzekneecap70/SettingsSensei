@@ -18,6 +18,8 @@ using SettingsSensei.Core.Hardware;
 using SettingsSensei.Core.Plan;
 using SettingsSensei.Core.Support;
 using SettingsSensei.App.Controls;
+using SettingsSensei.App.Fps;
+using SettingsSensei.Core.Fps;
 
 namespace SettingsSensei.App;
 
@@ -36,6 +38,7 @@ public partial class MainWindow : Window
     private readonly AntiCheatViewModel _antiCheat = new(AppData.LoadAntiCheat());
     private bool _onAntiCheat;
     private bool _onCanRun;
+    private bool _onFps;
     private readonly CanRunViewModel _canRun;
     private bool _antiCheatBusy;
 
@@ -102,6 +105,13 @@ public partial class MainWindow : Window
         FitToScreen();
         Loaded += async (_, _) =>
         {
+            if (ScreenshotFolder is { } shots)
+            {
+                await ScanHardwareAsync();
+                await ScanGamesAsync();
+                await TakeScreenshotsAsync(shots);
+                return;
+            }
             await ScanHardwareAsync();
             await CheckWatchedGamesAsync(sayIt: true);
             await QuietUpdateCheckAsync();
@@ -114,9 +124,11 @@ public partial class MainWindow : Window
 
     private void ShowStep(Step step)
     {
+        if (step != _step || !IsLoaded) Log.Info("page", step.ToString());
         _step = step;
-        if (_onAntiCheat || _onCanRun) { _onAntiCheat = false; _onCanRun = false; PlanTab.IsChecked = true; }
+        if (_onAntiCheat || _onCanRun || _onFps) { _onAntiCheat = false; _onCanRun = false; _onFps = false; PlanTab.IsChecked = true; }
         AntiCheatPanel.Visibility = Visibility.Collapsed;
+        FpsPanel.Visibility = Visibility.Collapsed;
         CanRunPanel.Visibility = Visibility.Collapsed;
         PathList.Visibility = Visibility.Visible;
 
@@ -414,6 +426,7 @@ public partial class MainWindow : Window
         try
         {
             var backup = GameConfigService.Apply(_configPath, config, GameSettingsAdapter.Changes(selected));
+            Log.Info("apply", $"{_gameData?.Id}: {selected.Count} line(s) changed, backup made");
             _fileValues = GameConfigService.Read(_configPath, config);
             if (_gameData is { } applied)
                 GameWatch.Remember(applied.Id, game, _configPath, selected
@@ -429,6 +442,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("apply", $"{_gameData?.Id}: not changed, {ex.GetType().Name}: {ex.Message}");
             SenseiDialog.Show(this, "Sensei could not change the file.",
                 $"{ex.Message}\n\nYour settings file was not changed.");
         }
@@ -455,6 +469,7 @@ public partial class MainWindow : Window
         try
         {
             GameConfigService.Restore(_configPath, backup);
+            Log.Info("restore", $"{_gameData?.Id}: backup put back");
             _fileValues = GameConfigService.Read(_configPath, config);
             if (_gameData is { } restored) GameWatch.Forget(restored.Id); // the old file is back on purpose
             _ = CheckWatchedGamesAsync(sayIt: false);
@@ -467,8 +482,212 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("restore", $"{_gameData?.Id}: not restored, {ex.GetType().Name}: {ex.Message}");
             SenseiDialog.Show(this, "Sensei could not restore the file.", ex.Message);
         }
+    }
+
+    // ---------- FPS check: real FPS before and after (the admin copy only listens to the Windows frame log) ----------
+
+    private FpsCapture? _fpsCapture;
+    private InstalledGame? _fpsGame;
+
+    private async void ShowFps()
+    {
+        _onFps = true;
+        _onAntiCheat = false;
+        _onCanRun = false;
+        foreach (var panel in new FrameworkElement[] { HardwarePanel, GamePanel, GoalPanel, PlanPanel, CanRunPanel, AntiCheatPanel })
+            panel.Visibility = Visibility.Collapsed;
+        FpsPanel.Visibility = Visibility.Visible;
+        PathList.Visibility = Visibility.Collapsed;
+        BackButton.Visibility = RescanButton.Visibility = ContinueButton.Visibility = ApplyButton.Visibility = Visibility.Collapsed;
+        StatusText.Text = "Sensei only listens to the Windows frame log. He changes nothing and sends nothing.";
+        if (_fpsCapture is null)
+            Say("Numbers do not lie, young one. Measure before, Apply the plan, then measure after.");
+
+        if (!_gamesScanned) await ScanGamesAsync();
+        if (!_onFps) return;
+        if (FpsGame.ItemsSource != _games.All)
+        {
+            FpsGame.ItemsSource = _games.All;
+            FpsGame.SelectedItem = _selectedGame is not null && _games.All.Contains(_selectedGame) ? _selectedGame : _games.Selected;
+        }
+        RefreshFps();
+    }
+
+    private void FpsGame_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_fpsCapture is null) _fpsGame = FpsGame.SelectedItem as InstalledGame;
+        RefreshFps();
+    }
+
+    /// <summary>The address that asks the game's launcher to start it, or null when Sensei cannot start it.</summary>
+    private static string? LaunchUri(InstalledGame game) => game.Launcher switch
+    {
+        Launcher.Steam when game.LauncherId is { Length: > 0 } id => $"steam://rungameid/{id}",
+        Launcher.Epic when game.LauncherId is { Length: > 0 } id => $"com.epicgames.launcher://apps/{Uri.EscapeDataString(id)}?action=launch&silent=true",
+        _ => null,
+    };
+
+    private void RefreshFps()
+    {
+        var game = _fpsGame;
+        var running = _fpsCapture is not null;
+        FpsStartButton.Content = running ? "Stop" : "Start";
+        FpsStartButton.IsEnabled = running || game is not null;
+        FpsGame.IsEnabled = FpsBefore.IsEnabled = FpsAfter.IsEnabled = !running;
+        FpsClearButton.IsEnabled = !running && game is not null;
+        FpsLaunchNote.Text = game is null
+            ? "No game selected. Pick the game you want to measure."
+            : LaunchUri(game) is not null
+                ? $"Start opens {game.DisplayName} through {game.LauncherName}."
+                : $"Sensei cannot open {game.DisplayName} by himself. Click Start, then start the game yourself.";
+
+        var results = FpsStore.Results;
+        var key = game?.DisplayName ?? "";
+        FpsRun? before = game is not null && results.Before.TryGetValue(key, out var b) ? b : null;
+        FpsRun? after = game is not null && results.After.TryGetValue(key, out var a) ? a : null;
+        static string Fps(double v) => v.ToString("0.#");
+        static string Length(FpsRun r) => $"{TimeSpan.FromSeconds(r.Stats.Seconds):m\\:ss} ({r.When:g})";
+        FpsBeforeAvg.Text = before is null ? "–" : Fps(before.Stats.AverageFps);
+        FpsBeforeLow.Text = before is null ? "–" : Fps(before.Stats.OnePercentLowFps);
+        FpsBeforeLen.Text = before is null ? "Not measured yet" : Length(before);
+        FpsAfterAvg.Text = after is null ? "–" : Fps(after.Stats.AverageFps);
+        FpsAfterLow.Text = after is null ? "–" : Fps(after.Stats.OnePercentLowFps);
+        FpsAfterLen.Text = after is null ? "Not measured yet" : Length(after);
+
+        void Change(TextBlock target, double? percent)
+        {
+            target.Text = percent is { } p ? (p > 0 ? "+" : "") + p.ToString("0.#") + " %" : "–";
+            target.SetResourceReference(TextBlock.ForegroundProperty, percent switch
+            {
+                > 0 => "GreenBrush",
+                < 0 => "RedBrush",
+                _ => "TextBrush",
+            });
+        }
+        var both = before is not null && after is not null;
+        Change(FpsChangeAvg, both ? FpsResults.Change(before!.Stats.AverageFps, after!.Stats.AverageFps) : null);
+        Change(FpsChangeLow, both ? FpsResults.Change(before!.Stats.OnePercentLowFps, after!.Stats.OnePercentLowFps) : null);
+        FpsResultNote.Text = both
+            ? "A difference of a few percent can be normal: no two runs are the same. Play the same place for the same time."
+            : before is not null
+                ? "Now Apply your game plan, pick After my changes, and measure again."
+                : "Measure Before first, with your old settings.";
+        if (before is not null && after is not null && !string.Equals(before.Program, after.Program, StringComparison.OrdinalIgnoreCase))
+            FpsResultNote.Text += $" Note: Sensei measured {before.Program} before and {after.Program} after.";
+    }
+
+    private async void FpsStart_Click(object sender, RoutedEventArgs e)
+    {
+        if (_fpsCapture is { } running) { await StopFpsAsync(running); return; }
+        if (_fpsGame is not { } game) return;
+
+        // Sensei explains first, so the Windows admin prompt is not a surprise.
+        if (!SenseiDialog.Show(this, "FPS check: Windows asks for admin rights.",
+                "Windows lets only an admin read the frame log. For the test, Sensei starts a second, hidden copy of himself with admin rights.\n\n" +
+                "• It only listens to the frame log. It does not read game memory, adds no overlay, and changes nothing.\n" +
+                "• It stops when you click Stop, when you close Sensei, or after 30 minutes.\n" +
+                "• Nothing is sent. The result stays on this PC.\n" +
+                "• You can say No in the Windows prompt.",
+                "Start the test", "Cancel"))
+            return;
+
+        FpsStartButton.IsEnabled = false;
+        FpsStatus.Text = "Sensei starts the frame log...";
+        try
+        {
+            var capture = await FpsCapture.StartAsync();
+            Log.Info("fps", capture is null ? "Start: no admin rights (user said No or helper did not answer)" : "Start: frame log listening");
+            if (capture is null)
+            {
+                FpsStatus.Text = "";
+                Say("No admin rights, no frame log. That is your choice, young one.");
+                return;
+            }
+            _fpsCapture = capture;
+            _fpsRunAfter = FpsAfter.IsChecked == true;
+            if (LaunchUri(game) is { } uri)
+            {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri) { UseShellExecute = true }); }
+                catch (System.ComponentModel.Win32Exception) { FpsStatus.Text = $"Sensei could not open {game.LauncherName}. Start {game.DisplayName} yourself."; }
+            }
+            if (FpsStatus.Text.StartsWith("Sensei starts"))
+                FpsStatus.Text = $"Sensei is listening. Play {game.DisplayName}, then leave the game window and click Stop.";
+            Say($"Sensei is listening. Play, young one. Click Stop when you come back.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            Log.Warn("fps", "Start failed: " + ex.Message);
+            FpsStatus.Text = "";
+            SenseiDialog.Show(this, "The FPS check could not start.", ex.Message + "\n\nNothing was changed.");
+        }
+        finally { RefreshFps(); }
+    }
+
+    private bool _fpsRunAfter;
+
+    private async Task StopFpsAsync(FpsCapture capture)
+    {
+        FpsStartButton.IsEnabled = false;
+        FpsStatus.Text = "Sensei counts the frames...";
+        CaptureResult? result;
+        try { result = await capture.StopAsync(); }
+        finally { _fpsCapture = null; }
+
+        var game = _fpsGame;
+        FpsStatus.Text = "";
+        Log.Info("fps", result is null
+            ? "Stop: no answer from the frame log"
+            : $"Stop: {result.Processes.Count} process(es) seen{(result.Error is { } err ? ", error: " + err : "")}");
+        if (game is null) { RefreshFps(); return; }
+        if (result is null || result.Error is { } error && result.Processes.Count == 0)
+        {
+            SenseiDialog.Show(this, "No result.", (result?.Error ?? "The frame log did not answer.") + "\n\nTry again. Nothing was changed.");
+            RefreshFps();
+            return;
+        }
+
+        var names = game.Known is { } known ? GameConfigService.LoadData(known.Id)?.Config?.Processes : null;
+        var picked = result.PickGame(names);
+        var stats = picked is null ? null : FrameStats.FromFrameTimes(picked.FrameTimesMs);
+        if (picked is null || stats is null)
+        {
+            SenseiDialog.Show(this, "Sensei saw no game frames.",
+                picked is null
+                    ? $"Sensei did not see frames from {game.DisplayName}. Start the game, play for at least 30 seconds, then click Stop. Some games that use Vulkan or OpenGL do not write to this log."
+                    : "The test was too short. Play for at least 30 seconds, then click Stop.");
+            RefreshFps();
+            return;
+        }
+
+        Log.Info("fps", $"{(_fpsRunAfter ? "After" : "Before")} run: {stats.AverageFps:0.#} avg, {stats.OnePercentLowFps:0.#} 1% low, {picked.FrameTimesMs.Count} frames");
+        FpsStore.Results.Save(game.DisplayName, _fpsRunAfter, new FpsRun(DateTime.Now, picked.Name, stats));
+        FpsStore.Save();
+        if (!_fpsRunAfter) { FpsAfter.IsChecked = true; } // the next run is the After run
+        RefreshFps();
+
+        var results = FpsStore.Results;
+        if (_fpsRunAfter && results.Before.TryGetValue(game.DisplayName, out var before)
+            && FpsResults.Change(before.Stats.AverageFps, stats.AverageFps) is { } change)
+            Say(change >= 3
+                ? $"{change:0.#} % more FPS. The plan works, young one. Wax on, V-Sync off."
+                : change <= -3
+                    ? $"{-change:0.#} % less FPS. Check that the game was in the same place, young one, then measure again."
+                    : "About the same FPS. The look may still be better. Measure again in the same place to be sure.");
+        else
+            Say($"{stats.AverageFps:0.#} FPS on average, {stats.OnePercentLowFps:0.#} at the 1% low. Sensei wrote it down.");
+    }
+
+    private void FpsClear_Click(object sender, RoutedEventArgs e)
+    {
+        if (_fpsGame is not { } game) return;
+        FpsStore.Results.Clear(game.DisplayName);
+        FpsStore.Save();
+        FpsBefore.IsChecked = true;
+        RefreshFps();
+        Say("A clean scroll. Measure again, young one.");
     }
 
     // ---------- Game update watch (reads only; writes only after "Apply again" with the normal Apply rules) ----------
@@ -480,6 +699,7 @@ public partial class MainWindow : Window
         try { alerts = await Task.Run(GameWatch.Check); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }
         WatchList.ItemsSource = alerts;
+        if (alerts.Count > 0) Log.Info("watch", $"Changed settings in: {string.Join(", ", alerts.Select(a => a.Game.GameId))}");
         _games.Refresh(); // redraws the "Settings changed" badges
         if (!sayIt || alerts.Count == 0) return;
         Say(alerts.Count == 1
@@ -520,6 +740,7 @@ public partial class MainWindow : Window
             foreach (var line in lines)
                 foreach (var (k, v) in line.FileValues) values[k] = v;
             var backup = GameConfigService.Apply(watched.FilePath, config, values);
+            Log.Info("watch", $"{watched.GameId}: applied again, {lines.Count} line(s)");
             GameWatch.Remember(watched.GameId, game, watched.FilePath, lines);
             if (string.Equals(_configPath, watched.FilePath, StringComparison.OrdinalIgnoreCase))
             {
@@ -535,6 +756,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("watch", $"{watched.GameId}: not changed, {ex.GetType().Name}: {ex.Message}");
             SenseiDialog.Show(this, "Sensei could not change the file.", $"{ex.Message}\n\nYour settings file was not changed.");
         }
     }
@@ -589,7 +811,7 @@ public partial class MainWindow : Window
     private void RefreshFooter()
     {
         RefreshPathLinks();
-        if (_onAntiCheat || _onCanRun) return;
+        if (_onAntiCheat || _onCanRun || _onFps) return;
         if (_step == Step.Hardware)
         {
             StatusText.Text = _hardware.StatusText;
@@ -652,6 +874,7 @@ public partial class MainWindow : Window
             });
             _hardware.LoadScan(profile, monitors);
             _hardwareScanned = true;
+            Log.Info("scan", $"Hardware scan done, {monitors.Count} monitor(s)");
 
             _monitors = monitors;
             RefreshMonitorMap();
@@ -674,6 +897,7 @@ public partial class MainWindow : Window
             var games = await Task.Run(() => WindowsGameScanner.Scan(_gameIndex));
             _games.Load(games);
             _gamesScanned = true;
+            Log.Info("scan", $"Game scan done, {games.Count} game(s) found");
         }
         finally
         {
@@ -789,7 +1013,7 @@ public partial class MainWindow : Window
         Deactivated += (_, _) => _canRun.ShowSuggestions = false;
         BustStage.SizeChanged += (_, e) =>
         {
-            Bust.FitTo(e.NewSize.Height);
+            Bust.FitTo(e.NewSize.Height, e.NewSize.Width);
             CanRunResultCard.Margin = new Thickness(0, 4, 0, Bust.StandingHeight + 16);
         };
         LocationChanged += (_, _) => _canRun.ShowSuggestions = false;
@@ -799,7 +1023,8 @@ public partial class MainWindow : Window
     {
         _onCanRun = true;
         _onAntiCheat = false;
-        foreach (var panel in new FrameworkElement[] { HardwarePanel, GamePanel, GoalPanel, PlanPanel, AntiCheatPanel })
+        _onFps = false;
+        foreach (var panel in new FrameworkElement[] { HardwarePanel, GamePanel, GoalPanel, PlanPanel, AntiCheatPanel, FpsPanel })
             panel.Visibility = Visibility.Collapsed;
         CanRunPanel.Visibility = Visibility.Visible;
         PathList.Visibility = Visibility.Collapsed;
@@ -824,9 +1049,9 @@ public partial class MainWindow : Window
     private async Task LeaveCanRunAsync()
     {
         _canRun.ShowSuggestions = false;
-        if (!Bust.IsIn) return;
-        await Bust.LeaveAsync();
-        if (!_onCanRun) await Sensei.PuffInAsync();
+        if (Bust.IsIn) await Bust.LeaveAsync();
+        // The corner Sensei always comes back, also when the tab changed while he was still falling.
+        if (!_onCanRun && !Sensei.IsIn) await Sensei.PuffInAsync();
     }
 
     private string Pick(string[] lines) => lines[_random.Next(lines.Length)];
@@ -1041,16 +1266,19 @@ public partial class MainWindow : Window
     {
         if (!IsLoaded && sender == PlanTab) return;
         if (sender != CanRunTab) _ = LeaveCanRunAsync();
+        if (sender is FrameworkElement { Name: { Length: > 0 } tab }) Log.Info("page", tab);
         if (sender == AntiCheatTab) ShowAntiCheat();
         else if (sender == CanRunTab) ShowCanRun();
-        else if (_onAntiCheat || _onCanRun) ShowStep(_step);
+        else if (sender == FpsTab) ShowFps();
+        else if (_onAntiCheat || _onCanRun || _onFps) ShowStep(_step);
     }
 
     private void ShowAntiCheat()
     {
         _onAntiCheat = true;
         _onCanRun = false;
-        foreach (var panel in new FrameworkElement[] { HardwarePanel, GamePanel, GoalPanel, PlanPanel, CanRunPanel })
+        _onFps = false;
+        foreach (var panel in new FrameworkElement[] { HardwarePanel, GamePanel, GoalPanel, PlanPanel, CanRunPanel, FpsPanel })
             panel.Visibility = Visibility.Collapsed;
         AntiCheatPanel.Visibility = Visibility.Visible;
         PathList.Visibility = Visibility.Collapsed;
@@ -1098,6 +1326,7 @@ public partial class MainWindow : Window
         try
         {
             var deep = await WindowsSecurityScanner.RunDeepCheckAsync();
+            Log.Info("anticheat", deep is null ? "Deep check: no admin rights" : "Deep check done");
             if (deep is null)
             {
                 DeepButton.IsEnabled = true;
@@ -1160,19 +1389,35 @@ public partial class MainWindow : Window
                     "Download", "Not now"))
                 return;
             await DataUpdate.DownloadAsync(remote);
+            Log.Info("update", $"Game data {remote.Version} downloaded");
             Say("New scrolls arrived, young one. Close Sensei and start him again to use them.");
             SenseiDialog.Show(this, "Update downloaded.",
                 $"Sensei saved data {remote.Version}. Close Settings Sensei and start it again to use it.");
         }
         catch (RelayException ex)
         {
+            Log.Warn("update", "Check failed: " + ex.Message);
             SenseiDialog.Show(this, "No update this time.", ex.Message);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("update", $"Save failed, {ex.GetType().Name}: {ex.Message}");
             SenseiDialog.Show(this, "Sensei could not save the update.", ex.Message + "\n\nYour current data still works.");
         }
         finally { UpdateButton.IsEnabled = true; }
+    }
+
+    private void OpenLogs_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Directory.CreateDirectory(Log.Folder);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{Log.Folder}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            SenseiDialog.Show(this, "Sensei could not open the folder.", $"The logs are here:\n{Log.Folder}");
+        }
     }
 
     // ---------- Network switch (Online is the default) ----------
@@ -1180,6 +1425,7 @@ public partial class MainWindow : Window
     private void Network_Click(object sender, RoutedEventArgs e)
     {
         Network.SetEnabled(!Network.Enabled);
+        Log.Info("network", Network.Enabled ? "Set Online" : "Set Offline");
         Say(Network.Enabled
             ? (Network.Connected ? "Sensei is Online. He can ask PCGamingWiki and check for updates." : "Sensei wants to go online, but there is no connection. He uses his own scrolls for now.")
             : "Sensei is Offline. He makes no connections and uses only his own game data.");
@@ -1212,6 +1458,7 @@ public partial class MainWindow : Window
         {
             if (await ProgramUpdate.CheckAsync() is { } program && ProgramUpdate.IsNewer(program))
             {
+                Log.Info("update", $"Program {program.Version} is ready");
                 StyleSidebarButton(UpdateButton, "\u2B06", $"Update ready ({program.Version})");
                 GearButton.Tag = Visibility.Visible; // green dot on the gear
                 Say($"A new Sensei is ready: version {program.Version}. Click the gear, then Update ready, when you want it. Sensei downloads nothing without your yes.");
@@ -1305,7 +1552,7 @@ public partial class MainWindow : Window
 
     private BugReport.Input ReportFacts(bool withHardware)
     {
-        var page = _onAntiCheat ? "Anti-cheat check" : _onCanRun ? "Can I run it?" : _step switch
+        var page = _onAntiCheat ? "Anti-cheat check" : _onCanRun ? "Can I run it?" : _onFps ? "FPS check" : _step switch
         {
             Step.Game => "Pick a game",
             Step.Goal => "Pick a goal",
@@ -1350,7 +1597,10 @@ public partial class MainWindow : Window
     private bool? _tall;
     private readonly Dictionary<FrameworkElement, Thickness> _sidebarMargins = new();
 
-    /// <summary>A window on a vertical monitor starts tall and uses most of the screen height.</summary>
+    /// <summary>
+    /// Sensei always opens on the main (primary) monitor, in the middle of it. On a vertical monitor the window
+    /// starts tall and uses most of the screen height. (SystemParameters.WorkArea is the primary monitor.)
+    /// </summary>
     private void FitToScreen()
     {
         var area = SystemParameters.WorkArea;
@@ -1358,10 +1608,14 @@ public partial class MainWindow : Window
         {
             Width = Math.Max(MinWidth, area.Width * 0.96);
             Height = Math.Max(MinHeight, area.Height * 0.9);
-            return;
         }
-        if (Width > area.Width) Width = Math.Max(MinWidth, area.Width * 0.96);
-        if (Height > area.Height) Height = Math.Max(MinHeight, area.Height * 0.92);
+        else
+        {
+            if (Width > area.Width) Width = Math.Max(MinWidth, area.Width * 0.96);
+            if (Height > area.Height) Height = Math.Max(MinHeight, area.Height * 0.92);
+        }
+        Left = area.Left + Math.Max(0, (area.Width - Width) / 2);
+        Top = area.Top + Math.Max(0, (area.Height - Height) / 2);
     }
 
     private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -1384,26 +1638,35 @@ public partial class MainWindow : Window
 
         SidebarDock.Children.Clear();
         SidebarWrap.Children.Clear();
-        foreach (var p in parts)
+        SidebarRight.Children.Clear();
+        SidebarWrap.Children.Add(SidebarRight);
+        if (tall)
         {
-            if (tall)
-            {
-                p.Margin = new Thickness(0, 0, 28, 8);
-                SidebarWrap.Children.Add(p);
-            }
-            else
+            // Left: name, Online and gear. Right: tabs, then the path, then the version.
+            Place(LogoBlock, SidebarWrap, new Thickness(0, 0, 28, 0));
+            Place(TabList, SidebarRight, new Thickness(0, 0, 0, 6));
+            Place(PathList, SidebarRight, new Thickness(0, 0, 0, 4));
+            Place(SidebarFooter, SidebarRight, new Thickness(2, 0, 0, 0));
+        }
+        else
+        {
+            foreach (var p in parts)
             {
                 p.Margin = _sidebarMargins[p];
+                p.VerticalAlignment = VerticalAlignment.Stretch;
+                p.HorizontalAlignment = HorizontalAlignment.Stretch;
                 SidebarDock.Children.Add(p);
             }
         }
+        FooterNote.Visibility = tall ? Visibility.Collapsed : Visibility.Visible;
+        PathLabel.VerticalAlignment = tall ? VerticalAlignment.Center : VerticalAlignment.Top;
+        PathLabel.Margin = tall ? new Thickness(0, 0, 12, 6) : new Thickness(0, 0, 0, 10);
         SidebarWrap.Visibility = tall ? Visibility.Visible : Visibility.Collapsed;
         SidebarDock.Visibility = tall ? Visibility.Collapsed : Visibility.Visible;
         TabList.Orientation = PathList.Orientation = tall ? Orientation.Horizontal : Orientation.Vertical;
-        foreach (var tab in new[] { PlanTab, CanRunTab, AntiCheatTab }) tab.Margin = tall ? new Thickness(0, 0, 6, 6) : new Thickness(0, 0, 0, 6);
+        foreach (var tab in new[] { PlanTab, CanRunTab, AntiCheatTab, FpsTab }) tab.Margin = tall ? new Thickness(0, 0, 6, 6) : new Thickness(0, 0, 0, 6);
         foreach (var step in new[] { Step1, Step2, Step3, Step4 }) step.Margin = tall ? new Thickness(0, 0, 6, 6) : new Thickness(0, 0, 0, 6);
-        SidebarFooter.Width = tall ? 240 : double.NaN;
-        LogoBlock.Width = tall ? 220 : double.NaN;
+        LogoBlock.Width = tall ? 200 : double.NaN;
 
         Grid.SetRow(SidebarBorder, 0);
         Grid.SetRowSpan(SidebarBorder, tall ? 1 : 2);
@@ -1417,6 +1680,14 @@ public partial class MainWindow : Window
 
         PlanHeader.Visibility = tall ? Visibility.Collapsed : Visibility.Visible;
         PlanItems.ItemTemplate = (DataTemplate)FindResource(tall ? "PlanCardTemplate" : "PlanRowTemplate");
+    }
+
+    private static void Place(FrameworkElement part, Panel into, Thickness margin)
+    {
+        part.Margin = margin;
+        part.VerticalAlignment = VerticalAlignment.Top;
+        part.HorizontalAlignment = HorizontalAlignment.Left;
+        into.Children.Add(part);
     }
 
     // ---------- Theme (light / dark) ----------

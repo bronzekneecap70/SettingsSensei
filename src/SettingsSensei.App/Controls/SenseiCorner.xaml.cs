@@ -33,6 +33,11 @@ public partial class SenseiCorner : UserControl
     /// <summary>Keeps the bubble tail above Sensei's head when a costume adds pixels on his right side.</summary>
     private void PlaceTail() => Tail.Margin = new Thickness(0, -3, 52 + Sprite.RightExtra * Sprite.Scale, 0);
 
+    private int _version;
+
+    /// <summary>True when Sensei stands in his corner (not gone to the Can I run it? tab).</summary>
+    public bool IsIn => Root.Visibility == Visibility.Visible;
+
     private static bool Animate => SystemParameters.ClientAreaAnimation;
 
     /// <summary>Shows a new speech bubble. The pixel font writes it in capital letters.</summary>
@@ -73,6 +78,7 @@ public partial class SenseiCorner : UserControl
     /// <summary>Sensei falls through the floor (smooth, faster and faster). He stays away until he comes back.</summary>
     public async Task FallAsync()
     {
+        var version = ++_version;
         _bounce.Stop();
         Bob.Y = 0;
         if (Animate && Root.Visibility == Visibility.Visible)
@@ -86,6 +92,7 @@ public partial class SenseiCorner : UserControl
             Hop.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, fall);
             await done.Task;
         }
+        if (version != _version) return; // he was called back while falling
         Root.Visibility = Visibility.Hidden;
         Hop.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, null);
         Hop.Y = 0;
@@ -94,6 +101,7 @@ public partial class SenseiCorner : UserControl
     /// <summary>Sensei appears in his corner behind a puff of smoke.</summary>
     public async Task PuffInAsync()
     {
+        ++_version;
         Hop.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, null);
         Hop.Y = 0;
         Root.Opacity = 1;

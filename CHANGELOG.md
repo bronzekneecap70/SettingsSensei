@@ -3,6 +3,14 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
+## 1.5.0 (2026-12-01)
+
+- New: FPS check tab. Measure your real FPS before and after your changes: pick the game, click Start (Sensei opens Steam and Epic games), play 1 to 3 minutes, leave the game window and click Stop. Sensei shows the average FPS, the 1% low and the change in percent. He only listens to the Windows frame log (admin rights, with an explanation first). He never reads game memory and adds no overlay.
+- New: logs. Sensei writes one small log file per day (what he did and every error) and deletes it after 7 days. The log has no user name and no PC name, and it stays on your PC. Click the gear, then Open logs folder. Report a bug can add the last log lines when you select the box, and you can read them first.
+- Cleaner look: the name Settings Sensei fills the top left. Each page has one short line; point at the (i) mark next to the title for the details.
+- Layout fixes for a normal window, full screen and vertical monitors.
+- Sensei now always opens in the middle of your main monitor.
+
 ## 1.4.0 (2026-12-01)
 
 - New: the Settings menu. Click the gear next to Online (top left). Theme, Holiday costumes, Check for updates, Suggest a feature, Suggest a game and Report a bug are now in this menu. The sidebar shows only the tabs and Your path.

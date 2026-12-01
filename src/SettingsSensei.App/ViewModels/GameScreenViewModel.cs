@@ -26,6 +26,9 @@ public sealed class GameScreenViewModel : ObservableObject
 
     public bool CanContinue => Selected is not null;
 
+    /// <summary>Every game found on this PC (not filtered by the search box).</summary>
+    public IReadOnlyList<InstalledGame> All => _all;
+
     public int SupportedCount => _all.Count(g => g.IsSupported);
 
     public string Summary => _all.Count == 0
