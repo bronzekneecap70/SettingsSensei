@@ -3,6 +3,11 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
+## 1.3.0 (2026-11-30)
+
+- New: Game update watch. After you click Apply, Sensei remembers the lines he changed (on this PC only). Each time he starts, he reads those settings files again. When a game update, cloud saves or a change in the game menu gave a line another value, Sensei tells you, and the game shows a red Settings changed badge in Pick a game.
+- Game update watch: Apply again changes the lines back with the normal Apply rules (the game must be closed, Sensei lists every change, and he saves a backup first). Not now hides the notice until Sensei starts again. Stop watching this game makes Sensei forget it. After Restore backup, Sensei also forgets the game.
+
 ## 1.2.0 (2026-11-30)
 
 - New: light mode. Click Theme (top left) to choose Same as Windows, Dark or Light. Same as Windows is the start setting: Sensei follows the Windows light or dark setting for apps. He only reads that setting; he never changes it.

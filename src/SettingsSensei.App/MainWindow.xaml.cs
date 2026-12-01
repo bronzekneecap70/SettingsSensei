@@ -103,6 +103,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) =>
         {
             await ScanHardwareAsync();
+            await CheckWatchedGamesAsync(sayIt: true);
             await QuietUpdateCheckAsync();
         };
     }
@@ -414,6 +415,11 @@ public partial class MainWindow : Window
         {
             var backup = GameConfigService.Apply(_configPath, config, GameSettingsAdapter.Changes(selected));
             _fileValues = GameConfigService.Read(_configPath, config);
+            if (_gameData is { } applied)
+                GameWatch.Remember(applied.Id, game, _configPath, selected
+                    .Where(r => r.ApplyValues is { Count: > 0 })
+                    .Select(r => new AppliedLine(r.Setting, r.Suggested, new Dictionary<string, string>(r.ApplyValues!))));
+            _ = CheckWatchedGamesAsync(sayIt: false);
             ShowPlan();
             Say($"Sensei made {selected.Count} change{(selected.Count == 1 ? "" : "s")}. A backup is saved. Start the game and feel the difference.");
             SenseiDialog.Show(this, "Changes applied.",
@@ -450,6 +456,8 @@ public partial class MainWindow : Window
         {
             GameConfigService.Restore(_configPath, backup);
             _fileValues = GameConfigService.Read(_configPath, config);
+            if (_gameData is { } restored) GameWatch.Forget(restored.Id); // the old file is back on purpose
+            _ = CheckWatchedGamesAsync(sayIt: false);
             ShowPlan();
             Say("The old settings are back, young one. Nothing is lost.");
             SenseiDialog.Show(this, "Backup restored.",
@@ -461,6 +469,90 @@ public partial class MainWindow : Window
         {
             SenseiDialog.Show(this, "Sensei could not restore the file.", ex.Message);
         }
+    }
+
+    // ---------- Game update watch (reads only; writes only after "Apply again" with the normal Apply rules) ----------
+
+    /// <summary>Reads the watched settings files again and shows the notices and badges.</summary>
+    private async Task CheckWatchedGamesAsync(bool sayIt)
+    {
+        IReadOnlyList<WatchAlert> alerts;
+        try { alerts = await Task.Run(GameWatch.Check); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }
+        WatchList.ItemsSource = alerts;
+        _games.Refresh(); // redraws the "Settings changed" badges
+        if (!sayIt || alerts.Count == 0) return;
+        Say(alerts.Count == 1
+            ? $"Sensei sees that {alerts[0].Game.GameName} forgot {alerts[0].Changed.Count} of your settings. A game update can do this. Look in Pick a game, young one."
+            : $"Sensei sees changed settings in {alerts.Count} games. A game update can do this. Look in Pick a game, young one.");
+    }
+
+    private void WatchApplyAgain_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: WatchAlert alert }) return;
+        var watched = alert.Game;
+        var game = watched.GameName;
+        if (GameConfigService.LoadData(watched.GameId)?.Config is not { } config || !File.Exists(watched.FilePath))
+        {
+            SenseiDialog.Show(this, "Sensei cannot find the file.",
+                $"Sensei did not find the {game} settings file. Start the game once, close it, then start Sensei again.");
+            return;
+        }
+        if (GameConfigService.IsRunning(config))
+        {
+            SenseiDialog.Show(this, $"Close {game} first.",
+                $"{game} is running. A running game can overwrite its settings file. Close it, then click Apply again.");
+            return;
+        }
+
+        var lines = alert.Changed;
+        var list = string.Join("\n", lines.Select(l => $"• {l.Setting} → {l.Value}"));
+        var count = $"{lines.Count} change{(lines.Count == 1 ? "" : "s")}";
+        if (!SenseiDialog.Show(this, $"Apply {count} again in {game}?",
+                $"Sensei will change only these lines in {Path.GetFileName(watched.FilePath)}:\n\n{list}\n\n" +
+                "Sensei saves a backup first. You can put it back with Restore backup on the game plan.",
+                $"Apply {count}", "Cancel"))
+            return;
+
+        try
+        {
+            var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var line in lines)
+                foreach (var (k, v) in line.FileValues) values[k] = v;
+            var backup = GameConfigService.Apply(watched.FilePath, config, values);
+            GameWatch.Remember(watched.GameId, game, watched.FilePath, lines);
+            if (string.Equals(_configPath, watched.FilePath, StringComparison.OrdinalIgnoreCase))
+            {
+                _fileValues = GameConfigService.Read(watched.FilePath, config);
+                ShowPlan();
+            }
+            _ = CheckWatchedGamesAsync(sayIt: false);
+            Say($"Your {game} settings are back, young one. A backup is saved.");
+            SenseiDialog.Show(this, "Changes applied again.",
+                $"Sensei changed {count.Replace("change", "setting")} in {game}:\n\n{list}\n\n" +
+                $"Backup saved: {Path.GetFileName(backup)}\nTo undo, open the game plan of {game} and click Restore backup." +
+                (config.Cloud is { } cloud ? $"\n\n{cloud} can put an older file back. If a change does not stay, change it in the game." : ""));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SenseiDialog.Show(this, "Sensei could not change the file.", $"{ex.Message}\n\nYour settings file was not changed.");
+        }
+    }
+
+    private void WatchNotNow_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: WatchAlert alert }) return;
+        GameWatch.Snooze(alert.Game.GameId);
+        _ = CheckWatchedGamesAsync(sayIt: false);
+        Say("Patience is also a skill. Sensei asks again next time he starts.");
+    }
+
+    private void WatchStop_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: WatchAlert alert }) return;
+        GameWatch.Forget(alert.Game.GameId);
+        _ = CheckWatchedGamesAsync(sayIt: false);
+        Say($"Sensei stops watching {alert.Game.GameName}. Your next Apply starts the watch again.");
     }
 
     private void Back_Click(object sender, RoutedEventArgs e)

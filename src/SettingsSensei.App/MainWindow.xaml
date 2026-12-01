@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:SettingsSensei.App.Controls"
+        xmlns:svc="clr-namespace:SettingsSensei.App.Services"
         xmlns:plan="clr-namespace:SettingsSensei.Core.Plan;assembly=SettingsSensei.Core"
         Title="Settings Sensei"
         Width="1400" Height="860" MinWidth="720" MinHeight="640"
@@ -11,6 +12,7 @@
         FontFamily="{StaticResource UiFont}">
 
     <Window.Resources>
+        <svc:ChangedBadgeConverter x:Key="ChangedBadge"/>
         <!-- Goal card: a radio button that looks like a card -->
         <Style x:Key="GoalCard" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
@@ -487,6 +489,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0" Text="Pick a game" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
@@ -503,7 +506,31 @@
                     <TextBlock Grid.Column="1" Text="{Binding Summary}" Foreground="{DynamicResource MutedBrush}" FontSize="12"
                                VerticalAlignment="Center" Margin="16,0,0,0" TextWrapping="Wrap" MaxWidth="320"/>
                 </Grid>
-                <ListBox x:Name="GameList" Grid.Row="3" Background="Transparent" BorderThickness="0"
+                <!-- Game update watch: games whose applied settings changed (only after an Apply; read only until "Apply again") -->
+                <ItemsControl x:Name="WatchList" Grid.Row="3" Margin="0,0,0,8">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource GoldTagBrush}" BorderBrush="{DynamicResource GoldBrush}" BorderThickness="1"
+                                    CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}" TextWrapping="Wrap" Margin="0,0,0,4">
+                                        <Run Text="&#x26A0;" FontFamily="Segoe UI Emoji"/><Run Text="  "/><Run Text="{Binding Title, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                                    <WrapPanel Margin="0,8,0,0">
+                                        <Button Style="{StaticResource PrimaryButton}" Content="Apply again" Tag="{Binding}" Click="WatchApplyAgain_Click" Margin="0,4,8,0"
+                                                ToolTip="Sensei shows every change first. The game must be closed, and Sensei saves a backup before he writes."/>
+                                        <Button Style="{StaticResource GhostButton}" Content="Not now" Tag="{Binding}" Click="WatchNotNow_Click" Margin="0,4,8,0"
+                                                ToolTip="Hide this notice until Sensei starts again."/>
+                                        <Button Style="{StaticResource GhostButton}" Content="Stop watching this game" Tag="{Binding}" Click="WatchStop_Click" Margin="0,4,8,0"
+                                                ToolTip="Sensei forgets what he applied to this game. Your next Apply starts the watch again."/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ListBox x:Name="GameList" Grid.Row="4" Background="Transparent" BorderThickness="0"
                          ItemsSource="{Binding Visible}" SelectedItem="{Binding Selected}"
                          ItemContainerStyle="{StaticResource CardListItem}"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -519,9 +546,17 @@
                                     <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{Binding LauncherName}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
-                                <Border x:Name="Badge" Grid.Column="1" CornerRadius="10" Padding="10,3" VerticalAlignment="Center" Background="{DynamicResource GoldTagBrush}">
-                                    <TextBlock x:Name="BadgeText" Text="General tips" FontSize="11" Foreground="{DynamicResource GoldBrush}"/>
-                                </Border>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border CornerRadius="10" Padding="10,3" Margin="0,0,6,0" Background="{DynamicResource RedTagBrush}"
+                                            Visibility="{Binding Known.Id, Converter={StaticResource ChangedBadge}}"
+                                            ToolTip="Some settings that Sensei applied have other values now. A game update, cloud saves or a change in the game menu can do this. See the notice above the list."
+                                            ToolTipService.InitialShowDelay="250">
+                                        <TextBlock Text="Settings changed" FontSize="11" Foreground="{DynamicResource RedBrush}"/>
+                                    </Border>
+                                    <Border x:Name="Badge" CornerRadius="10" Padding="10,3" Background="{DynamicResource GoldTagBrush}">
+                                        <TextBlock x:Name="BadgeText" Text="General tips" FontSize="11" Foreground="{DynamicResource GoldBrush}"/>
+                                    </Border>
+                                </StackPanel>
                             </Grid>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding IsSupported}" Value="True">

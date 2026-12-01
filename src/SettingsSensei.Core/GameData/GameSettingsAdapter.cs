@@ -164,7 +164,8 @@ public static class GameSettingsAdapter
         return "Custom (" + string.Join(", ", keys.Where(fileValues.ContainsKey).Select(k => fileValues[k])) + ")";
     }
 
-    private static bool SameValue(string have, string want) =>
+    /// <summary>The file value and the wanted value are the same (no case, no spaces, same number).</summary>
+    public static bool SameValue(string have, string want) =>
         string.Equals(have.Trim(), want.Trim(), StringComparison.OrdinalIgnoreCase)
         || (double.TryParse(have, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var a)
             && double.TryParse(want, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var b)
