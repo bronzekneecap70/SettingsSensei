@@ -12,6 +12,7 @@
 // Cowboy Cooling (sister program) uses the same relay under /cc/:
 //   GET  /cc/data/<path>.json                     -> temperature data files (read from its code repository)
 //   POST /cc/report, /cc/idea                     -> a bug report or a feature request becomes a private GitHub issue
+//   GET  /cc/version, /cc/download, /cc/releases  -> newest Cowboy Cooling release (self-update), read from CC_DATA_REPO
 //
 // Other Pixel Posse programs use one shared route each:
 //   POST /app/<name>/report, /app/<name>/idea     -> an issue in the private inbox "<owner>/<name>-inbox"
@@ -55,6 +56,12 @@ export default {
       if (request.method === "GET" && url.pathname === "/download") return await download(env);
       if (request.method === "GET" && url.pathname === "/releases") return Response.redirect(`https://github.com/${codeRepo(env)}/releases/latest`, 302);
       if (request.method === "GET" && url.pathname.startsWith("/cc/data/")) return await ccData(url, env, ctx);
+      if (request.method === "GET" && url.pathname === "/cc/version") return await ccVersion(env, ctx);
+      if (request.method === "GET" && url.pathname === "/cc/download") return await ccDownload(env);
+      if (request.method === "GET" && url.pathname === "/cc/releases") {
+        if (!env.CC_DATA_REPO) return text("Not found.", 404);
+        return Response.redirect(`https://github.com/${env.CC_DATA_REPO}/releases/latest`, 302);
+      }
       if (request.method === "POST" && url.pathname === "/cc/report") return await ccPost(request, env, "report");
       if (request.method === "POST" && url.pathname === "/cc/idea") return await ccPost(request, env, "idea");
       const app = url.pathname.match(APP_ROUTE);
@@ -157,6 +164,51 @@ async function version(env, ctx) {
 async function download(env) {
   const release = await latestRelease(env);
   const exe = release && (release.assets || []).find(a => a.name === EXE_NAME);
+  if (!exe || typeof exe.browser_download_url !== "string") return text("No download yet.", 404);
+  return Response.redirect(exe.browser_download_url, 302);
+}
+
+// ---------- Cowboy Cooling program updates ----------
+
+const CC_EXE_NAME = "CowboyCooling.exe";
+
+async function ccLatestRelease(env) {
+  if (!env.CC_DATA_REPO) return null;
+  const answer = await fetch(`https://api.github.com/repos/${env.CC_DATA_REPO}/releases/latest`, {
+    headers: github(env, "application/vnd.github+json"),
+  });
+  return answer.ok ? await answer.json() : null;
+}
+
+async function ccVersion(env, ctx) {
+  const cache = caches.default;
+  const key = new Request("https://relay.cache/cc/version");
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  const release = await ccLatestRelease(env);
+  if (!release || typeof release.tag_name !== "string") return text("No release yet.", 404);
+  const exe = (release.assets || []).find(a => a.name === CC_EXE_NAME);
+  let digest = exe && typeof exe.digest === "string" && exe.digest.startsWith("sha256:") ? exe.digest.slice(7) : null;
+  if (!digest) {
+    const file = (release.assets || []).find(a => a.name === CC_EXE_NAME + ".sha256");
+    if (file && typeof file.browser_download_url === "string") {
+      const answer = await fetch(file.browser_download_url);
+      const match = answer.ok ? (await answer.text()).toLowerCase().match(/[0-9a-f]{64}/) : null;
+      digest = match ? match[0] : null;
+    }
+  }
+  const body = JSON.stringify({ version: release.tag_name.replace(/^v/, ""), sha256: digest, size: exe ? exe.size : null });
+  const response = new Response(body, {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${VERSION_CACHE_SECONDS}` },
+  });
+  ctx.waitUntil(cache.put(key, response.clone()));
+  return response;
+}
+
+async function ccDownload(env) {
+  const release = await ccLatestRelease(env);
+  const exe = release && (release.assets || []).find(a => a.name === CC_EXE_NAME);
   if (!exe || typeof exe.browser_download_url !== "string") return text("No download yet.", 404);
   return Response.redirect(exe.browser_download_url, 302);
 }

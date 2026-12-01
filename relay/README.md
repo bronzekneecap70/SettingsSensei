@@ -9,6 +9,7 @@ The program never talks to the owner's accounts directly, so nothing in the prog
 | `POST /report` | Makes an issue in the private inbox repository from a bug report. |
 | `POST /suggest` | Makes an issue in the private inbox repository from a game suggestion. |
 | `POST /idea` | Makes an issue in the private inbox repository from a feature idea. |
+| `GET /cc/version`, `GET /cc/download`, `GET /cc/releases` | Cowboy Cooling self-update: the newest release of `CC_DATA_REPO` (version, SHA-256, download). |
 | `POST /app/<name>/report`, `POST /app/<name>/idea` | Other Pixel Posse programs: makes an issue in the private repository `<owner>/<name>-inbox`. |
 
 Reports, suggestions and ideas go only to a repository that GitHub says is **private**. If the inbox is
