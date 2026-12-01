@@ -391,22 +391,22 @@
                     <RadioButton x:Name="PlanTab" Style="{StaticResource TabButton}" GroupName="Tabs" IsChecked="True"
                                  Margin="0,0,0,6" Checked="Tab_Checked"
                                  ToolTip="Sensei checks your hardware and makes a settings plan for one game.">
-                        <TextBlock Text="&#x1F3AE;  Game plan" TextWrapping="Wrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        <TextBlock Text="&#x1F3AE;  Game Plan" TextWrapping="Wrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                     </RadioButton>
                     <RadioButton x:Name="CanRunTab" Style="{StaticResource TabButton}" GroupName="Tabs"
                                  Margin="0,0,0,6" Checked="Tab_Checked"
                                  ToolTip="Check how well your PC runs a game before you buy it. An estimate, not a promise.">
-                        <TextBlock Text="&#x1F50E;  Can I run it?" TextWrapping="Wrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        <TextBlock Text="&#x1F50E;  Can I Run It?" TextWrapping="Wrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                     </RadioButton>
                     <RadioButton x:Name="AntiCheatTab" Style="{StaticResource TabButton}" GroupName="Tabs"
                                  Margin="0,0,0,6" Checked="Tab_Checked"
                                  ToolTip="Sensei checks if Windows meets the security requirements of anti-cheats. Report only.">
-                        <TextBlock Text="&#x1F6E1;  Anti-cheat check" TextWrapping="Wrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        <TextBlock Text="&#x1F6E1;  Anti-Cheat Check" TextWrapping="Wrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                     </RadioButton>
                     <RadioButton x:Name="FpsTab" Style="{StaticResource TabButton}" GroupName="Tabs"
                                  Checked="Tab_Checked"
                                  ToolTip="Measure your real FPS in a game before and after your changes. Sensei only listens to the Windows frame log.">
-                        <TextBlock Text="&#x23F1;  FPS check" TextWrapping="Wrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        <TextBlock Text="&#x23F1;  FPS Check" TextWrapping="Wrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                     </RadioButton>
                 </StackPanel>
 
@@ -415,19 +415,19 @@
 
                     <Border x:Name="Step1" Tag="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{DynamicResource AccentBrush}"
                             Background="Transparent" MouseLeftButtonUp="Step_Click">
-                        <TextBlock x:Name="StepText1" FontSize="14" Text="1   Your hardware"/>
+                        <TextBlock x:Name="StepText1" FontSize="14" Text="1   Your Hardware"/>
                     </Border>
                     <Border x:Name="Step2" Tag="2" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{DynamicResource AccentBrush}"
                             Background="Transparent" MouseLeftButtonUp="Step_Click">
-                        <TextBlock x:Name="StepText2" FontSize="14" Text="2   Pick a game"/>
+                        <TextBlock x:Name="StepText2" FontSize="14" Text="2   Pick a Game"/>
                     </Border>
                     <Border x:Name="Step3" Tag="3" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{DynamicResource AccentBrush}"
                             Background="Transparent" MouseLeftButtonUp="Step_Click">
-                        <TextBlock x:Name="StepText3" FontSize="14" Text="3   Pick a goal"/>
+                        <TextBlock x:Name="StepText3" FontSize="14" Text="3   Pick a Goal"/>
                     </Border>
                     <Border x:Name="Step4" Tag="4" CornerRadius="6" Padding="12,10" Margin="0,0,0,6" BorderBrush="{DynamicResource AccentBrush}"
                             Background="Transparent" MouseLeftButtonUp="Step_Click">
-                        <TextBlock x:Name="StepText4" FontSize="14" Text="4   Your game plan"/>
+                        <TextBlock x:Name="StepText4" FontSize="14" Text="4   Your Game Plan"/>
                     </Border>
                 </StackPanel>
 
@@ -457,7 +457,7 @@
             <ScrollViewer x:Name="HardwarePanel" Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="32,24,16,8">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
-                        <TextBlock Text="Your hardware" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="Your Hardware" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <ContentControl Style="{StaticResource InfoMark}" Margin="10,6,0,0"
                                         ToolTip="Sensei reads your parts from Windows. Nothing is changed and nothing is sent. Is a line wrong or missing? Click Change and select the correct part. Sensei remembers your choice."/>
                     </StackPanel>
@@ -555,7 +555,7 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,8,0,2">
-                    <TextBlock Text="Pick a game" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="Pick a Game" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <ContentControl Style="{StaticResource InfoMark}" Margin="10,6,0,0"
                                     ToolTip="These are the games installed on this PC (Steam, Epic, Battle.net, Riot, EA, Ubisoft and more). Games with full support get exact advice and Apply. Other games get general tips."/>
                 </StackPanel>
@@ -639,7 +639,7 @@
             <!-- ================= Step 3: Pick a goal ================= -->
             <ScrollViewer x:Name="GoalPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                 <StackPanel>
-                    <TextBlock Text="Pick a goal" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                    <TextBlock Text="Pick a Goal" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
                     <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,16">
                         <Run Text="What do you want from "/><Run Text="{Binding GameName, Mode=OneWay}"/><Run Text="? The goal decides every suggestion."/>
                     </TextBlock>
@@ -747,7 +747,7 @@
             <!-- ================= Step 4: Your game plan ================= -->
             <ScrollViewer x:Name="PlanPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                 <StackPanel>
-                    <TextBlock Text="Your game plan" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                    <TextBlock Text="Your Game Plan" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,2"/>
                     <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource AccentBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8"/>
 
                     <!-- Notice for games whose files Sensei will not change, with the reason -->
@@ -853,7 +853,7 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,8,0,2">
-                    <TextBlock Text="Can I run it?" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="Can I Run It?" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <ContentControl Style="{StaticResource InfoMark}" Margin="10,6,0,0" ToolTip="{Binding IntroDetails}"/>
                 </StackPanel>
                 <TextBlock Grid.Row="1" Text="{Binding Intro}" FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
@@ -861,12 +861,12 @@
                 <!-- Sub-tabs: this PC, or another PC -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
                     <RadioButton Style="{StaticResource TabButton}" GroupName="CanRunHardware" Margin="0,0,8,0" Padding="14,6"
-                                 IsChecked="{Binding UseThisPc}" ToolTip="Use the hardware from step 1 of Game plan (this PC).">
-                        <TextBlock Text="&#x1F5A5;  Detected hardware" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                                 IsChecked="{Binding UseThisPc}" ToolTip="Use the hardware from step 1 of Game Plan (this PC).">
+                        <TextBlock Text="&#x1F5A5;  Detected Hardware" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                     </RadioButton>
                     <RadioButton Style="{StaticResource TabButton}" GroupName="CanRunHardware" Padding="14,6"
                                  IsChecked="{Binding UseOtherPc}" ToolTip="Check for a different PC: pick its parts. Saving is optional.">
-                        <TextBlock Text="&#x1F527;  Change detected hardware" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        <TextBlock Text="&#x1F527;  Change Detected Hardware" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                     </RadioButton>
                 </StackPanel>
 
@@ -1081,7 +1081,7 @@
             <ScrollViewer x:Name="AntiCheatPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
-                        <TextBlock Text="Anti-cheat check" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="Anti-Cheat Check" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <ContentControl Style="{StaticResource InfoMark}" Margin="10,6,0,0" ToolTip="{Binding IntroDetails}"/>
                     </StackPanel>
                     <TextBlock Text="{Binding Intro}" FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
@@ -1202,7 +1202,7 @@
             <ScrollViewer x:Name="FpsPanel" Grid.Row="0" Padding="32,24,16,8" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
-                        <TextBlock Text="FPS check" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="FPS Check" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <ContentControl Style="{StaticResource InfoMark}" Margin="10,6,0,0"
                                         ToolTip="Sensei listens to the Windows frame log, the same log that FPS tools use. He never reads game memory, adds no overlay, and sends nothing. Windows lets only an admin read this log, so Sensei explains this first and then Windows asks you. Some Vulkan or OpenGL games do not write to this log."/>
                     </StackPanel>

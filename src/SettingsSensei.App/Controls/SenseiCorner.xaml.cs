@@ -33,6 +33,29 @@ public partial class SenseiCorner : UserControl
     /// <summary>Keeps the bubble tail above Sensei's head when a costume adds pixels on his right side.</summary>
     private void PlaceTail() => Tail.Margin = new Thickness(0, -3, 52 + Sprite.RightExtra * Sprite.Scale, 0);
 
+    /// <summary>
+    /// Family rule: the full-body mascot is about 1/4 of the window's inner height, never under 180 px and never over
+    /// 300 px, at a whole pixel scale (so the pixels stay sharp).
+    /// </summary>
+    public static double ScaleFor(double windowHeight, int rows = SenseiArtRows)
+    {
+        var target = Math.Clamp(windowHeight / 4, 180, 300);
+        var scale = Math.Floor(target / rows);
+        if (scale * rows < 180) scale = Math.Ceiling(180.0 / rows);
+        if (scale * rows > 300) scale = Math.Floor(300.0 / rows);
+        return Math.Max(1, scale);
+    }
+
+    private const int SenseiArtRows = 42; // SenseiArt.Rows.Length
+
+    public void FitTo(double windowHeight)
+    {
+        var scale = ScaleFor(windowHeight, Art.SenseiArt.Rows.Length);
+        if (scale == Sprite.Scale) return;
+        Sprite.Scale = scale;
+        PlaceTail();
+    }
+
     private int _version;
 
     /// <summary>True when Sensei stands in his corner (not gone to the Can I run it? tab).</summary>

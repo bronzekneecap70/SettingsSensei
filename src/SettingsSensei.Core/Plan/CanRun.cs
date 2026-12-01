@@ -57,7 +57,7 @@ public static class CanRun
         var verdict = RunVerdict.Unknown;
         var middle = goals.First(g => g.Goal == Goal.Middle);
         if (input.Gpu is null)
-            lines.Add("Sensei does not know your graphics card, so he cannot estimate FPS. Check it on the Your hardware page.");
+            lines.Add("Sensei does not know your graphics card, so he cannot estimate FPS. Check it on the Your Hardware page.");
         else if (middle.EstimatedFps is { } fps)
             verdict = middle.Reached ? RunVerdict.RunsWell : fps >= 60 ? RunVerdict.Good : fps >= 30 ? RunVerdict.Playable : RunVerdict.TooWeak;
 

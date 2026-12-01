@@ -3,6 +3,11 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
+## 1.5.2 (2026-12-01)
+
+- Tab, step and page names now use title case: Game Plan, Can I Run It?, Anti-Cheat Check, FPS Check, Your Hardware, Pick a Game, Pick a Goal and Your Game Plan.
+- Master RAMen's size now follows the window: about a quarter of the window height (180 to 300 pixels), always with sharp pixels.
+
 ## 1.5.1 (2026-12-01)
 
 - Fix: after Update now, the old Sensei window closes by itself. The new version also closes an old version that is still open, and says that the update is installed.
