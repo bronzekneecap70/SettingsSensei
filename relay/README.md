@@ -33,6 +33,9 @@ It accepts at most 5 messages per minute from one address.
    - `GITHUB_TOKEN`: the token from step 2.
    - `GITHUB_REPO`: `<your GitHub user name>/settings-sensei` (game data is read from here).
    - `ISSUE_REPO`: `<your GitHub user name>/settings-sensei-inbox` (must be private).
+   - Optional, for Cowboy Cooling: `CC_DATA_REPO` = `<your GitHub user name>/cowboy-cooling` and
+     `CC_ISSUE_REPO` = `<your GitHub user name>/cowboy-cooling-inbox` (must be private). The token then also needs
+     Contents read on cowboy-cooling and Issues read/write on cowboy-cooling-inbox.
 5. **Check.** Open the relay address in a browser: it says "Settings Sensei relay".
    Open `<address>/data/manifest.json`: it shows the data version.
 6. Give the relay address to Claude. It goes into `src/SettingsSensei.App/Services/Relay.cs` (`BaseUrl`).
