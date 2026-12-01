@@ -9,10 +9,17 @@
 //   GET  /download                                -> redirect to the newest SettingsSensei.exe (for self-update)
 //   GET  /releases                                -> redirect to the newest Release page (manual download)
 //
+// Cowboy Cooling (sister program) uses the same relay under /cc/:
+//   GET  /cc/data/<path>.json                     -> temperature data files (read from its code repository)
+//   POST /cc/report, /cc/idea                     -> a bug report or a feature request becomes a private GitHub issue
+//
 // Secrets (set in the Cloudflare dashboard, never in this file):
 //   GITHUB_TOKEN  fine-grained token: Contents read on the code repository, Issues read/write on the inbox
 //   GITHUB_REPO   "owner/name" of the code repository (game data is read from its data/ folder)
 //   ISSUE_REPO    "owner/name" of a PRIVATE inbox repository for reports, suggestions and ideas
+//   CC_DATA_REPO  "owner/name" of the Cowboy Cooling code repository (temperature data in its data/ folder)
+//   CC_ISSUE_REPO "owner/name" of a PRIVATE inbox repository for Cowboy Cooling reports and requests
+//   (The token also needs Contents read on CC_DATA_REPO and Issues read/write on CC_ISSUE_REPO.)
 //
 // Reports go only to a repository that GitHub says is private. If the inbox is not private (or not set and
 // the code repository is public), the relay refuses the message, so friends' reports never become public.
@@ -29,7 +36,7 @@ const PER_MINUTE = 5;         // posts per address per minute (per relay instanc
 
 const recent = new Map();     // address -> [times]; memory only, never stored
 const INBOX_CHECK_MS = 10 * 60_000;
-let inboxCheck = { repo: "", ok: false, at: 0 };  // memory only
+const inboxChecks = new Map();  // repo -> { ok, at }; memory only
 
 export default {
   async fetch(request, env, ctx) {
@@ -42,6 +49,9 @@ export default {
       if (request.method === "GET" && url.pathname === "/version") return await version(env, ctx);
       if (request.method === "GET" && url.pathname === "/download") return await download(env);
       if (request.method === "GET" && url.pathname === "/releases") return Response.redirect(`https://github.com/${codeRepo(env)}/releases/latest`, 302);
+      if (request.method === "GET" && url.pathname.startsWith("/cc/data/")) return await ccData(url, env, ctx);
+      if (request.method === "POST" && url.pathname === "/cc/report") return await ccPost(request, env, "report");
+      if (request.method === "POST" && url.pathname === "/cc/idea") return await ccPost(request, env, "idea");
       if (request.method === "GET" && url.pathname === "/") return text("Settings Sensei relay. Nothing to see here.", 200);
       return text("Not found.", 404);
     } catch {
@@ -183,7 +193,7 @@ async function post(request, env, kind) {
     content = "```text\n" + idea.replace(/```/g, "'''") + "\n```\nSensei version: " + (version || "unknown");
   }
 
-  const repo = await privateInbox(env);
+  const repo = await privateInbox(env, env.ISSUE_REPO || env.GITHUB_REPO);
   if (!repo) return text("Sensei's mailbox is closed. Try again later.", 503);
 
   const created = await fetch(`https://api.github.com/repos/${repo}/issues`, {
@@ -200,19 +210,74 @@ function github(env, accept) {
 }
 
 // The inbox repository, but only when GitHub says it is private. Checked again every 10 minutes.
-async function privateInbox(env) {
-  const repo = env.ISSUE_REPO || env.GITHUB_REPO;
+async function privateInbox(env, repo) {
   if (!repo) return null;
   const now = Date.now();
-  if (inboxCheck.repo === repo && now - inboxCheck.at < INBOX_CHECK_MS) return inboxCheck.ok ? repo : null;
+  const check = inboxChecks.get(repo);
+  if (check && now - check.at < INBOX_CHECK_MS) return check.ok ? repo : null;
   let ok = false;
   const answer = await fetch(`https://api.github.com/repos/${repo}`, { headers: github(env, "application/vnd.github+json") });
   if (answer.ok) {
     const info = await answer.json();
     ok = info.private === true;
   }
-  inboxCheck = { repo, ok, at: now };
+  inboxChecks.set(repo, { ok, at: now });
   return ok ? repo : null;
+}
+
+// ---------- Cowboy Cooling ----------
+
+const CC_DATA_PATH = /^(manifest|temps\/general|temps\/parts\/[a-z0-9-]+)\.json$/;
+
+async function ccData(url, env, ctx) {
+  const path = url.pathname.slice("/cc/data/".length);
+  if (!env.CC_DATA_REPO || !CC_DATA_PATH.test(path)) return text("Not found.", 404);
+
+  const cache = caches.default;
+  const key = new Request(`https://relay.cache/cc/data/${path}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  const upstream = await fetch(`https://api.github.com/repos/${env.CC_DATA_REPO}/contents/data/${path}?ref=main`, {
+    headers: github(env, "application/vnd.github.raw+json"),
+  });
+  if (upstream.status === 404) return text("Not found.", 404);
+  if (!upstream.ok) return text("The data store did not answer. Try again later.", 502);
+
+  const response = new Response(await upstream.arrayBuffer(), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${DATA_CACHE_SECONDS}` },
+  });
+  ctx.waitUntil(cache.put(key, response.clone()));
+  return response;
+}
+
+async function ccPost(request, env, kind) {
+  if (request.headers.get("X-Cowboy-Cooling") !== "1") return text("Not found.", 404);
+  if (tooMany(request.headers.get("CF-Connecting-IP") || "")) return text("Too many messages. Wait a minute.", 429);
+
+  const length = Number(request.headers.get("Content-Length") || "0");
+  if (length > MAX_REPORT * 4) return text("Too long.", 413);
+
+  let body;
+  try { body = await request.json(); } catch { return text("Bad request.", 400); }
+
+  const name = oneLine(clean(body.title, MAX_NAME));
+  const message = clean(body.text, MAX_REPORT);
+  if (name.length < 3 || message.length < 10) return text("Bad request.", 400);
+  const version = oneLine(clean(body.version, 20));
+  const title = `${kind === "report" ? "Bug report" : "Feature request"}: ${name}`;
+  const content = "```text\n" + message.replace(/```/g, "'''") + "\n```\nCowboy Cooling version: " + (version || "unknown");
+
+  const repo = await privateInbox(env, env.CC_ISSUE_REPO);
+  if (!repo) return text("The mailbox is closed. Try again later.", 503);
+
+  const created = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+    method: "POST",
+    headers: { ...github(env, "application/vnd.github+json"), "Content-Type": "application/json" },
+    body: JSON.stringify({ title: noMentions(title), body: noMentions(content) }),
+  });
+  if (!created.ok) return text("The mailbox did not answer. Try again later.", 502);
+  return text("Thank you. It arrived.", 201);
 }
 
 function tooMany(address) {
