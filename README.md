@@ -14,6 +14,9 @@
 
 </div>
 
+> [!WARNING]
+> **Early version.** Settings Sensei is still very new, and not every feature is fully tested. Use it at your own risk and be careful. Sensei saves a backup before he changes a file, and **Restore backup** and other undo buttons exist, but do not count on them.
+
 ---
 
 ## 🥋 What is this?
