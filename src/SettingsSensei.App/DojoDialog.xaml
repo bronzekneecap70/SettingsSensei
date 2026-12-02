@@ -1,0 +1,78 @@
+<Window x:Class="SettingsSensei.App.DojoDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:SettingsSensei.App.Controls"
+        Title="Setting Dojo"
+        MinWidth="480" MaxWidth="760" SizeToContent="WidthAndHeight"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource UiFont}"
+        Foreground="{DynamicResource TextBrush}"
+        KeyDown="OnKeyDown">
+
+    <!-- Setting Dojo: what one graphics setting does. A normal dialog, so it is not animated. -->
+    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource PurpleBrush}" BorderThickness="1"
+            CornerRadius="10" Margin="12">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.55" Color="Black"/>
+        </Border.Effect>
+        <StackPanel>
+            <Grid Background="Transparent" MouseLeftButtonDown="OnDrag" Margin="18,14,10,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <c:PixelSprite Scale="1" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Margin="10,0,0,0" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Text="Setting Dojo"/>
+                <Button Grid.Column="2" Style="{StaticResource GhostButton}" BorderThickness="0" Padding="8,2"
+                        Content="✕" Click="OnClose" ToolTip="Close"/>
+            </Grid>
+
+            <WrapPanel Margin="18,12,18,0">
+                <TextBlock x:Name="HeadingText" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,12,4"/>
+                <Border x:Name="CostTag" CornerRadius="8" Padding="8,2" VerticalAlignment="Center" Margin="0,0,0,4" Cursor="Help"
+                        ToolTipService.InitialShowDelay="150">
+                    <TextBlock x:Name="CostText" FontSize="11"/>
+                </Border>
+            </WrapPanel>
+            <TextBlock x:Name="WhatText" Margin="18,6,18,0" FontSize="13" LineHeight="20" TextWrapping="Wrap"/>
+
+            <!-- Low and high side by side; on a narrow screen the second card goes under the first -->
+            <WrapPanel x:Name="Sides" Margin="18,14,8,0">
+                <Border Background="{DynamicResource InputBrush}" CornerRadius="8" Padding="12,10" Margin="0,0,10,10" Width="330">
+                    <StackPanel>
+                        <TextBlock Text="LOW OR OFF" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,6"/>
+                        <Image x:Name="LowImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,0,8"
+                               Visibility="Collapsed"/>
+                        <TextBlock x:Name="LowText" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="{DynamicResource InputBrush}" CornerRadius="8" Padding="12,10" Margin="0,0,10,10" Width="330">
+                    <StackPanel>
+                        <TextBlock Text="HIGH OR ON" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,6"/>
+                        <Image x:Name="HighImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,0,8"
+                               Visibility="Collapsed"/>
+                        <TextBlock x:Name="HighText" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+
+            <Border Margin="18,4,18,0" Padding="12,10" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="SENSEI'S TIP" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="TipText" FontSize="13" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+            <TextBlock x:Name="PictureNote" Margin="18,8,18,0" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                       Text="The pictures are drawn by Sensei to show the idea. Each game looks different." Visibility="Collapsed"/>
+
+            <WrapPanel HorizontalAlignment="Right" Margin="18,18,8,8">
+                <Button Style="{StaticResource PrimaryButton}" Content="Got it" MinWidth="88" Margin="0,0,10,10"
+                        Click="OnClose" IsDefault="True"/>
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</Window>

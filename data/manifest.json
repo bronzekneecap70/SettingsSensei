@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "files": {
     "anticheat/requirements.json": "bcebaf9cd6f31d9837704bab85dc306188a185daf0b2655f4d0000ddefa57f1c",
     "games/index.json": "f46951daa14d9bc31f6633d0a65e8e3cb3426fabb61a2e86735405ef196cf073",
@@ -46,6 +46,7 @@
     "games/settings/wardogs.json": "3fbcc96d57896d1ab0b7039c64addbe0171031915d0bb91f08097e29f4efe68d",
     "games/settings/world-of-warcraft.json": "02f9394a77522cf59ffc5b39df1a05e345d749941e00fd7126e8c444a486dfff",
     "games/settings/zenless-zone-zero.json": "2801a82eeb43bdf7833e166a56447d270e577ecd52a79cd0eb186c616cfa7abc",
+    "games/templates/setting-dojo.json": "ffddfeef099aaa15d38b28876d467308c1e7dbe198a94e1742a0ad00e603ccbc",
     "games/templates/unreal.json": "7a51b6e033ae8b6a8bd162fafc89a415d922a15ee3f492708df0854f73d101fb",
     "hardware/cpus.json": "c7ab8911206e322d5852cb7b6c41e98a6269c79c3c947199cf5efcd0fe5abbb4",
     "hardware/gpus.json": "189897292f040c0d1469137e2b761ef3753512b45ce00d834195ad07554db7bd"

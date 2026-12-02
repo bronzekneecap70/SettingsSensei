@@ -89,6 +89,9 @@ public static class AppData
     public static SettingsSensei.Core.AntiCheat.AntiCheatFile LoadAntiCheat() =>
         SettingsSensei.Core.AntiCheat.AntiCheatFile.FromJson(ReadEmbedded("data/anticheat/requirements.json"));
 
+    public static SettingsSensei.Core.Dojo.SettingDojo LoadDojo() =>
+        SettingsSensei.Core.Dojo.SettingDojo.FromJson(ReadEmbedded("data/games/templates/setting-dojo.json"));
+
     public static GameIndex LoadGameIndex() => GameIndex.FromJson(ReadEmbedded("data/games/index.json"));
 
     public static IReadOnlyList<string> LoadCpuNames() =>

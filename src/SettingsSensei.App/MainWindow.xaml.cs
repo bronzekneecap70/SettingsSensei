@@ -490,6 +490,31 @@ public partial class MainWindow : Window
         }
     }
 
+    // ---------- Setting Dojo: what a setting does (read only) ----------
+
+    private SettingsSensei.Core.Dojo.SettingDojo? _dojo;
+
+    private void Dojo_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string setting }) return;
+        _dojo ??= AppData.LoadDojo();
+        if (_dojo.Find(setting) is not { } lesson)
+        {
+            SenseiDialog.Show(this, setting, "Sensei has no Dojo lesson for this setting yet. Point at the line's tags for help.");
+            return;
+        }
+        Log.Info("dojo", "Lesson: " + lesson.Row);
+        Say(Pick(DojoLines).Replace("{setting}", lesson.Row.ToUpperInvariant()));
+        DojoDialog.Show(this, setting, lesson);
+    }
+
+    private static readonly string[] DojoLines =
+    {
+        "Today's lesson: {setting}. A student who knows his tools needs no luck.",
+        "{setting}. Learn it once, use it in every game.",
+        "Sensei opens the scroll of {setting}. Read slowly, young one.",
+    };
+
     // ---------- FPS check: real FPS before and after (the admin copy only listens to the Windows frame log) ----------
 
     private FpsCapture? _fpsCapture;

@@ -42,6 +42,7 @@
 
   <ItemGroup>
     <Resource Include="..\..\assets\app.ico" Link="Assets\app.ico" />
+    <Resource Include="..\..\assets\dojo\*.png" Link="Assets\Dojo\%(Filename)%(Extension)" />
     <!-- UI font, downloaded at build time by assets/fetch_font.py (SIL Open Font License 1.1). -->
     <Resource Include="..\..\assets\fonts\Shojumaru-Regular.ttf" Link="Assets\Fonts\Shojumaru-Regular.ttf" />
     <EmbeddedResource Include="..\..\assets\fonts\OFL.txt" Link="Assets\Fonts\OFL.txt" LogicalName="licenses/Shojumaru-OFL.txt" />

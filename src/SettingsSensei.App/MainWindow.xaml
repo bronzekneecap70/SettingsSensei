@@ -71,7 +71,10 @@
                                Foreground="{DynamicResource GreenBrush}" VerticalAlignment="Top" Margin="2,1,0,0" Cursor="Help"
                                ToolTip="{Binding SelectHelp}" Visibility="Collapsed"/>
                     <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                        <TextBlock Text="{Binding Setting}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <Button Style="{StaticResource DojoLink}" Tag="{Binding Setting}" Click="Dojo_Click"
+                                ToolTip="Setting Dojo: click to see what this setting does, with a low and a high picture.">
+                            <TextBlock Text="{Binding Setting}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        </Button>
                         <Border x:Name="FlagTag" CornerRadius="8" Padding="7,1" Margin="0,4,0,0" HorizontalAlignment="Left"
                                 Background="{DynamicResource GoldTagBrush}" Cursor="Help" ToolTip="{Binding FlagHelp}"
                                 ToolTipService.InitialShowDelay="200">
@@ -172,7 +175,10 @@
                                Foreground="{DynamicResource GreenBrush}" VerticalAlignment="Top" Margin="2,1,0,0" Cursor="Help"
                                ToolTip="{Binding SelectHelp}" Visibility="Collapsed"/>
                     <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,8,8">
-                        <TextBlock Text="{Binding Setting}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <Button Style="{StaticResource DojoLink}" Tag="{Binding Setting}" Click="Dojo_Click"
+                                ToolTip="Setting Dojo: click to see what this setting does, with a low and a high picture.">
+                            <TextBlock Text="{Binding Setting}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        </Button>
                         <Border x:Name="FlagTag" CornerRadius="8" Padding="7,1" Margin="0,4,0,0" HorizontalAlignment="Left"
                                 Background="{DynamicResource GoldTagBrush}" Cursor="Help" ToolTip="{Binding FlagHelp}"
                                 ToolTipService.InitialShowDelay="200">
