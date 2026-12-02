@@ -14,6 +14,8 @@
 
 </div>
 
+<p align="center"><a href="https://github.com/bronzekneecap70/PixelPosse"><b>🔥 Part of the Pixel Posse</b></a>: eight free Windows helpers with pixel-art mascots. Get them all in one download.</p>
+
 > [!WARNING]
 > **Early version.** Settings Sensei is still very new, and not every feature is fully tested. Use it at your own risk and be careful. Sensei saves a backup before he changes a file, and **Restore backup** and other undo buttons exist, but do not count on them.
 
