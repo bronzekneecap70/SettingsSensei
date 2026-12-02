@@ -225,6 +225,6 @@ A heads-up: I don't have the time to learn all of this on my own, so AI helped w
 
 This is my first time making something like this, so please be careful. Read what the program tells you before you click, and don't push any changes you're unsure about.
 
-If something could be easier, please send a **Request a Feature**. Your idea might help you and a lot of other people too. If something goes wrong, please send a **Report a Bug** so I can track it down and fix it. You'll find both in the gear menu.
+If something could be easier, please send a **Suggest a Feature**. Your idea might help you and a lot of other people too. If something goes wrong, please send a **Report a Bug** so I can track it down and fix it. You'll find both in the gear menu.
 
 Thanks for giving the posse a try!
