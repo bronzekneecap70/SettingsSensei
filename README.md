@@ -214,3 +214,17 @@ FPS numbers are estimates. Your results can change with drivers, game patches, a
 *Made with patience, like any good sensei.* 🥋
 
 </div>
+
+---
+
+## 💬 A note from the creator
+
+This program is part of the Pixel Posse, a side project I built to make game settings and everyday PC problems easier to figure out.
+
+A heads-up: I don't have the time to learn all of this on my own, so AI helped write the code. If that's not for you, this is your warning.
+
+This is my first time making something like this, so please be careful. Read what the program tells you before you click, and don't push any changes you're unsure about.
+
+If something could be easier, please send a **Request a Feature**. Your idea might help you and a lot of other people too. If something goes wrong, please send a **Report a Bug** so I can track it down and fix it. You'll find both in the gear menu.
+
+Thanks for giving the posse a try!
