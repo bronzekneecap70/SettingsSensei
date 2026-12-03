@@ -65,6 +65,23 @@ public partial class MainWindow
                 SettingsMenu.IsOpen = false;
             }
         }
+        // Setting Dojo cards, in both themes.
+        var dojo = AppData.LoadDojo();
+        foreach (var theme in new[] { ThemeChoice.Dark, ThemeChoice.Light })
+        {
+            Theme.Set(theme);
+            foreach (var row in new[] { "Shadows", "Upscaling", "Motion blur" })
+            {
+                var card = DojoDialog.Create(this, row, dojo.Find(row)!);
+                card.Show();
+                await Task.Delay(600);
+                card.UpdateLayout();
+                var content = (FrameworkElement)card.Content;
+                WritePng(Render(content, content.ActualWidth, content.ActualHeight),
+                    Path.Combine(folder, $"4-dojo-{theme.ToString().ToLowerInvariant()}-{row.Replace(' ', '-').ToLowerInvariant()}.png"));
+                card.Close();
+            }
+        }
         Theme.Set(ThemeChoice.Windows);
         Application.Current.Shutdown(0);
     }

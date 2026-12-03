@@ -16,7 +16,7 @@
     <Company>Settings Sensei</Company>
     <Description>Suggests in-game graphics settings. Changes them only when you tick and apply.</Description>
     <!-- "-beta" marks a test build: no Release is made. Remove it to publish the Release. -->
-    <Version>1.5.2</Version>
+    <Version>1.6.0</Version>
 
     <!-- Reproducible build without local paths or debug files in the .exe. -->
     <Deterministic>true</Deterministic>
@@ -42,6 +42,7 @@
 
   <ItemGroup>
     <Resource Include="..\..\assets\app.ico" Link="Assets\app.ico" />
+    <Resource Include="..\..\assets\dojo\*.png" Link="Assets\Dojo\%(Filename)%(Extension)" />
     <!-- UI font, downloaded at build time by assets/fetch_font.py (SIL Open Font License 1.1). -->
     <Resource Include="..\..\assets\fonts\Shojumaru-Regular.ttf" Link="Assets\Fonts\Shojumaru-Regular.ttf" />
     <EmbeddedResource Include="..\..\assets\fonts\OFL.txt" Link="Assets\Fonts\OFL.txt" LogicalName="licenses/Shojumaru-OFL.txt" />

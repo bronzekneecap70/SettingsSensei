@@ -3,6 +3,11 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
+## 1.6.0 (2026-12-03)
+
+- New: Setting Dojo. On your game plan, click the name of a setting (for example Shadows). A card shows what the setting does, its FPS cost, a tip, and two small moving pictures: low or off, and high or on. A crane flies over Sensei's dojo and cherry blossoms fall, so you can see what motion blur, frame generation, V-Sync and the other settings change.
+- The pictures play in step. When Windows animation effects are off, the card shows still pictures.
+
 ## 1.5.2 (2026-12-01)
 
 - Tab, step and page names now use title case: Game Plan, Can I Run It?, Anti-Cheat Check, FPS Check, Your Hardware, Pick a Game, Pick a Goal and Your Game Plan.

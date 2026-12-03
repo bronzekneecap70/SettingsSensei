@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "row": "Shadows",
+      "aliases": [
+        "Dynamic shadows",
+        "Shadow quality"
+      ],
+      "what": "How sharp and detailed the shadows of people, trees and buildings are.",
+      "low": "Blocky or blurry shadows, some small things have no shadow.",
+      "high": "Sharp, soft-edged shadows on everything, also far away.",
+      "cost": "High",
+      "tip": "Medium is often almost as good as Ultra, for much more FPS.",
+      "scene": "shadows"
+    },
+    {
+      "row": "Textures",
+      "aliases": [
+        "Texture quality"
+      ],
+      "what": "How detailed the pictures on walls, ground and clothes are. Uses video memory (VRAM), not much FPS.",
+      "low": "Flat, blurry surfaces up close.",
+      "high": "Fine detail: bricks, wood grain, fabric.",
+      "cost": "Low",
+      "tip": "Keep it high if your graphics card has enough VRAM. Too high for your VRAM gives stutter.",
+      "scene": "textures"
+    },
+    {
+      "row": "Texture filtering",
+      "aliases": [
+        "Anisotropic filtering"
+      ],
+      "what": "How sharp textures stay when you look at them at a flat angle, like a road far ahead.",
+      "low": "The ground gets blurry a short distance away.",
+      "high": "The ground stays sharp far into the distance.",
+      "cost": "Very low",
+      "tip": "16x is almost free on modern cards. Keep it high.",
+      "scene": "filtering"
+    },
+    {
+      "row": "Anti-aliasing",
+      "aliases": [],
+      "what": "Smooths the jagged, stair-step edges on lines and objects.",
+      "low": "Jagged, shimmering edges.",
+      "high": "Smooth edges. Some types (TAA) make the picture a bit softer.",
+      "cost": "Medium",
+      "tip": "If you use DLSS, FSR or XeSS, they already do the anti-aliasing.",
+      "scene": "aa"
+    },
+    {
+      "row": "Upscaling",
+      "aliases": [],
+      "what": "The game draws a smaller picture and makes it bigger in a smart way (DLSS, FSR, XeSS). Big FPS gain.",
+      "low": "Off: full detail, lowest FPS.",
+      "high": "Quality mode: almost the same look, much more FPS.",
+      "cost": "Very low",
+      "tip": "Use Quality mode first. Performance mode only when you need much more FPS.",
+      "scene": "upscale"
+    },
+    {
+      "row": "Frame generation",
+      "aliases": [],
+      "what": "The graphics card adds made-up frames between real ones. More smooth frames, a bit more input lag.",
+      "low": "Off: only real frames, lowest lag.",
+      "high": "On: looks smoother, but your inputs do not get faster.",
+      "cost": "Very low",
+      "tip": "Use it only when you already have about 60 FPS or more. Not for competitive games.",
+      "scene": "framegen"
+    },
+    {
+      "row": "Ray tracing",
+      "aliases": [
+        "Path tracing"
+      ],
+      "what": "Light, shadows and reflections calculated like real light. Very realistic, very heavy.",
+      "low": "Off: classic tricks for light and reflections.",
+      "high": "On: true reflections, soft real shadows, light that bounces.",
+      "cost": "Very high",
+      "tip": "Turn it on only if you keep your target FPS, often together with upscaling.",
+      "scene": "raytracing"
+    },
+    {
+      "row": "Reflections",
+      "aliases": [
+        "Screen space reflections"
+      ],
+      "what": "How mirrors, water and shiny floors show the world around them.",
+      "low": "Blurry or missing reflections.",
+      "high": "Clear reflections in water and glass.",
+      "cost": "High",
+      "tip": "Medium is a good balance. Screen-space reflections can flicker at the edges.",
+      "scene": "reflections"
+    },
+    {
+      "row": "Ambient occlusion",
+      "aliases": [],
+      "what": "Soft dark shading in corners and where objects touch, so they look grounded.",
+      "low": "Objects look flat and a little floating.",
+      "high": "Depth in corners, under cars and between rocks.",
+      "cost": "Medium",
+      "tip": "A low or medium setting gives most of the look.",
+      "scene": "ao"
+    },
+    {
+      "row": "View distance",
+      "aliases": [
+        "Draw distance",
+        "Object detail",
+        "Simulation distance",
+        "Entity distance"
+      ],
+      "what": "How far away the game shows objects and detail.",
+      "low": "Things pop in close to you. Far areas look empty.",
+      "high": "Detail far away, less pop-in.",
+      "cost": "Medium",
+      "tip": "In competitive games, enemies at long range can be easier to see with a higher value.",
+      "scene": "distance"
+    },
+    {
+      "row": "Foliage and grass",
+      "aliases": [
+        "Vegetation",
+        "Biome blend"
+      ],
+      "what": "How much grass, bushes and leaves the game draws.",
+      "low": "Less grass and bushes.",
+      "high": "Thick, full vegetation.",
+      "cost": "Medium",
+      "tip": "In competitive games, less grass can make enemies easier to see (META).",
+      "scene": "foliage"
+    },
+    {
+      "row": "Volumetrics (fog, clouds)",
+      "aliases": [
+        "Volumetric fog",
+        "Volumetric clouds"
+      ],
+      "what": "Fog, clouds and light rays you can see in the air.",
+      "low": "Flat fog and simple clouds.",
+      "high": "Light rays through fog, deep clouds.",
+      "cost": "High",
+      "tip": "One of the biggest FPS costs in many games. Medium or Low often looks fine.",
+      "scene": "volumetrics"
+    },
+    {
+      "row": "Effects and particles",
+      "aliases": [
+        "Particles"
+      ],
+      "what": "Smoke, sparks, explosions, magic and dust.",
+      "low": "Fewer and simpler effects.",
+      "high": "Many detailed particles.",
+      "cost": "Medium",
+      "tip": "Lower it if FPS drops in big fights.",
+      "scene": "effects"
+    },
+    {
+      "row": "Motion blur",
+      "aliases": [],
+      "what": "Blurs the picture when you move the camera fast.",
+      "low": "Off: sharp picture when you turn.",
+      "high": "On: a film-like smear on fast moves.",
+      "cost": "Very low",
+      "tip": "Most players turn it off. It hides detail when you aim.",
+      "scene": "motionblur"
+    },
+    {
+      "row": "Depth of field",
+      "aliases": [],
+      "what": "Blurs things that are far away or close, like a camera lens.",
+      "low": "Off: everything is sharp.",
+      "high": "On: a cinematic blurry background.",
+      "cost": "Low",
+      "tip": "Off in competitive games. It can look nice in story games.",
+      "scene": "dof"
+    },
+    {
+      "row": "Film grain, chromatic aberration",
+      "aliases": [
+        "Film grain",
+        "Chromatic aberration",
+        "Lens flares"
+      ],
+      "what": "Fake camera effects: grain noise and colored edges.",
+      "low": "Off: clean picture.",
+      "high": "On: a film or camera look.",
+      "cost": "Very low",
+      "tip": "Taste only. Off gives a cleaner picture.",
+      "scene": "grain"
+    },
+    {
+      "row": "Post-processing",
+      "aliases": [
+        "Shading",
+        "Shader detail"
+      ],
+      "what": "Extra effects after the picture is drawn: bloom, color, sharpening and more.",
+      "low": "Simpler glow and color.",
+      "high": "Rich glow and color effects.",
+      "cost": "Low",
+      "tip": "Low post-processing can make the picture clearer.",
+      "scene": "post"
+    },
+    {
+      "row": "V-Sync",
+      "aliases": [],
+      "what": "Waits for the monitor, so the picture does not tear. Adds input lag.",
+      "low": "Off: lowest lag, a tear line can show.",
+      "high": "On: no tearing, but more input lag.",
+      "cost": "Low",
+      "tip": "With a G-Sync or FreeSync monitor, keep V-Sync off in the game and use a frame rate limit.",
+      "scene": "vsync"
+    },
+    {
+      "row": "Latency mode",
+      "aliases": [
+        "NVIDIA Reflex",
+        "Anti-Lag"
+      ],
+      "what": "NVIDIA Reflex or AMD Anti-Lag: makes your clicks show up on the screen faster.",
+      "low": "Off: normal input lag.",
+      "high": "On (+ Boost): lower input lag.",
+      "cost": "Very low",
+      "tip": "Turn it on in every game that has it.",
+      "scene": "latency"
+    },
+    {
+      "row": "Frame rate limit",
+      "aliases": [],
+      "what": "Sets the most FPS the game may make.",
+      "low": "No limit: highest FPS, more heat and noise.",
+      "high": "A limit: steadier frame times, less heat.",
+      "cost": "Very low",
+      "tip": "Set it a few FPS under your monitor's refresh rate.",
+      "scene": "fpslimit"
+    },
+    {
+      "row": "Resolution",
+      "aliases": [],
+      "what": "How many pixels the game draws. Sensei always keeps your monitor's own resolution.",
+      "low": "Lower: blurry picture.",
+      "high": "Native: the sharpest picture.",
+      "cost": "Very high",
+      "tip": "Use upscaling instead of a lower resolution.",
+      "scene": "resolution"
+    },
+    {
+      "row": "Display mode",
+      "aliases": [],
+      "what": "Full screen, borderless window or window.",
+      "low": "Window: a bit more lag in some games.",
+      "high": "Full screen: often the lowest lag.",
+      "cost": "Very low",
+      "tip": "Borderless is easy for alt-tab and is fine in most new games.",
+      "scene": "display"
+    },
+    {
+      "row": "HDR (in game)",
+      "aliases": [],
+      "what": "High dynamic range: brighter highlights and deeper colors on an HDR monitor.",
+      "low": "Off: normal colors.",
+      "high": "On: bright lights and rich colors.",
+      "cost": "Very low",
+      "tip": "Only use it on a real HDR monitor.",
+      "scene": "hdr"
+    },
+    {
+      "row": "Brightness and contrast",
+      "aliases": [
+        "Boost player contrast"
+      ],
+      "what": "How light or dark the picture is.",
+      "low": "Dark areas hide detail.",
+      "high": "Dark areas show detail.",
+      "cost": "Very low",
+      "tip": "Set it so that you can just see the dark symbol in the game's test picture.",
+      "scene": "brightness"
+    },
+    {
+      "row": "Background characters",
+      "aliases": [
+        "Crowd density"
+      ],
+      "what": "How many people and cars the game shows in the world.",
+      "low": "Fewer people in streets.",
+      "high": "Busy, full streets.",
+      "cost": "Medium",
+      "tip": "Mostly costs CPU. Lower it if your CPU is the limit.",
+      "scene": "crowd"
+    },
+    {
+      "row": "Graphics preset",
+      "aliases": [
+        "Graphics quality"
+      ],
+      "what": "One switch that sets many graphics settings at once (Low, Medium, High, Ultra).",
+      "low": "Low: everything simple, highest FPS.",
+      "high": "Ultra: everything at the top, lowest FPS.",
+      "cost": "Very high",
+      "tip": "Pick a preset first, then change single settings with Sensei's plan.",
+      "scene": "preset"
+    }
+  ]
+}

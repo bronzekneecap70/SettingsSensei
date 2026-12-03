@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "1.6.0",
+      "date": "2026-12-03",
+      "changes": [
+        "New: Setting Dojo. On your game plan, click the name of a setting (for example Shadows). A card shows what the setting does, its FPS cost, a tip, and two small moving pictures: low or off, and high or on. A crane flies over Sensei's dojo and cherry blossoms fall, so you can see what motion blur, frame generation, V-Sync and the other settings change.",
+        "The pictures play in step. When Windows animation effects are off, the card shows still pictures."
+      ]
+    },
+    {
       "version": "1.5.2",
       "date": "2026-12-01",
       "changes": [

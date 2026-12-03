@@ -60,6 +60,31 @@
             </Setter>
         </Style>
 
+        <!-- Setting Dojo link: a plan line's setting name. Looks like text, dotted underline, opens the Dojo card. -->
+        <Style x:Key="DojoLink" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="300"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <StackPanel Background="Transparent">
+                            <ContentPresenter/>
+                            <Rectangle x:Name="Line" Height="1" Margin="0,1,0,0" StrokeDashArray="2 2" Stroke="{DynamicResource MutedBrush}"
+                                       StrokeThickness="1" SnapsToDevicePixels="True"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Line" Property="Stroke" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Info mark (i): the short text stays on the page, the details are in this mark's hover text -->
         <Style x:Key="InfoMark" TargetType="ContentControl">
             <Setter Property="Focusable" Value="False"/>
