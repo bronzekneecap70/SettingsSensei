@@ -67,7 +67,7 @@
                 </StackPanel>
             </Border>
             <TextBlock x:Name="PictureNote" Margin="18,8,18,0" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
-                       Text="The pictures are drawn by Sensei to show the idea. Each game looks different." Visibility="Collapsed"/>
+                       Text="Sensei and his friends act out the idea in his dojo. Each game looks different." Visibility="Collapsed"/>
 
             <WrapPanel HorizontalAlignment="Right" Margin="18,18,8,8">
                 <Button Style="{StaticResource PrimaryButton}" Content="Got it" MinWidth="88" Margin="0,0,10,10"
