@@ -66,6 +66,7 @@ A clear table shows what to change, what you gain, and in what order:
 - **Apply:** select the lines you want and click **Apply selected changes**. Lines without a select box are changed in the game yourself.
 - **Impact** goes from *Very high* to *Very low*, so you can start with the changes that matter most.
 - **Depends on** tells you which changes must come first or go together.
+- **Not sure what a setting does?** Click its name to open the **Setting Dojo** (see below).
 
 **Is your PC not strong enough for the goal?** The sensei tells you honestly. Then it offers a target that your hardware can actually reach.
 
@@ -79,6 +80,19 @@ A clear table shows what to change, what you gain, and in what order:
 - **Quality goal:** the best picture at 120 FPS or more, or at your monitor's refresh rate if it is lower. Ray tracing and frame generation only when the game stays smooth.
 - **In-game settings only.** No Windows tweaks, no BIOS, no driver or monitor changes. Not even as suggestions. The one exception is the anti-cheat check below, and it only reports.
 - **You decide.** Sensei changes a game's settings file only after you select lines and click **Apply**, only while the game is closed, and always with a backup first.
+
+## 🥋 Setting Dojo
+
+Click the name of any setting on your game plan. A card shows:
+
+- **What it does**, in one or two plain lines.
+- **FPS cost**, from *Very low* to *Very high*.
+- **Two small moving pictures:** low or off, and high or on. A crane flies over Sensei's dojo, cherry blossoms fall and koi swim, so you can see what changes. For example, motion blur smears the crane, and V-Sync stops the tear line.
+- **Sensei's tip** for that setting.
+
+<img src="docs/setting-dojo-motion-blur.gif" width="660" alt="Setting Dojo: motion blur off on the left, on at the right; the crane leaves a smear when it is on">
+
+The pictures are drawn by Sensei to show the idea; each game looks different. When Windows animation effects are off, the pictures stand still.
 
 ## 🌗 Light, dark and vertical monitors
 

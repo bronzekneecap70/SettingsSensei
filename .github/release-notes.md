@@ -2,6 +2,9 @@
 
 Free portable Windows program that tells you which in-game graphics settings to change for more FPS or a better picture. It changes a game's settings only when you select lines and click **Apply selected changes**, and it saves a backup first.
 
+### New in 1.6.0
+- **Setting Dojo.** On your game plan, click a setting name (for example **Shadows**). A card shows what it does, its FPS cost, a tip, and a low and a high moving picture: a crane flies over Sensei's dojo and cherry blossoms fall, so you see the difference. Still pictures when Windows animation effects are off.
+
 ### New in 1.5.2
 - **Title case names** for tabs, steps and pages (for example Can I Run It? and Pick a Game).
 - **Master RAMen's size** follows the window: about a quarter of its height.
