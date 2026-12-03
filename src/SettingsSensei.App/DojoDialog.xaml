@@ -42,18 +42,18 @@
 
             <!-- Low and high side by side; on a narrow screen the second card goes under the first -->
             <WrapPanel x:Name="Sides" Margin="18,14,8,0">
-                <Border Background="{DynamicResource InputBrush}" CornerRadius="8" Padding="12,10" Margin="0,0,10,10" Width="330">
+                <Border Background="{DynamicResource InputBrush}" CornerRadius="8" Padding="12,10" Margin="0,0,10,10" Width="344">
                     <StackPanel>
                         <TextBlock Text="LOW OR OFF" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,6"/>
-                        <Image x:Name="LowImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,0,8"
+                        <Image x:Name="LowImage" Width="320" Height="192" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,0,8"
                                Visibility="Collapsed"/>
                         <TextBlock x:Name="LowText" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
                     </StackPanel>
                 </Border>
-                <Border Background="{DynamicResource InputBrush}" CornerRadius="8" Padding="12,10" Margin="0,0,10,10" Width="330">
+                <Border Background="{DynamicResource InputBrush}" CornerRadius="8" Padding="12,10" Margin="0,0,10,10" Width="344">
                     <StackPanel>
                         <TextBlock Text="HIGH OR ON" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BlueBrush}" Margin="0,0,0,6"/>
-                        <Image x:Name="HighImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,0,8"
+                        <Image x:Name="HighImage" Width="320" Height="192" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,0,8"
                                Visibility="Collapsed"/>
                         <TextBlock x:Name="HighText" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
                     </StackPanel>
@@ -67,7 +67,7 @@
                 </StackPanel>
             </Border>
             <TextBlock x:Name="PictureNote" Margin="18,8,18,0" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
-                       Text="Sensei and his friends act out the idea in his dojo. Each game looks different." Visibility="Collapsed"/>
+                       Text="Sensei shows the idea in his dojo. Each game looks different." Visibility="Collapsed"/>
 
             <WrapPanel HorizontalAlignment="Right" Margin="18,18,8,8">
                 <Button Style="{StaticResource PrimaryButton}" Content="Got it" MinWidth="88" Margin="0,0,10,10"

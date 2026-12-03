@@ -1,14 +1,49 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using SettingsSensei.Core.Dojo;
 
 namespace SettingsSensei.App;
 
-/// <summary>The Setting Dojo: explains one graphics setting with a low and a high picture.</summary>
+/// <summary>
+/// The Setting Dojo: explains one graphics setting with a low and a high picture.
+/// The pictures are small looping animations (a crane flies by, blossoms fall); both play in step.
+/// When Windows animation effects are off, the card shows one still frame.
+/// </summary>
 public partial class DojoDialog : Window
 {
-    private DojoDialog() => InitializeComponent();
+    // Keep these the same as assets/make_dojo.py.
+    private const int FrameWidth = 160, FrameHeight = 96, Columns = 8, FramesPerSecond = 12, StillFrame = 24;
+
+    private IReadOnlyList<BitmapSource> _lowFrames = Array.Empty<BitmapSource>();
+    private IReadOnlyList<BitmapSource> _highFrames = Array.Empty<BitmapSource>();
+    private DispatcherTimer? _timer;
+    private int _frame = StillFrame;
+
+    private DojoDialog()
+    {
+        InitializeComponent();
+        Loaded += (_, _) => StartAnimation();
+        Closed += (_, _) => _timer?.Stop();
+    }
+
+    /// <summary>Windows "Animation effects" (Settings > Accessibility > Visual effects).</summary>
+    private static bool AnimationsOn => SystemParameters.ClientAreaAnimation;
+
+    private void StartAnimation()
+    {
+        var count = Math.Min(_lowFrames.Count, _highFrames.Count);
+        if (count < 2 || !AnimationsOn) return;
+        _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(1000.0 / FramesPerSecond) };
+        _timer.Tick += (_, _) =>
+        {
+            _frame = (_frame + 1) % count;
+            LowImage.Source = _lowFrames[_frame];
+            HighImage.Source = _highFrames[_frame];
+        };
+        _timer.Start();
+    }
 
     public static void Show(Window owner, string setting, DojoEntry lesson) => Create(owner, setting, lesson).ShowDialog();
 
@@ -33,34 +68,46 @@ public partial class DojoDialog : Window
         dialog.CostTag.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, bg);
         dialog.CostText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, fg);
 
-        var low = Picture(lesson.Scene, "low");
-        var high = Picture(lesson.Scene, "high");
-        if (low is not null && high is not null)
+        var low = Frames(lesson.Scene, "low");
+        var high = Frames(lesson.Scene, "high");
+        if (low.Count > 0 && high.Count > 0)
         {
-            dialog.LowImage.Source = low;
-            dialog.HighImage.Source = high;
+            dialog._lowFrames = low;
+            dialog._highFrames = high;
+            dialog.LowImage.Source = low[Math.Min(StillFrame, low.Count - 1)];
+            dialog.HighImage.Source = high[Math.Min(StillFrame, high.Count - 1)];
             dialog.LowImage.Visibility = dialog.HighImage.Visibility = dialog.PictureNote.Visibility = Visibility.Visible;
         }
         return dialog;
     }
 
-    /// <summary>A built-in Dojo picture (Assets/Dojo/&lt;scene&gt;-low.png), or null when there is none.</summary>
-    private static BitmapImage? Picture(string scene, string side)
+    /// <summary>
+    /// The frames of a built-in Dojo picture (Assets/Dojo/&lt;scene&gt;-low.png, a sheet of frames),
+    /// or an empty list when there is none.
+    /// </summary>
+    private static IReadOnlyList<BitmapSource> Frames(string scene, string side)
     {
         try
         {
-            var uri = new Uri($"pack://application:,,,/Assets/Dojo/{scene}-{side}.png");
-            var info = Application.GetResourceStream(uri);
-            if (info is null) return null;
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.StreamSource = info.Stream;
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.EndInit();
-            image.Freeze();
-            return image;
+            var info = Application.GetResourceStream(new Uri($"pack://application:,,,/Assets/Dojo/{scene}-{side}.png"));
+            if (info is null) return Array.Empty<BitmapSource>();
+            var sheet = new BitmapImage();
+            sheet.BeginInit();
+            sheet.StreamSource = info.Stream;
+            sheet.CacheOption = BitmapCacheOption.OnLoad;
+            sheet.EndInit();
+            sheet.Freeze();
+            var frames = new List<BitmapSource>();
+            for (var y = 0; y + FrameHeight <= sheet.PixelHeight; y += FrameHeight)
+            for (var x = 0; x + FrameWidth <= sheet.PixelWidth && x < Columns * FrameWidth; x += FrameWidth)
+            {
+                var frame = new CroppedBitmap(sheet, new Int32Rect(x, y, FrameWidth, FrameHeight));
+                frame.Freeze();
+                frames.Add(frame);
+            }
+            return frames;
         }
-        catch (System.IO.IOException) { return null; }
+        catch (System.IO.IOException) { return Array.Empty<BitmapSource>(); }
     }
 
     private void OnClose(object sender, RoutedEventArgs e) => Close();
