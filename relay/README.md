@@ -11,6 +11,7 @@ The program never talks to the owner's accounts directly, so nothing in the prog
 | `POST /idea` | Makes an issue in the private inbox repository from a feature idea. |
 | `GET /cc/version`, `GET /cc/download`, `GET /cc/releases` | Cowboy Cooling self-update: the newest release of `CC_DATA_REPO` (version, SHA-256, download). |
 | `POST /app/<name>/report`, `POST /app/<name>/idea` | Other Pixel Posse programs: makes an issue in the private repository `<owner>/<name>-inbox`. |
+| `GET /app/<name>/version`, `/download`, `/releases` | Other Pixel Posse programs: newest release of the public repository `<owner>/<name>` for the self-update (version, SHA-256 and size of its .exe; redirect to the .exe; redirect to the release page). |
 
 Reports, suggestions and ideas go only to a repository that GitHub says is **private**. If the inbox is
 not private, the relay refuses them ("Sensei's mailbox is closed"), so they never become public. The code

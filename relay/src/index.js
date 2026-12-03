@@ -16,6 +16,9 @@
 //
 // Other Pixel Posse programs use one shared route each:
 //   POST /app/<name>/report, /app/<name>/idea     -> an issue in the private inbox "<owner>/<name>-inbox"
+//   GET  /app/<name>/version, /download, /releases -> newest release of "<owner>/<name>" (self-update): the .exe
+//        asset of the latest release, its SHA-256 (GitHub digest or "<exe>.sha256" asset) and size.
+//        Works when the code repository is public; a private one answers 404 ("no release yet").
 //   <owner> is the owner of GITHUB_REPO. No new secret per program: the token decides which inboxes are open
 //   (give it Issues read/write on "<name>-inbox"). The request must have the header "X-Pixel-Posse: <name>".
 //
@@ -66,6 +69,8 @@ export default {
       if (request.method === "POST" && url.pathname === "/cc/idea") return await ccPost(request, env, "idea");
       const app = url.pathname.match(APP_ROUTE);
       if (request.method === "POST" && app) return await appPost(request, env, app[1], app[2]);
+      const update = url.pathname.match(APP_UPDATE_ROUTE);
+      if (request.method === "GET" && update) return await appUpdate(env, ctx, update[1], update[2]);
       if (request.method === "GET" && url.pathname === "/") return text("Settings Sensei relay. Nothing to see here.", 200);
       return text("Not found.", 404);
     } catch {
@@ -372,6 +377,51 @@ async function appPost(request, env, name, kind) {
   });
   if (!created.ok) return text("The mailbox did not answer. Try again later.", 502);
   return text("Thank you. It arrived.", 201);
+}
+
+// ---------- Other Pixel Posse programs: updates ----------
+
+const APP_UPDATE_ROUTE = /^\/app\/([a-z][a-z0-9-]{1,38}[a-z0-9])\/(version|download|releases)$/;
+
+async function appUpdate(env, ctx, name, what) {
+  const owner = String(env.GITHUB_REPO || "").split("/")[0];
+  if (!owner) return text("Not found.", 404);
+  const repo = `${owner}/${name}`;
+  if (what === "releases") return Response.redirect(`https://github.com/${repo}/releases/latest`, 302);
+
+  const cache = caches.default;
+  const key = new Request(`https://relay.cache/app/${name}/version`);
+  if (what === "version") {
+    const hit = await cache.match(key);
+    if (hit) return hit;
+  }
+
+  // Public releases only: no token, so a private repository is never read through this route.
+  const answer = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+    headers: { "Accept": "application/vnd.github+json", "User-Agent": "pixel-posse-relay" },
+  });
+  const release = answer.ok ? await answer.json() : null;
+  if (!release || typeof release.tag_name !== "string") return text("No release yet.", 404);
+  const assets = release.assets || [];
+  const exe = assets.find(a => typeof a.name === "string" && a.name.toLowerCase().endsWith(".exe"));
+  if (!exe || typeof exe.browser_download_url !== "string") return text("No download yet.", 404);
+  if (what === "download") return Response.redirect(exe.browser_download_url, 302);
+
+  let digest = typeof exe.digest === "string" && exe.digest.startsWith("sha256:") ? exe.digest.slice(7) : null;
+  if (!digest) {
+    const file = assets.find(a => a.name === exe.name + ".sha256");
+    if (file && typeof file.browser_download_url === "string") {
+      const sum = await fetch(file.browser_download_url);
+      const match = sum.ok ? (await sum.text()).toLowerCase().match(/[0-9a-f]{64}/) : null;
+      digest = match ? match[0] : null;
+    }
+  }
+  const body = JSON.stringify({ version: release.tag_name.replace(/^v/, ""), sha256: digest, size: exe.size ?? null });
+  const response = new Response(body, {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${VERSION_CACHE_SECONDS}` },
+  });
+  ctx.waitUntil(cache.put(key, response.clone()));
+  return response;
 }
 
 function tooMany(address) {
