@@ -145,7 +145,7 @@ public static class ProgramUpdate
         if (Environment.ProcessPath is not { } exe) return;
         _ = Task.Run(async () =>
         {
-            await CloseOldCopyAsync(exe + OldSuffix);
+            await CloseOldCopyAsync(exe, exe + OldSuffix);
             for (var i = 0; i < 10 && (File.Exists(exe + OldSuffix) || File.Exists(exe + TempSuffix)); i++)
             {
                 TryDelete(exe + OldSuffix);
@@ -156,20 +156,29 @@ public static class ProgramUpdate
     }
 
     /// <summary>
-    /// After an update the old version may still be open (it runs from the renamed .old file). The new version
-    /// closes it: first politely, then (after 4 seconds) for sure. The old copy has nothing open to save then.
+    /// After an update the old version may still be open. The new version closes it: first politely, then
+    /// (after 4 seconds) for sure. The old copy has nothing open to save then.
+    /// Windows keeps the start name and path of a running program when its file is renamed, so the old copy
+    /// can show the new file's name or the ".old" name: both count, but only a copy that started before this one.
     /// </summary>
-    private static async Task CloseOldCopyAsync(string oldExe)
+    private static async Task CloseOldCopyAsync(string exe, string oldExe)
     {
-        if (!File.Exists(oldExe)) return;
-        var me = Environment.ProcessId;
-        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Environment.ProcessPath!)))
+        if (!JustUpdated && !File.Exists(oldExe)) return;
+        DateTime myStart;
+        using (var me = Process.GetCurrentProcess()) myStart = me.StartTime;
+        var names = new[] { Path.GetFileNameWithoutExtension(exe), Path.GetFileName(exe), Path.GetFileName(oldExe) }
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in names)
+        foreach (var p in Process.GetProcessesByName(name))
         {
             using (p)
             {
                 try
                 {
-                    if (p.Id == me || !string.Equals(p.MainModule?.FileName, oldExe, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (p.Id == Environment.ProcessId || p.StartTime >= myStart) continue;
+                    var path = p.MainModule?.FileName;
+                    if (!string.Equals(path, exe, StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(path, oldExe, StringComparison.OrdinalIgnoreCase)) continue;
                     Log.Info("update", "Closing the old version");
                     p.CloseMainWindow();
                     if (!p.WaitForExit(4000)) p.Kill();

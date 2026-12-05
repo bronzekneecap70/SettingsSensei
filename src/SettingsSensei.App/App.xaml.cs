@@ -34,6 +34,7 @@ public partial class App : Application
         if (e.Args.Length == 2 && e.Args[0] == "--screenshots") global::SettingsSensei.App.MainWindow.ScreenshotFolder = Path.GetFullPath(e.Args[1]);
 
         DispatcherUnhandledException += OnUnhandledException;
+        WhatsNew.NoteStart(); // before the log writes the first file
         Log.CleanUpOldFiles();
         Log.Info("app", $"Start, version {AppInfo.Version}, {Environment.OSVersion.VersionString}, " +
                         $"{(Environment.Is64BitProcess ? "64" : "32")}-bit");

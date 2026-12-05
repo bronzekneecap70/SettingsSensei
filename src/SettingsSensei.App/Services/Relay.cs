@@ -141,13 +141,18 @@ public static class DataUpdate
         catch (FileNotFoundException) { return null; }
     }
 
+    private const string DojoPath = "games/templates/setting-dojo.json";
+
     /// <summary>The file must be valid JSON, and a game file must pass the safe-path check.</summary>
     private static void Check(string path, string text)
     {
         try
         {
             using (JsonDocument.Parse(text)) { }
-            if (path.StartsWith("games/settings/") || path.StartsWith("games/templates/"))
+            // The Setting Dojo lessons live next to the templates, but they are not game data.
+            if (path == DojoPath)
+                SettingsSensei.Core.Dojo.SettingDojo.FromJson(text);
+            else if (path.StartsWith("games/settings/") || path.StartsWith("games/templates/"))
                 GameSettingsData.FromJson(text).Config?.Validate();
         }
         catch (Exception ex) when (ex is JsonException or InvalidDataException)
