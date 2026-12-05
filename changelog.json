@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.6.1",
+      "date": "2026-12-05",
+      "changes": [
+        "New: What's New. After an update, Sensei shows one time what changed. You can still move and use the window while it is open.",
+        "Fix: a game data update failed when it had new Setting Dojo lessons (Sensei checked the Dojo file as if it were game data and stopped the update).",
+        "Fix: after an update, the new Sensei now finds an old Sensei window that is still open and closes it."
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "2026-12-03",
       "changes": [

@@ -35,9 +35,31 @@ public partial class SenseiDialog : Window
         return dialog.ShowDialog() == true;
     }
 
-    private void OnOk(object sender, RoutedEventArgs e) => DialogResult = true;
+    /// <summary>
+    /// Shows a themed message with one OK button WITHOUT blocking the owner window (it can still be moved and used).
+    /// For messages at start, such as What's New.
+    /// </summary>
+    public static SenseiDialog ShowLater(Window owner, string heading, string message)
+    {
+        var dialog = new SenseiDialog { _modeless = true };
+        dialog.Owner = owner;
+        dialog.HeadingText.Text = heading;
+        dialog.MessageText.Text = message;
+        dialog.Show();
+        return dialog;
+    }
 
-    private void OnCancel(object sender, RoutedEventArgs e) => DialogResult = false;
+    private bool _modeless;
+
+    private void Answer(bool ok)
+    {
+        if (_modeless) Close();
+        else DialogResult = ok;
+    }
+
+    private void OnOk(object sender, RoutedEventArgs e) => Answer(true);
+
+    private void OnCancel(object sender, RoutedEventArgs e) => Answer(false);
 
     private void OnDrag(object sender, MouseButtonEventArgs e)
     {
@@ -46,6 +68,6 @@ public partial class SenseiDialog : Window
 
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape) DialogResult = false;
+        if (e.Key == Key.Escape) Answer(false);
     }
 }

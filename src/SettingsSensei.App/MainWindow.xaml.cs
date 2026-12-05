@@ -116,6 +116,7 @@ public partial class MainWindow : Window
             // No pop-up at start (it would lock the window): Sensei says it in his bubble.
             if (ProgramUpdate.JustUpdated)
                 Say($"Update installed. Sensei is now version {AppInfo.Version}, and the old version is closed. New belt, same student.");
+            WhatsNew.ShowIfNew(this); // does not block the window
             await CheckWatchedGamesAsync(sayIt: true);
             await QuietUpdateCheckAsync();
         };

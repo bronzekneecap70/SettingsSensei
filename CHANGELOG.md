@@ -3,6 +3,12 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
+## 1.6.1 (2026-12-05)
+
+- New: What's New. After an update, Sensei shows one time what changed. You can still move and use the window while it is open.
+- Fix: a game data update failed when it had new Setting Dojo lessons (Sensei checked the Dojo file as if it were game data and stopped the update).
+- Fix: after an update, the new Sensei now finds an old Sensei window that is still open and closes it.
+
 ## 1.6.0 (2026-12-03)
 
 - New: Setting Dojo. On your game plan, click the name of a setting (for example Shadows). A card shows what the setting does, its FPS cost, a tip, and two small moving pictures: low or off, and high or on. A crane flies over Sensei's dojo and cherry blossoms fall, so you can see what motion blur, frame generation, V-Sync and the other settings change.
