@@ -1,0 +1,41 @@
+03:26:04.288 INFO  [app] Start, version 1.6.1, Microsoft Windows NT 10.0.26100.0, 64-bit
+03:26:05.080 INFO  [page] Hardware
+03:26:05.755 INFO  [scan] Hardware scan done, 1 monitor(s)
+03:26:05.809 INFO  [scan] Game scan done, 0 game(s) found
+03:26:08.449 INFO  [page] Game
+03:26:11.013 INFO  [page] CanRunTab
+03:26:13.591 INFO  [page] FpsTab
+03:26:16.165 INFO  [page] AntiCheatTab
+03:26:18.828 INFO  [page] PlanTab
+03:26:18.828 INFO  [page] Hardware
+03:26:22.354 INFO  [page] Game
+03:26:24.960 INFO  [page] CanRunTab
+03:26:27.570 INFO  [page] FpsTab
+03:26:30.181 INFO  [page] AntiCheatTab
+03:26:32.808 INFO  [page] PlanTab
+03:26:32.809 INFO  [page] Hardware
+03:26:36.364 INFO  [page] Game
+03:26:38.973 INFO  [page] CanRunTab
+03:26:41.583 INFO  [page] FpsTab
+03:26:44.203 INFO  [page] AntiCheatTab
+03:26:46.833 INFO  [page] PlanTab
+03:26:46.834 INFO  [page] Hardware
+03:26:50.357 INFO  [page] Game
+03:26:52.925 INFO  [page] CanRunTab
+03:26:55.491 INFO  [page] FpsTab
+03:26:58.056 INFO  [page] AntiCheatTab
+03:27:00.625 INFO  [page] PlanTab
+03:27:00.625 INFO  [page] Hardware
+03:27:04.127 INFO  [page] Game
+03:27:06.733 INFO  [page] CanRunTab
+03:27:09.345 INFO  [page] FpsTab
+03:27:11.955 INFO  [page] AntiCheatTab
+03:27:14.579 INFO  [page] PlanTab
+03:27:14.580 INFO  [page] Hardware
+03:27:18.132 INFO  [page] Game
+03:27:20.751 INFO  [page] CanRunTab
+03:27:23.364 INFO  [page] FpsTab
+03:27:25.973 INFO  [page] AntiCheatTab
+03:27:28.602 INFO  [page] PlanTab
+03:27:28.603 INFO  [page] Hardware
+03:27:34.044 INFO  [app] Close, code 0
