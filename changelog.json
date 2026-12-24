@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "1.6.3",
+      "date": "2026-12-24",
+      "changes": [
+        "Now built on .NET 10, Microsoft's current long-term version, so it gets Windows security fixes again (support for .NET 8 ended in November 2026)."
+      ]
+    },
+    {
       "version": "1.6.2",
       "date": "2026-12-24",
       "changes": [

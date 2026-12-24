@@ -3,6 +3,10 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
+## 1.6.3 (2026-12-24)
+
+- Now built on .NET 10, Microsoft's current long-term version, so it gets Windows security fixes again (support for .NET 8 ended in November 2026).
+
 ## 1.6.2 (2026-12-24)
 
 - Security fix: the Deep check and the FPS check helpers (they run with admin rights) now write only new files with names that Sensei made, and never through a folder link. Before, another program on the PC could point them at a different file.
