@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -16,7 +16,7 @@
     <Company>Settings Sensei</Company>
     <Description>Suggests in-game graphics settings. Changes them only when you tick and apply.</Description>
     <!-- "-beta" marks a test build: no Release is made. Remove it to publish the Release. -->
-    <Version>1.6.2</Version>
+    <Version>1.6.3</Version>
 
     <!-- Reproducible build without local paths or debug files in the .exe. -->
     <Deterministic>true</Deterministic>
@@ -37,7 +37,7 @@
   <ItemGroup>
     <ProjectReference Include="..\SettingsSensei.Core\SettingsSensei.Core.csproj" />
     <!-- Read-only Windows queries (VBS, memory integrity, TPM state) for the Anti-cheat tab. -->
-    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="System.Management" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
