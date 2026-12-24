@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "1.6.2",
+      "date": "2026-12-24",
+      "changes": [
+        "Security fix: the Deep check and the FPS check helpers (they run with admin rights) now write only new files with names that Sensei made, and never through a folder link. Before, another program on the PC could point them at a different file."
+      ]
+    },
+    {
       "version": "1.6.1",
       "date": "2026-12-05",
       "changes": [

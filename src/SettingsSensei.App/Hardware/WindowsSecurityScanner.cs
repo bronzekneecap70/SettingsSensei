@@ -161,7 +161,7 @@ public static class WindowsSecurityScanner
     {
         var exe = Environment.ProcessPath;
         if (exe is null) return null;
-        var output = Path.Combine(Path.GetTempPath(), $"sensei-deep-check-{Guid.NewGuid():N}.json");
+        var output = Services.HelperFiles.NewPath(DeepCheckPrefix, Guid.NewGuid().ToString("N"), "json");
         try
         {
             var start = new ProcessStartInfo(exe, $"{DeepCheckArgument} \"{output}\"")
@@ -187,9 +187,13 @@ public static class WindowsSecurityScanner
     }
 
     /// <summary>The elevated copy: read, write the result file, and close. No window opens.</summary>
+    /// <remarks>Writes only to a new file with a name that the normal Sensei made (see <see cref="Services.HelperFiles"/>).</remarks>
     public static void RunDeepCheckAndWrite(string outputPath)
     {
+        if (!Services.HelperFiles.IsOwnPath(outputPath, DeepCheckPrefix, "json")) return;
         var status = DeepScan();
-        File.WriteAllText(outputPath, JsonSerializer.Serialize(status));
+        Services.HelperFiles.WriteNew(outputPath, JsonSerializer.Serialize(status));
     }
+
+    private const string DeepCheckPrefix = "sensei-deep-check-";
 }

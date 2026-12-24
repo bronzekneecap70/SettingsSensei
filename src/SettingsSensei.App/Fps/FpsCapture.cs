@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using SettingsSensei.App.Services;
 using SettingsSensei.Core.Fps;
 
 namespace SettingsSensei.App.Fps;
@@ -12,6 +13,7 @@ namespace SettingsSensei.App.Fps;
 public sealed class FpsCapture
 {
     public const string Argument = "--fps-capture";
+    private const string Prefix = "sensei-fps-";
 
     /// <summary>The longest test. After this the capture copy stops by itself.</summary>
     public static readonly TimeSpan MaxLength = TimeSpan.FromMinutes(30);
@@ -39,10 +41,9 @@ public sealed class FpsCapture
     {
         var exe = Environment.ProcessPath ?? throw new InvalidOperationException("Sensei cannot find his own program file.");
         var id = Guid.NewGuid().ToString("N");
-        var temp = Path.GetTempPath();
-        var output = Path.Combine(temp, $"sensei-fps-{id}.json");
-        var stop = Path.Combine(temp, $"sensei-fps-{id}.stop");
-        var ready = Path.Combine(temp, $"sensei-fps-{id}.ready");
+        var output = HelperFiles.NewPath(Prefix, id, "json");
+        var stop = HelperFiles.NewPath(Prefix, id, "stop");
+        var ready = HelperFiles.NewPath(Prefix, id, "ready");
         Process? process;
         try
         {
@@ -96,22 +97,26 @@ public sealed class FpsCapture
     /// The capture copy (admin rights, no window): listen until the stop file appears, the normal Sensei closes,
     /// or 30 minutes pass. Then write the result and close.
     /// </summary>
+    /// <remarks>It writes only new files with names that the normal Sensei made (see <see cref="HelperFiles"/>).</remarks>
     public static void RunCaptureCopy(string output, string stop, string ready, int parentPid)
     {
+        if (!HelperFiles.IsOwnPath(output, Prefix, "json") || !HelperFiles.IsOwnPath(stop, Prefix, "stop")
+            || !HelperFiles.IsOwnPath(ready, Prefix, "ready")) return;
+
         using var capture = new EtwFrameCapture();
         try { capture.Start(); }
         catch (InvalidOperationException ex)
         {
-            File.WriteAllText(output, new CaptureResult { Error = ex.Message }.ToJson());
+            HelperFiles.WriteNew(output, new CaptureResult { Error = ex.Message }.ToJson());
             return;
         }
-        File.WriteAllText(ready, "ready");
+        HelperFiles.WriteNew(ready, "ready");
 
         var started = Stopwatch.StartNew();
         while (!File.Exists(stop) && started.Elapsed < MaxLength && ParentAlive(parentPid))
             Thread.Sleep(200);
 
-        File.WriteAllText(output, capture.Stop().ToJson());
+        HelperFiles.WriteNew(output, capture.Stop().ToJson());
     }
 
     private static bool ParentAlive(int pid)

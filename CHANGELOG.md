@@ -3,6 +3,10 @@
 All changes to Settings Sensei. The newest version is first.
 Download the newest version from the [Releases](../../releases/latest) page.
 
+## 1.6.2 (2026-12-24)
+
+- Security fix: the Deep check and the FPS check helpers (they run with admin rights) now write only new files with names that Sensei made, and never through a folder link. Before, another program on the PC could point them at a different file.
+
 ## 1.6.1 (2026-12-05)
 
 - New: What's New. After an update, Sensei shows one time what changed. You can still move and use the window while it is open.
